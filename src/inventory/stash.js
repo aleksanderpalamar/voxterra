@@ -1,5 +1,4 @@
-import { dragCapacity } from './carrying.js';
-import { ITEMS } from './items.js';
+import { carryableCount } from './collect.js';
 
 export const RECOVERY_RADIUS = 2;
 
@@ -12,12 +11,6 @@ export function createStash(position, { hasBag, stacks }) {
 export function isNearStash(stash, position) {
   const { x, y, z } = stash.position;
   return Math.hypot(position.x - x, position.y - y, position.z - z) <= RECOVERY_RADIUS;
-}
-
-function carryableCount(inventory, item, count, strength) {
-  const weightLeft = dragCapacity(strength) - inventory.weight();
-  const byWeight = Math.max(0, Math.floor(weightLeft / ITEMS[item].weight));
-  return Math.min(count, byWeight, inventory.spaceFor(item));
 }
 
 export function recoverStash(inventory, stash, strength) {

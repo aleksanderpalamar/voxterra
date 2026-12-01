@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { InventorySession } from '../src/game/inventorySession.js';
+import { DropAmount } from '../src/inventory/droppedItems.js';
 import { InventoryNotice } from '../src/inventory/inventoryNotice.js';
 import { Item } from '../src/inventory/items.js';
 import { BlockType } from '../src/world/blockTypes.js';
@@ -154,4 +155,35 @@ test('nearestStash informa o saco mais próximo e a distância', () => {
   session.inventory.add(Item.DIRT, 1);
   session.dropAll({ x: 0, y: 30, z: 4 });
   assert.deepEqual(session.nearestStash({ x: 0, y: 30, z: 0 }), { distance: 4, position: { x: 0, y: 30, z: 4 } });
+});
+
+const LOOKING_NORTH = Object.freeze({ position: { x: 0.5, y: 30, z: 0.5 }, lookDirection: () => ({ x: 0, y: 0, z: -1 }) });
+
+test('soltar a pilha inteira ou só 1 tira do espaço e põe o item na frente do personagem', () => {
+  const { session } = setup();
+  session.inventory.add(Item.STONE, 5);
+  session.dropFromSlot(1, DropAmount.ONE, LOOKING_NORTH);
+  assert.equal(session.inventory.count(Item.STONE), 4);
+  session.dropFromSlot(1, DropAmount.ALL, LOOKING_NORTH);
+  assert.equal(session.inventory.count(Item.STONE), 0);
+  const counts = session.droppedItems.list.map(({ item, count }) => `${item}:${count}`);
+  assert.deepEqual(counts, ['stone:1', 'stone:4']);
+  const [first] = session.droppedItems.list;
+  assert.ok(first.position.z < 0);
+});
+
+test('soltar um espaço vazio não faz nada', () => {
+  const { session } = setup();
+  session.dropFromSlot(6, DropAmount.ALL, LOOKING_NORTH);
+  assert.equal(session.droppedItems.list.length, 0);
+});
+
+test('a cada atualização os itens soltos caem e são recolhidos ao passar perto', () => {
+  const { session } = setup({ '0,29,-1': BlockType.STONE });
+  session.inventory.add(Item.SAND, 2);
+  session.dropFromSlot(1, DropAmount.ALL, LOOKING_NORTH);
+  for (let t = 0; t < 2.5; t += 0.05) session.update({ x: 30, y: 30, z: 30 }, 0.05);
+  assert.equal(session.inventory.count(Item.SAND), 0);
+  session.update({ x: 0.5, y: 30, z: -0.5 }, 0.05);
+  assert.equal(session.inventory.count(Item.SAND), 2);
 });

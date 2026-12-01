@@ -56,3 +56,12 @@ test('snapshot e fromSnapshot preservam os espaços e a bolsa', () => {
   assert.deepEqual(copy.snapshot(), inventory.snapshot());
   assert.equal(copy.capacity, 10);
 });
+
+test('takeFromSlot tira a quantidade pedida de um espaço específico', () => {
+  const inventory = new Inventory();
+  inventory.add(Item.STONE, 40);
+  assert.deepEqual(inventory.takeFromSlot(0, 1), { item: Item.STONE, count: 1 });
+  assert.deepEqual(inventory.takeFromSlot(1, 99), { item: Item.STONE, count: 8 });
+  assert.equal(inventory.slots[1], null);
+  assert.equal(inventory.takeFromSlot(3, 1), null);
+});

@@ -8,6 +8,12 @@ export const CollectResult = Object.freeze({
   TOO_HEAVY: 'too-heavy',
 });
 
+export function carryableCount(inventory, item, count, strength) {
+  const weightLeft = dragCapacity(strength) - inventory.weight();
+  const byWeight = Math.max(0, Math.floor(weightLeft / ITEMS[item].weight));
+  return Math.min(count, byWeight, inventory.spaceFor(item));
+}
+
 export function collectFromBlock(inventory, blockType, strength) {
   const item = itemForBlock(blockType);
   if (item === null) return CollectResult.NOTHING;

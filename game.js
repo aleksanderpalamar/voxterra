@@ -26,6 +26,7 @@ import { MainMenu } from './src/game/mainMenu.js';
 import { createCharacterComponents } from './src/game/characterWiring.js';
 import { createInventoryComponents } from './src/game/inventoryWiring.js';
 import { StashMarkers } from './src/render/stashMarkers.js';
+import { DroppedItemsView } from './src/render/droppedItemsView.js';
 import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createRespawner, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
 import { createExecutor } from './src/workers/createExecutor.js';
@@ -125,13 +126,9 @@ async function buildGame(context, startScreen) {
   const autosave = new WorldAutosave({ world, store, player, seed, character: saved?.character ?? null, onError: reportError });
   if (saved === null) await autosave.saveNow();
   saveOnPageExit(window, document, autosave);
-  const { inventory, inventoryScreen } = createInventoryComponents({
-    document,
-    window,
-    requireElement,
-    world,
-    createIcon: createItemIconFactory(document, tiles, TILE_SIZE),
-  });
+  const createItemIcon = createItemIconFactory(document, tiles, TILE_SIZE);
+  const { inventory, inventoryScreen } = createInventoryComponents({ document, window, requireElement, world, player, createIcon: createItemIcon });
+  const droppedItemsView = new DroppedItemsView({ scene: context.scene, createIcon: createItemIcon });
   const stashMarkers = new StashMarkers(context.scene);
   inventory.onChange(() => stashMarkers.sync(inventory.stashes));
   const menu = new MainMenu({
@@ -170,7 +167,10 @@ async function buildGame(context, startScreen) {
     ...createHud({ tiles, inspector, world }),
   });
   game.start();
-  startGameLoop(window, (elapsed) => game.frame(elapsed));
+  startGameLoop(window, (elapsed) => {
+    game.frame(elapsed);
+    droppedItemsView.update(elapsed, inventory.droppedItems.list);
+  });
 }
 
 function main() {

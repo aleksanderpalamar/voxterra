@@ -98,3 +98,23 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.inventory-slot {
+  touch-action: none;
+}
+
+.inventory-drag-ghost {
+  position: fixed;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+  image-rendering: pixelated;
+  transform: translate(-50%, -50%);
+  opacity: 0.85;
+}
+
+.inventory-drag-ghost.outside {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px #ffd27a);
+}

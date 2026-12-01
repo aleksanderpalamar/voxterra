@@ -75,6 +75,15 @@ export class Inventory {
     return count - remaining;
   }
 
+  takeFromSlot(index, count) {
+    const slot = this.slots[index] ?? null;
+    if (slot === null) return null;
+    const taken = Math.min(count, slot.count);
+    slot.count -= taken;
+    if (slot.count === 0) this.slots[index] = null;
+    return { item: slot.item, count: taken };
+  }
+
   takeAll() {
     const taken = { hasBag: this.hasBag, stacks: this.slots.filter((slot) => slot !== null).map((slot) => ({ ...slot })) };
     this.hasBag = false;

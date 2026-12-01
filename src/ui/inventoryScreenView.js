@@ -1,7 +1,8 @@
 import { element } from './elements.js';
+import { SlotDrag } from './slotDrag.js';
 
 export class InventoryScreenView {
-  constructor({ document, root, bag, load, slots, shortcuts, createIcon }) {
+  constructor({ document, root, panel, bag, load, slots, shortcuts, createIcon }) {
     this.document = document;
     this.root = root;
     this.bag = bag;
@@ -11,6 +12,7 @@ export class InventoryScreenView {
     this.createIcon = createIcon;
     this.icons = new Map();
     this.handlers = null;
+    this.drag = new SlotDrag({ document, panel, onDrop: (index, amount) => this.handlers.dropSlot(index, amount) });
   }
 
   bind(handlers) {
@@ -53,7 +55,14 @@ export class InventoryScreenView {
     return element(this.document, 'button', {
       className: 'inventory-slot',
       attributes: { type: 'button', 'aria-pressed': String(selected), ...(item === null ? { disabled: '' } : {}) },
-      on: { click: () => this.handlers.selectSlot(index) },
+      on: {
+        click: () => {
+          if (!this.drag.consumeClick()) this.handlers.selectSlot(index);
+        },
+        pointerdown: (event) => {
+          if (item !== null) this.drag.begin(event, index, this.iconFor(item));
+        },
+      },
     }, children);
   }
 }

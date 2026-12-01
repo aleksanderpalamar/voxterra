@@ -8,12 +8,17 @@ import { InventoryNotice } from '../inventory/inventoryNotice.js';
 import { ITEMS } from '../inventory/items.js';
 import { STARTING_SHORTCUTS, createStartingInventory } from '../inventory/startingKit.js';
 import { createStash, isNearStash, recoverStash } from '../inventory/stash.js';
+import { DropAmount, DroppedItems } from '../inventory/droppedItems.js';
+import { isSolidBlock } from '../world/blockTypes.js';
 
 
 const COLLECT_NOTICES = Object.freeze({
   [CollectResult.NO_SPACE]: InventoryNotice.NO_SPACE,
   [CollectResult.TOO_HEAVY]: InventoryNotice.TOO_HEAVY,
 });
+
+const DROP_DISTANCE = 1.2;
+const DROP_HEIGHT = 1.2;
 
 export class InventorySession {
   constructor({ world, onNotice = () => {} }) {
@@ -25,6 +30,7 @@ export class InventorySession {
     this.hotbar.onChange(() => this.notifyChange());
     this.strength = 0;
     this.stashes = [];
+    this.droppedItems = new DroppedItems();
   }
 
   onChange(listener) {
@@ -76,7 +82,27 @@ export class InventorySession {
     this.notifyChange();
   }
 
-  update(position) {
+  dropFromSlot(index, amount, viewer) {
+    const taken = this.inventory.takeFromSlot(index, amount === DropAmount.ONE ? 1 : Infinity);
+    if (taken === null) return;
+    const direction = viewer.lookDirection();
+    const length = Math.hypot(direction.x, direction.z) || 1;
+    const { x, y, z } = viewer.position;
+    this.droppedItems.drop(taken.item, taken.count, {
+      x: x + (direction.x / length) * DROP_DISTANCE,
+      y: y + DROP_HEIGHT,
+      z: z + (direction.z / length) * DROP_DISTANCE,
+    });
+    this.notifyChange();
+  }
+
+  update(position, dt = 0) {
+    this.droppedItems.update(dt, (x, y, z) => isSolidBlock(this.world.getBlock(x, y, z)));
+    if (this.droppedItems.collect(position, this.inventory, this.strength) > 0) this.notifyChange();
+    this.recoverStashes(position);
+  }
+
+  recoverStashes(position) {
     const near = this.stashes.filter((stash) => isNearStash(stash, position));
     if (near.length === 0) return;
     const remaining = near.map((stash) => recoverStash(this.inventory, stash, this.strength)).filter((stash) => stash !== null);
