@@ -23,6 +23,7 @@ import { TargetLabel } from './src/hud/targetLabel.js';
 import { StatsPanel } from './src/hud/statsPanel.js';
 import { MenuMode, StartScreen } from './src/ui/startScreen.js';
 import { Game } from './src/game/game.js';
+import { MainMenu } from './src/game/mainMenu.js';
 import { createCharacterComponents } from './src/game/characterWiring.js';
 import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createRespawner, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
@@ -119,30 +120,34 @@ async function buildGame(context, startScreen) {
   if (saved === null) await autosave.saveNow();
   saveOnPageExit(window, document, autosave);
   const hotbar = new Hotbar(PLACEABLE_BLOCKS);
+  const menu = new MainMenu({
+    startScreen,
+    autosave,
+    menuMode: saved === null ? MenuMode.NEW_WORLD : MenuMode.RESUME,
+    storageMode,
+    confirm: (message) => window.confirm(message),
+    restart: () => window.location.reload(),
+    onError: reportError,
+  });
   const game = new Game({
     world,
     player,
     hotbar,
     view,
     streamer,
-    startScreen,
+    menu,
     autosave,
     ...createCharacterComponents({
       document,
       requireElement,
       random: Math.random,
       saved,
-      startScreen,
+      menu,
       autosave,
       player,
       respawn: createRespawner({ world, streamer, inspector, player }),
     }),
     leafDecay: new LeafDecay({ world }),
-    storageMode,
-    menuMode: saved === null ? MenuMode.NEW_WORLD : MenuMode.RESUME,
-    confirm: (message) => window.confirm(message),
-    restart: () => window.location.reload(),
-    onError: reportError,
     targeting: new BlockTargeting(createTargetQuery(world)),
     ...createInput(context.canvas),
     ...createHud({ tiles, hotbar, inspector, world }),

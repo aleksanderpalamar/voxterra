@@ -4,22 +4,10 @@ import { MouseButton } from '../input/mouseInput.js';
 import { IDLE_INTENT, hotbarSlotFromKey, isMoving, readMovementIntent } from '../input/keyBindings.js';
 import { breakBlock, placeBlock } from '../interaction/blockInteraction.js';
 import { blockName } from '../world/blockTypes.js';
-import { MenuMode } from '../ui/startScreen.js';
-import { StorageMode } from '../persistence/openWorldStore.js';
 import { createKeyActions } from './keyActions.js';
 
 const MAX_FRAME_TIME = 0.05;
 const MOUSE_SENSITIVITY = 0.0022;
-
-export const MenuMessage = Object.freeze({
-  NEW_WORLD: 'Clique em Play para começar',
-  RESUME: 'Seu progresso é salvo automaticamente',
-  MEMORY_ONLY: 'Salvamento indisponível neste navegador: o progresso não será guardado.',
-  LOCK_FAILED: 'Não foi possível capturar o mouse. Aguarde um instante e clique em Play novamente.',
-  CONFIRM_NEW_WORLD: 'Criar um novo mundo? O mundo atual será apagado.',
-  CREATING_WORLD: 'Criando um novo mundo…',
-  ERASE_FAILED: 'Não foi possível apagar o mundo salvo. Tente novamente.',
-});
 
 export class Game {
   constructor(dependencies) {
@@ -34,7 +22,7 @@ export class Game {
     this.streamer = dependencies.streamer;
     this.hud = dependencies.hud;
     this.hotbarView = dependencies.hotbarView;
-    this.startScreen = dependencies.startScreen;
+    this.menu = dependencies.menu;
     this.fpsCounter = dependencies.fpsCounter;
     this.statsPanel = dependencies.statsPanel;
     this.debugOverlay = dependencies.debugOverlay;
@@ -43,11 +31,6 @@ export class Game {
     this.autosave = dependencies.autosave;
     this.characterGate = dependencies.characterGate;
     this.leafDecay = dependencies.leafDecay;
-    this.menuMode = dependencies.menuMode;
-    this.storageMode = dependencies.storageMode;
-    this.confirm = dependencies.confirm;
-    this.restart = dependencies.restart;
-    this.onError = dependencies.onError;
     this.state = GameState.LOADING;
   }
 
@@ -56,14 +39,13 @@ export class Game {
     this.bindControls();
     this.bindHotbar();
     this.enterMenu();
-    this.startScreen.setReady(true);
+    this.menu.setReady(true);
   }
 
   bindMenu() {
-    this.startScreen.onPlay(() => this.characterGate.enter(() => this.pointerLock.request()));
-    this.startScreen.onNewWorld(() => this.startNewWorld());
+    this.menu.bind({ onPlay: () => this.characterGate.enter(() => this.pointerLock.request()) });
     this.pointerLock.onChange((lockState) => this.handleLockChange(lockState));
-    this.pointerLock.onError(() => this.showLockFailure());
+    this.pointerLock.onError(() => this.menu.showLockFailure());
   }
 
   bindControls() {
@@ -84,11 +66,6 @@ export class Game {
     this.hud.setSelectedBlock(blockName(blockType));
   }
 
-  showLockFailure() {
-    this.startScreen.setStatus(MenuMessage.LOCK_FAILED);
-    this.startScreen.show();
-  }
-
   handleLockChange(lockState) {
     if (lockState === LockState.LOCKED) {
       this.enterPlaying();
@@ -99,9 +76,9 @@ export class Game {
 
   enterPlaying() {
     this.state = GameState.PLAYING;
-    this.menuMode = MenuMode.RESUME;
+    this.menu.markResumable();
     this.characterSession.activate(this.characterGate.character);
-    this.startScreen.hide();
+    this.menu.hide();
   }
 
   enterMenu() {
@@ -110,28 +87,7 @@ export class Game {
     this.keyboard.clear();
     this.targeting.clear();
     this.characterSession.closeSheet();
-    this.startScreen.setMode(this.menuMode);
-    this.startScreen.setStatus(this.menuMessage());
-    this.startScreen.show();
-  }
-
-  menuMessage() {
-    if (this.storageMode === StorageMode.MEMORY) return MenuMessage.MEMORY_ONLY;
-    return this.menuMode === MenuMode.RESUME ? MenuMessage.RESUME : MenuMessage.NEW_WORLD;
-  }
-
-  async startNewWorld() {
-    if (this.menuMode === MenuMode.RESUME && !this.confirm(MenuMessage.CONFIRM_NEW_WORLD)) return;
-    this.startScreen.setReady(false);
-    this.startScreen.setStatus(MenuMessage.CREATING_WORLD);
-    try {
-      await this.autosave.erase();
-      this.restart();
-    } catch (error) {
-      this.onError(error);
-      this.startScreen.setStatus(MenuMessage.ERASE_FAILED);
-      this.startScreen.setReady(true);
-    }
+    this.menu.show();
   }
 
   handleKey(code) {

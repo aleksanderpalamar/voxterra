@@ -1,8 +1,8 @@
 export class CharacterGate {
-  constructor({ character, creator, startScreen, autosave }) {
+  constructor({ character, creator, menu, autosave }) {
     this.character = character;
     this.creator = creator;
-    this.startScreen = startScreen;
+    this.menu = menu;
     this.autosave = autosave;
   }
 
@@ -11,10 +11,10 @@ export class CharacterGate {
       enterWorld();
       return;
     }
-    this.startScreen.hide();
+    this.menu.hide();
     this.creator.open({
       onComplete: (character) => this.adopt(character, enterWorld),
-      onCancel: () => this.startScreen.show(),
+      onCancel: () => this.menu.show(),
     });
   }
 

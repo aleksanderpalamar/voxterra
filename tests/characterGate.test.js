@@ -15,7 +15,7 @@ function setup(character = null) {
   const gate = new CharacterGate({
     character,
     creator,
-    startScreen: { hide: () => events.push('hide'), show: () => events.push('show') },
+    menu: { hide: () => events.push('hide'), show: () => events.push('show') },
     autosave: { setCharacter: (value) => events.push(['character', value]), saveNow: async () => events.push('save') },
   });
   return { gate, creator, events };

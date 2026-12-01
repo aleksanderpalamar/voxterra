@@ -45,7 +45,7 @@ function createCharacterCreator(document, requireElement, random) {
   return new CharacterCreator({ view, random });
 }
 
-export function createCharacterComponents({ document, requireElement, random, saved, startScreen, autosave, player, respawn }) {
+export function createCharacterComponents({ document, requireElement, random, saved, menu, autosave, player, respawn }) {
   const character = saved?.character ?? null;
   const characterSession = new CharacterSession({
     hud: createCharacterHud(document, requireElement),
@@ -57,7 +57,7 @@ export function createCharacterComponents({ document, requireElement, random, sa
   autosave.setSurvivalSource(() => characterSession.survivalSnapshot());
   const creator = createCharacterCreator(document, requireElement, random);
   return {
-    characterGate: new CharacterGate({ character, creator, startScreen, autosave }),
+    characterGate: new CharacterGate({ character, creator, menu, autosave }),
     characterSession,
   };
 }
