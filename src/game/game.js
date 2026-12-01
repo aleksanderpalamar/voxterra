@@ -2,7 +2,6 @@ import { GameState } from './gameState.js';
 import { LockState } from '../input/pointerLock.js';
 import { MouseButton } from '../input/mouseInput.js';
 import { IDLE_INTENT, KeyBinding, hotbarSlotFromKey, isMoving, readMovementIntent } from '../input/keyBindings.js';
-import { describeHotbar } from '../hud/hotbarDisplay.js';
 import { createKeyActions } from './keyActions.js';
 import { MAX_PHYSICS_STEP } from '../player/movement.js';
 
@@ -21,7 +20,6 @@ export class Game {
     this.view = dependencies.view;
     this.streamer = dependencies.streamer;
     this.hud = dependencies.hud;
-    this.hotbarView = dependencies.hotbarView;
     this.menu = dependencies.menu;
     this.fpsCounter = dependencies.fpsCounter;
     this.statsPanel = dependencies.statsPanel;
@@ -37,7 +35,6 @@ export class Game {
   start() {
     this.bindMenu();
     this.bindControls();
-    this.bindHotbar();
     this.enterMenu();
     this.menu.setReady(true);
   }
@@ -54,18 +51,6 @@ export class Game {
     this.mouse.onScroll((direction) => this.inventory.hotbar.cycle(direction));
     this.keyboard.onKeyPressed((code) => this.handleKey(code));
     this.keyActions = createKeyActions({ ...this, openInventory: () => this.openInventory() });
-  }
-
-  bindHotbar() {
-    this.inventory.onChange(() => this.refreshHotbar());
-    this.refreshHotbar();
-  }
-
-  refreshHotbar() {
-    const { hotbar, inventory, strength } = this.inventory;
-    const view = describeHotbar(hotbar, inventory, strength);
-    this.hotbarView.render(view);
-    this.hud.setSelectedBlock(view.selectedName);
   }
 
   handleLockChange(lockState) {

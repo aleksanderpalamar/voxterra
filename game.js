@@ -10,21 +10,13 @@ import { LockState, PointerLock } from './src/input/pointerLock.js';
 import { BlockTargeting } from './src/interaction/blockTargeting.js';
 import { RenderContext } from './src/render/renderContext.js';
 import { TILE_SIZE, paintAllTiles } from './src/render/tilePainters.js';
-import { createBlockIconFactory } from './src/hud/blockIcons.js';
 import { createItemIconFactory } from './src/hud/itemIcons.js';
-import { HotbarView } from './src/hud/hotbarView.js';
-import { HudView } from './src/hud/hudView.js';
-import { FpsCounter } from './src/hud/fpsCounter.js';
-import { DebugPanel } from './src/hud/debugPanel.js';
-import { DebugOverlay } from './src/hud/debugOverlay.js';
-import { TargetInfo } from './src/hud/targetInfo.js';
-import { TargetLabel } from './src/hud/targetLabel.js';
-import { StatsPanel } from './src/hud/statsPanel.js';
 import { MenuMode, StartScreen } from './src/ui/startScreen.js';
 import { Game } from './src/game/game.js';
 import { MainMenu } from './src/game/mainMenu.js';
 import { createCharacterComponents } from './src/game/characterWiring.js';
 import { createInventoryComponents } from './src/game/inventoryWiring.js';
+import { createHudComponents } from './src/game/hudWiring.js';
 import { StashMarkers } from './src/render/stashMarkers.js';
 import { DroppedItemsView } from './src/render/droppedItemsView.js';
 import { startGameLoop } from './src/game/gameLoop.js';
@@ -35,12 +27,10 @@ import { loadSavedWorld, openWorldStore } from './src/persistence/openWorldStore
 import { parseWorldMetadata } from './src/persistence/worldMetadata.js';
 import { WorldAutosave } from './src/persistence/worldAutosave.js';
 import { saveOnPageExit } from './src/persistence/pageLifecycle.js';
-import { createStoredFlag } from './src/persistence/storedFlag.js';
 
 const VIEW_DISTANCE = (STREAMING_SETTINGS.loadRadius - 1) * CHUNK_SIZE;
 const MAX_RANDOM_SEED = 1_000_000_000;
 const LOADING_DELAY_MS = 30;
-const STATS_PANEL_PREFERENCE = 'voxterra.hud.stats-panel';
 
 const Message = Object.freeze({
   LOADING: 'Gerando mundo…',
@@ -85,29 +75,6 @@ function createInput(canvas) {
   const pointerLock = new PointerLock(document, canvas);
   const isLocked = () => pointerLock.state === LockState.LOCKED;
   return { pointerLock, keyboard: new Keyboard(window), mouse: new MouseInput(document, isLocked) };
-}
-
-function createHud({ tiles, inspector, world }) {
-  const createIcon = createBlockIconFactory(document, tiles, TILE_SIZE);
-  return {
-    hud: new HudView({ fps: requireElement('fps'), selectedBlock: requireElement('selected-block') }),
-    hotbarView: new HotbarView({
-      document,
-      slots: requireElement('hotbar'),
-      load: requireElement('hotbar-load'),
-      createIcon: createItemIconFactory(document, tiles, TILE_SIZE),
-    }),
-    fpsCounter: new FpsCounter(),
-    statsPanel: new StatsPanel({
-      element: requireElement('stats-panel'),
-      preference: createStoredFlag(localStorageOrUndefined(), STATS_PANEL_PREFERENCE, true),
-    }),
-    debugOverlay: new DebugOverlay(new DebugPanel(requireElement('debug-panel')), (x, z) => inspector.columnAt(x, z)),
-    targetInfo: new TargetInfo(
-      new TargetLabel(requireElement('target-block'), document, createIcon),
-      ({ x, y, z }) => world.getBlock(x, y, z),
-    ),
-  };
 }
 
 async function buildGame(context, startScreen) {
@@ -165,7 +132,7 @@ async function buildGame(context, startScreen) {
     leafDecay: new LeafDecay({ world }),
     targeting: new BlockTargeting(createTargetQuery(world)),
     ...createInput(context.canvas),
-    ...createHud({ tiles, inspector, world }),
+    ...createHudComponents({ document, requireElement, storage: localStorageOrUndefined(), tiles, inspector, world, inventory }),
   });
   game.start();
   startGameLoop(window, (elapsed) => {
