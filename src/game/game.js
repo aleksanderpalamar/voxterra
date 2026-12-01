@@ -4,8 +4,8 @@ import { MouseButton } from '../input/mouseInput.js';
 import { IDLE_INTENT, KeyBinding, hotbarSlotFromKey, isMoving, readMovementIntent } from '../input/keyBindings.js';
 import { describeHotbar } from '../hud/hotbarDisplay.js';
 import { createKeyActions } from './keyActions.js';
+import { MAX_PHYSICS_STEP } from '../player/movement.js';
 
-const MAX_FRAME_TIME = 0.05;
 const MOUSE_SENSITIVITY = 0.0022;
 
 export class Game {
@@ -174,7 +174,7 @@ export class Game {
   }
 
   frame(elapsed) {
-    const dt = Math.min(elapsed, MAX_FRAME_TIME);
+    const dt = Math.min(elapsed, MAX_PHYSICS_STEP);
     const intent = this.currentIntent();
     if (this.isInWorld()) {
       this.characterSession.update(dt, { moving: isMoving(intent) });

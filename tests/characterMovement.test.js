@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MIN_JUMP_HEIGHT, jumpHeight, movementSettingsFor } from '../src/player/characterMovement.js';
-import { MOVEMENT_SETTINGS } from '../src/player/movement.js';
+import { MIN_JUMP_CLEARANCE, discreteJumpApex, jumpHeight, movementSettingsFor } from '../src/player/characterMovement.js';
+import { MAX_PHYSICS_STEP, MOVEMENT_SETTINGS } from '../src/player/movement.js';
 import { Species } from '../src/character/species.js';
 import { RANGER } from './characterFixtures.js';
 
@@ -28,10 +28,17 @@ test('cada ponto de modificador de FOR muda a altura do pulo em 5%', () => {
   assert.ok(Math.abs(jumpHeight(movementSettingsFor(withStrength(8))) - base * 0.95) < 1e-9);
 });
 
-test('o pulo nunca fica baixo demais para subir um bloco', () => {
-  assert.ok(MIN_JUMP_HEIGHT > 1.1);
+test('discreteJumpApex reproduz a integração por quadros do jogador', () => {
+  assert.ok(Math.abs(discreteJumpApex(8.4, 27, 0.05) - 1.1025) < 1e-9);
+  assert.ok(discreteJumpApex(8.4, 27, 0.05) < jumpHeight(MOVEMENT_SETTINGS));
+});
+
+test('o pulo nunca fica baixo demais para subir um bloco, mesmo no passo de física mais longo', () => {
+  assert.equal(MAX_PHYSICS_STEP, 0.05);
+  assert.ok(MIN_JUMP_CLEARANCE > 1);
   for (let strength = 3; strength <= 20; strength++) {
-    assert.ok(jumpHeight(movementSettingsFor(withStrength(strength))) >= MIN_JUMP_HEIGHT - 1e-9, `FOR ${strength}`);
+    const { jumpSpeed, gravity } = movementSettingsFor(withStrength(strength));
+    assert.ok(discreteJumpApex(jumpSpeed, gravity, MAX_PHYSICS_STEP) >= MIN_JUMP_CLEARANCE - 1e-9, `FOR ${strength}`);
   }
 });
 

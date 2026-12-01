@@ -1,3 +1,5 @@
+export const MAX_PHYSICS_STEP = 0.05;
+
 export const MOVEMENT_SETTINGS = Object.freeze({
   walkSpeed: 4.6,
   jumpSpeed: 8.4,

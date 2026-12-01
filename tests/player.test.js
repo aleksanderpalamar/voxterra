@@ -142,3 +142,16 @@ test('teleport move o jogador e zera a velocidade', () => {
   assert.deepEqual(player.position, { x: 1.5, y: 9, z: -2.5 });
   assert.deepEqual(player.velocity, { x: 0, y: 0, z: 0 });
 });
+
+test('com o pulo mínimo (FOR 3) e a 20 FPS, o personagem ainda sobe um degrau de 1 bloco', async () => {
+  const { movementSettingsFor } = await import('../src/player/characterMovement.js');
+  const { RANGER } = await import('./characterFixtures.js');
+  const weakest = { ...RANGER, abilityScores: { ...RANGER.abilityScores, strength: 3 } };
+  const world = createFlatWorld({ groundY: 4 });
+  for (let z = 0; z < 6; z++) for (let x = 0; x < 16; x++) world.setBlock(x, 5, z, BlockType.STONE);
+  const player = createPlayerIn(world, { x: 8.5, y: 5, z: 8.5 });
+  player.setSettings(movementSettingsFor(weakest));
+  simulate(player, IDLE_INTENT, 10);
+  for (let frame = 0; frame < 120; frame++) player.update(0.05, { forward: 1, strafe: 0, jump: true });
+  assert.ok(player.position.y >= 6, `ficou em y=${player.position.y.toFixed(2)}`);
+});
