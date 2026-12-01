@@ -13,12 +13,14 @@ test('cada tecla de ação chama o painel ou a sessão certa', () => {
       toggleSheet: () => calls.push('sheet'),
       triggerRush: () => calls.push('rush'),
       startRest: (kind) => calls.push(`rest:${kind}`),
+      canAct: () => true,
     },
+    inventory: { pickUpAimed: () => calls.push('pick') },
     openInventory: () => calls.push('inventory'),
   });
-  for (const key of [KeyBinding.STATS_PANEL, KeyBinding.DEBUG, KeyBinding.CHARACTER_SHEET, KeyBinding.ADRENALINE_RUSH, KeyBinding.SHORT_REST, KeyBinding.LONG_REST, KeyBinding.INVENTORY]) {
+  for (const key of [KeyBinding.STATS_PANEL, KeyBinding.DEBUG, KeyBinding.CHARACTER_SHEET, KeyBinding.ADRENALINE_RUSH, KeyBinding.SHORT_REST, KeyBinding.LONG_REST, KeyBinding.INVENTORY, KeyBinding.PICK_UP]) {
     actions[key]();
   }
-  assert.deepEqual(calls, ['stats', 'debug', 'sheet', 'rush', `rest:${RestKind.SHORT}`, `rest:${RestKind.LONG}`, 'inventory']);
+  assert.deepEqual(calls, ['stats', 'debug', 'sheet', 'rush', `rest:${RestKind.SHORT}`, `rest:${RestKind.LONG}`, 'inventory', 'pick']);
   assert.ok(Object.isFrozen(actions));
 });

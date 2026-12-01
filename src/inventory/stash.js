@@ -1,16 +1,9 @@
 import { carryableCount } from './collect.js';
 
-export const RECOVERY_RADIUS = 2;
-
 export function createStash(position, { hasBag, stacks }) {
   if (!hasBag && stacks.length === 0) return null;
   const { x, y, z } = position;
   return { position: { x, y, z }, hasBag, stacks: stacks.map((stack) => ({ ...stack })) };
-}
-
-export function isNearStash(stash, position) {
-  const { x, y, z } = stash.position;
-  return Math.hypot(position.x - x, position.y - y, position.z - z) <= RECOVERY_RADIUS;
 }
 
 export function recoverStash(inventory, stash, strength) {

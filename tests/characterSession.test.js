@@ -30,7 +30,7 @@ function setup({ saved = null, atCamp = false, savedInventory = null, loadFactor
     activate: (character, state) => { calls.inventory = { character, state }; },
     speedFactor: () => loadFactor,
     dropAll: (position) => { calls.dropped = position; },
-    update: (position) => { calls.recoveredAt = position; },
+    update: (dt) => { calls.inventoryDt = dt; },
     nearestStash: () => calls.stash ?? null,
   };
   const session = new CharacterSession({
@@ -144,11 +144,11 @@ test('sobrecarga do inventário entra no multiplicador de velocidade', () => {
   assert.equal(calls.multipliers.at(-1), 0.25);
 });
 
-test('ao morrer, os pertences caem no local; vivo, a sessão tenta recuperá-los', () => {
+test('ao morrer, os pertences caem no local; a sessão atualiza os itens soltos', () => {
   const { calls, session } = setup();
   session.activate(RANGER);
   session.update(0.1, { moving: false });
-  assert.deepEqual(calls.recoveredAt, { x: 0, y: 40, z: 0 });
+  assert.equal(calls.inventoryDt, 0.1);
   session.survival.vitals.gainExhaustion(6);
   session.update(0.1, { moving: false });
   assert.deepEqual(calls.dropped, { x: 0, y: 40, z: 0 });

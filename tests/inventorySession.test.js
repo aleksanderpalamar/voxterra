@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { InventorySession } from '../src/game/inventorySession.js';
 import { DropAmount } from '../src/inventory/droppedItems.js';
+import { AimKind } from '../src/inventory/aim.js';
 import { InventoryNotice } from '../src/inventory/inventoryNotice.js';
 import { Item } from '../src/inventory/items.js';
 import { BlockType } from '../src/world/blockTypes.js';
@@ -118,18 +119,6 @@ test('ao morrer, tudo vira um saco no local; os atalhos continuam apontando para
   assert.deepEqual(notices, [InventoryNotice.ITEMS_DROPPED]);
 });
 
-test('chegar perto do saco devolve os pertences e avisa', () => {
-  const { notices, session } = setup();
-  session.dropAll({ x: 4.5, y: 30, z: 7.5 });
-  session.update({ x: 20, y: 30, z: 20 });
-  assert.equal(session.stashes.length, 1);
-  session.update({ x: 5, y: 30, z: 8 });
-  assert.equal(session.stashes.length, 0);
-  assert.equal(session.inventory.hasBag, true);
-  assert.equal(session.inventory.count(Item.CAMPFIRE), 1);
-  assert.deepEqual(notices, [InventoryNotice.ITEMS_DROPPED, InventoryNotice.ITEMS_RECOVERED]);
-});
-
 test('morrer de novo cria outro saco sem perder o primeiro', () => {
   const { session } = setup();
   session.dropAll({ x: 1, y: 30, z: 1 });
@@ -178,12 +167,69 @@ test('soltar um espaço vazio não faz nada', () => {
   assert.equal(session.droppedItems.list.length, 0);
 });
 
-test('a cada atualização os itens soltos caem e são recolhidos ao passar perto', () => {
+
+const EYE = Object.freeze({ x: 0.5, y: 31.6, z: 0.5 });
+const DOWN_NORTH = (() => {
+  const length = Math.hypot(1.2, 1.4);
+  return { x: 0, y: -1.4 / length, z: -1.2 / length };
+})();
+
+function dropAndSettle(session) {
+  session.dropFromSlot(1, DropAmount.ALL, LOOKING_NORTH);
+  for (let t = 0; t < 2; t += 0.05) session.update(0.05);
+}
+
+test('mirar num item solto avisa quem está ouvindo e F o recolhe', () => {
   const { session } = setup({ '0,29,-1': BlockType.STONE });
   session.inventory.add(Item.SAND, 2);
-  session.dropFromSlot(1, DropAmount.ALL, LOOKING_NORTH);
-  for (let t = 0; t < 2.5; t += 0.05) session.update({ x: 30, y: 30, z: 30 }, 0.05);
-  assert.equal(session.inventory.count(Item.SAND), 0);
-  session.update({ x: 0.5, y: 30, z: -0.5 }, 0.05);
+  const aims = [];
+  session.onAim((aimed) => aims.push(aimed));
+  dropAndSettle(session);
+  session.aim(EYE, DOWN_NORTH, 6);
+  assert.equal(aims.at(-1).kind, AimKind.ITEM);
+  assert.equal(aims.at(-1).entry.item, Item.SAND);
+  session.pickUpAimed();
   assert.equal(session.inventory.count(Item.SAND), 2);
+  assert.equal(session.droppedItems.list.length, 0);
+  assert.equal(aims.at(-1), null);
+});
+
+test('sem mirar em nada, F não faz nada; ficar perto não recolhe sozinho', () => {
+  const { session } = setup({ '0,29,-1': BlockType.STONE });
+  session.inventory.add(Item.SAND, 2);
+  dropAndSettle(session);
+  for (let t = 0; t < 3; t += 0.05) session.update(0.05);
+  session.aim(EYE, { x: 0, y: 1, z: 0 }, 6);
+  session.pickUpAimed();
+  assert.equal(session.inventory.count(Item.SAND), 0);
+});
+
+test('bloco na frente bloqueia a mira no item', () => {
+  const { session } = setup({ '0,29,-1': BlockType.STONE });
+  session.inventory.add(Item.SAND, 2);
+  dropAndSettle(session);
+  session.aim(EYE, DOWN_NORTH, 0.5);
+  assert.equal(session.aimed, null);
+});
+
+test('sem espaço para o item mirado, avisa e o item fica no chão', () => {
+  const { notices, session } = setup({ '0,29,-1': BlockType.STONE });
+  session.inventory.add(Item.SAND, 2);
+  dropAndSettle(session);
+  [Item.DIRT, Item.STONE, Item.SNOW, Item.ICE, Item.CACTUS, Item.GRASS, Item.OAK_WOOD, Item.SPRUCE_WOOD, Item.ACACIA_WOOD].forEach((item) => session.inventory.add(item, 32));
+  session.aim(EYE, DOWN_NORTH, 6);
+  session.pickUpAimed();
+  assert.equal(session.droppedItems.list.length, 1);
+  assert.equal(notices.at(-1), InventoryNotice.NO_SPACE);
+});
+
+test('mirar no saco da morte e apertar F devolve os pertences', () => {
+  const { notices, session } = setup();
+  session.dropAll({ x: 0.5, y: 30, z: -1.5 });
+  session.aim({ x: 0.5, y: 31.6, z: 0.5 }, (() => { const l = Math.hypot(1.25, 2); return { x: 0, y: -1.25 / l, z: -2 / l }; })(), 6);
+  assert.equal(session.aimed.kind, AimKind.STASH);
+  session.pickUpAimed();
+  assert.equal(session.stashes.length, 0);
+  assert.equal(session.inventory.hasBag, true);
+  assert.equal(notices.at(-1), InventoryNotice.ITEMS_RECOVERED);
 });

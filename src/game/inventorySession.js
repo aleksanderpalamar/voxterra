@@ -7,7 +7,8 @@ import { Inventory } from '../inventory/inventory.js';
 import { InventoryNotice } from '../inventory/inventoryNotice.js';
 import { ITEMS } from '../inventory/items.js';
 import { STARTING_SHORTCUTS, createStartingInventory } from '../inventory/startingKit.js';
-import { createStash, isNearStash, recoverStash } from '../inventory/stash.js';
+import { createStash, recoverStash } from '../inventory/stash.js';
+import { AimKind, aimAt } from '../inventory/aim.js';
 import { DropAmount, DroppedItems } from '../inventory/droppedItems.js';
 import { isSolidBlock } from '../world/blockTypes.js';
 
@@ -19,12 +20,16 @@ const COLLECT_NOTICES = Object.freeze({
 
 const DROP_DISTANCE = 1.2;
 const DROP_HEIGHT = 1.2;
+const ITEM_AIM = Object.freeze({ lift: 0.22, radius: 0.35 });
+const STASH_AIM = Object.freeze({ lift: 0.35, radius: 0.45 });
 
 export class InventorySession {
   constructor({ world, onNotice = () => {} }) {
     this.world = world;
     this.onNotice = onNotice;
     this.listeners = [];
+    this.aimListeners = [];
+    this.aimed = null;
     this.inventory = new Inventory();
     this.hotbar = new Hotbar();
     this.hotbar.onChange(() => this.notifyChange());
@@ -39,6 +44,10 @@ export class InventorySession {
 
   notifyChange() {
     this.listeners.forEach((listener) => listener());
+  }
+
+  onAim(listener) {
+    this.aimListeners.push(listener);
   }
 
   activate(character, saved) {
@@ -96,19 +105,51 @@ export class InventorySession {
     this.notifyChange();
   }
 
-  update(position, dt = 0) {
+  update(dt) {
     this.droppedItems.update(dt, (x, y, z) => isSolidBlock(this.world.getBlock(x, y, z)));
-    if (this.droppedItems.collect(position, this.inventory, this.strength) > 0) this.notifyChange();
-    this.recoverStashes(position);
   }
 
-  recoverStashes(position) {
-    const near = this.stashes.filter((stash) => isNearStash(stash, position));
-    if (near.length === 0) return;
-    const remaining = near.map((stash) => recoverStash(this.inventory, stash, this.strength)).filter((stash) => stash !== null);
-    this.stashes = [...this.stashes.filter((stash) => !near.includes(stash)), ...remaining];
-    this.onNotice(InventoryNotice.ITEMS_RECOVERED);
+  aimTargets() {
+    const around = ({ x, y, z }, { lift, radius }) => ({ center: { x, y: y + lift, z }, radius });
+    return [
+      ...this.droppedItems.list.map((entry) => ({ ...around(entry.position, ITEM_AIM), value: { kind: AimKind.ITEM, entry } })),
+      ...this.stashes.map((entry) => ({ ...around(entry.position, STASH_AIM), value: { kind: AimKind.STASH, entry } })),
+    ];
+  }
+
+  aim(eye, direction, maxDistance) {
+    this.setAimed(aimAt(this.aimTargets(), eye, direction, maxDistance)?.value ?? null);
+  }
+
+  clearAim() {
+    this.setAimed(null);
+  }
+
+  setAimed(aimed) {
+    if ((aimed?.entry ?? null) === (this.aimed?.entry ?? null)) return;
+    this.aimed = aimed;
+    this.aimListeners.forEach((listener) => listener(aimed));
+  }
+
+  pickUpAimed() {
+    if (this.aimed === null) return;
+    const { kind, entry } = this.aimed;
+    if (kind === AimKind.STASH) this.recoverStash(entry);
+    if (kind === AimKind.ITEM) this.takeItem(entry);
+    this.clearAim();
     this.notifyChange();
+  }
+
+  takeItem(entry) {
+    if (this.droppedItems.take(entry, this.inventory, this.strength) > 0) return;
+    this.onNotice(this.inventory.spaceFor(entry.item) === 0 ? InventoryNotice.NO_SPACE : InventoryNotice.TOO_HEAVY);
+  }
+
+  recoverStash(stash) {
+    const remaining = recoverStash(this.inventory, stash, this.strength);
+    this.stashes = this.stashes.filter((entry) => entry !== stash);
+    if (remaining !== null) this.stashes.push(remaining);
+    this.onNotice(InventoryNotice.ITEMS_RECOVERED);
   }
 
   nearestStash(position) {

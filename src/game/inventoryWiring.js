@@ -1,5 +1,6 @@
 import { inventoryNoticeText } from '../hud/hotbarDisplay.js';
 import { NoticeView } from '../hud/noticeView.js';
+import { describePickup } from '../hud/pickupPrompt.js';
 import { InventoryScreen } from '../ui/inventoryScreen.js';
 import { InventoryScreenView } from '../ui/inventoryScreenView.js';
 import { InventorySession } from './inventorySession.js';
@@ -20,6 +21,12 @@ export function createInventoryComponents({ document, window, requireElement, wo
       shortcuts: requireElement('inventory-shortcuts'),
       createIcon,
     }),
+  });
+  const prompt = requireElement('pickup-prompt');
+  inventory.onAim((aimed) => {
+    const text = describePickup(aimed);
+    prompt.textContent = text ?? '';
+    prompt.hidden = text === null;
   });
   return { inventory, inventoryScreen };
 }

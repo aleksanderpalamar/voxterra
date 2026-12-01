@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RECOVERY_RADIUS, createStash, isNearStash, recoverStash } from '../src/inventory/stash.js';
+import { createStash, recoverStash } from '../src/inventory/stash.js';
 import { Inventory } from '../src/inventory/inventory.js';
 import { Item } from '../src/inventory/items.js';
 
@@ -21,13 +21,6 @@ test('createStash guarda a posição, a bolsa e as pilhas; vazio não vira saco'
     stacks: [{ item: Item.CAMPFIRE, count: 1 }, { item: Item.STONE, count: 32 }, { item: Item.STONE, count: 8 }],
   });
   assert.equal(createStash(AT, new Inventory().takeAll()), null);
-});
-
-test('é preciso chegar a 2 blocos do saco para recuperar', () => {
-  const stash = createStash(AT, deathInventory().takeAll());
-  assert.equal(RECOVERY_RADIUS, 2);
-  assert.equal(isNearStash(stash, { x: 12, y: 30.5, z: -4 }), true);
-  assert.equal(isNearStash(stash, { x: 13, y: 30, z: -4.5 }), false);
 });
 
 test('recuperar equipa a bolsa primeiro e devolve tudo o que couber', () => {

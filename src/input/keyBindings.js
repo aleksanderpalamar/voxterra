@@ -11,6 +11,7 @@ export const KeyBinding = Object.freeze({
   SHORT_REST: 'KeyZ',
   LONG_REST: 'KeyX',
   INVENTORY: 'KeyI',
+  PICK_UP: 'KeyF',
   ESCAPE: 'Escape',
 });
 

@@ -7,8 +7,6 @@ export const DropAmount = Object.freeze({
 
 export const DROP_SETTINGS = Object.freeze({
   lifetime: 300,
-  pickupDelay: 2,
-  pickupRadius: 1.5,
   gravity: 20,
   hover: 0.25,
   lowestY: -64,
@@ -58,20 +56,10 @@ export class DroppedItems {
     entry.position.y = nextY;
   }
 
-  isCollectable(entry, position) {
-    const { x, y, z } = entry.position;
-    const distance = Math.hypot(position.x - x, position.y - y, position.z - z);
-    return entry.age >= this.settings.pickupDelay && distance <= this.settings.pickupRadius;
-  }
-
-  collect(position, inventory, strength) {
-    let collected = 0;
-    this.list.filter((entry) => this.isCollectable(entry, position)).forEach((entry) => {
-      const taken = inventory.add(entry.item, carryableCount(inventory, entry.item, entry.count, strength));
-      entry.count -= taken;
-      collected += taken;
-    });
+  take(entry, inventory, strength) {
+    const taken = inventory.add(entry.item, carryableCount(inventory, entry.item, entry.count, strength));
+    entry.count -= taken;
     this.list = this.list.filter(({ count }) => count > 0);
-    return collected;
+    return taken;
   }
 }

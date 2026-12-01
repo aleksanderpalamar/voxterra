@@ -94,7 +94,7 @@ export class CharacterSession {
     if (this.survival === null) return;
     this.rush?.update(dt);
     this.survival.update(dt, { moving });
-    if (this.survival.canAct()) this.inventory.update(this.player.position, dt);
+    this.inventory.update(dt);
     const rushFactor = this.rush?.speedMultiplier ?? 1;
     const loadFactor = this.inventory.speedFactor(this.stats.speed);
     this.player.setSpeedMultiplier(rushFactor * loadFactor * this.survival.speedFactor(this.stats.speed));

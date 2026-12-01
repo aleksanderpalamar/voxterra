@@ -58,3 +58,7 @@ test('isMoving detecta qualquer intenção de movimento ou pulo', () => {
 test('o inventário abre com I', () => {
   assert.equal(KeyBinding.INVENTORY, 'KeyI');
 });
+
+test('pegar o item mirado usa F', () => {
+  assert.equal(KeyBinding.PICK_UP, 'KeyF');
+});

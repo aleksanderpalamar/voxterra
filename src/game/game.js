@@ -159,9 +159,13 @@ export class Game {
   refreshTarget() {
     if (this.state !== GameState.PLAYING) {
       this.targeting.clear();
+      this.inventory.clearAim();
       return;
     }
-    this.targeting.update(this.player.eyePosition(), this.player.lookDirection());
+    const eye = this.player.eyePosition();
+    const direction = this.player.lookDirection();
+    const block = this.targeting.update(eye, direction);
+    this.inventory.aim(eye, direction, block?.distance ?? this.targeting.reach);
   }
 
   currentIntent() {
