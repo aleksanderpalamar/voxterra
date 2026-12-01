@@ -20,6 +20,13 @@ export class Hotbar {
     this.notify();
   }
 
+  retain(keep) {
+    const entries = this.entries.map((entry) => (entry !== null && !keep(entry) ? null : entry));
+    if (entries.every((entry, index) => entry === this.entries[index])) return;
+    this.entries = entries;
+    this.notify();
+  }
+
   isValid(index) {
     return Number.isInteger(index) && index >= 0 && index < this.entries.length;
   }

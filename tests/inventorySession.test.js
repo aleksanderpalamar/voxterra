@@ -108,14 +108,14 @@ test('avisa quem está ouvindo quando o inventário ou os atalhos mudam', () => 
   assert.equal(changes, 2);
 });
 
-test('ao morrer, tudo vira um saco no local; os atalhos continuam apontando para os itens', () => {
+test('ao morrer, tudo vira um saco no local e os atalhos ficam vazios', () => {
   const { notices, session } = setup();
   session.inventory.add(Item.STONE, 5);
   session.dropAll({ x: 4.5, y: 30, z: 7.5 });
   assert.equal(session.inventory.capacity, 5);
   assert.equal(session.inventory.weight(), 0);
   assert.deepEqual(session.stashes, [{ position: { x: 4.5, y: 30, z: 7.5 }, hasBag: true, stacks: [{ item: Item.CAMPFIRE, count: 1 }, { item: Item.STONE, count: 5 }] }]);
-  assert.equal(session.hotbar.selectedItem, Item.CAMPFIRE);
+  assert.equal(session.hotbar.selectedItem, null);
   assert.deepEqual(notices, [InventoryNotice.ITEMS_DROPPED]);
 });
 
@@ -232,4 +232,17 @@ test('mirar no saco da morte e apertar F devolve os pertences', () => {
   assert.equal(session.stashes.length, 0);
   assert.equal(session.inventory.hasBag, true);
   assert.equal(notices.at(-1), InventoryNotice.ITEMS_RECOVERED);
+});
+
+test('quando um item acaba, o atalho dele fica vazio; sobrando algum, o atalho continua', () => {
+  const { session } = setup({ '1,4,1': BlockType.STONE });
+  session.inventory.add(Item.STONE, 3);
+  session.hotbar.assign(1, Item.STONE);
+  session.dropFromSlot(1, DropAmount.ONE, LOOKING_NORTH);
+  assert.equal(session.hotbar.snapshot()[1], Item.STONE);
+  session.dropFromSlot(1, DropAmount.ALL, LOOKING_NORTH);
+  assert.equal(session.hotbar.snapshot()[1], null);
+  const hit = { position: { x: 1, y: 4, z: 1 }, normal: { x: 0, y: 1, z: 0 } };
+  session.placeAt(hit, FAR_BOX);
+  assert.equal(session.hotbar.snapshot()[0], null);
 });

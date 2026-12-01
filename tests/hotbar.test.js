@@ -47,3 +47,13 @@ test('as teclas 1 a 5 escolhem os atalhos', () => {
   for (let slot = 0; slot < 5; slot += 1) assert.equal(hotbarSlotFromKey(`Digit${slot + 1}`, hotbar.size), slot);
   assert.equal(hotbarSlotFromKey('Digit6', hotbar.size), null);
 });
+
+test('retain esvazia os atalhos cujos itens acabaram e avisa só se algo mudou', () => {
+  const hotbar = new Hotbar([Item.CAMPFIRE, Item.STONE, Item.DIRT]);
+  let changes = 0;
+  hotbar.onChange(() => { changes += 1; });
+  hotbar.retain((item) => item !== Item.STONE);
+  assert.deepEqual(hotbar.snapshot(), [Item.CAMPFIRE, null, Item.DIRT, null, null]);
+  hotbar.retain((item) => item !== Item.STONE);
+  assert.equal(changes, 1);
+});

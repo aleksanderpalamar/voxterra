@@ -46,6 +46,10 @@ export class InventorySession {
     this.listeners.forEach((listener) => listener());
   }
 
+  forgetMissingShortcuts() {
+    this.hotbar.retain((item) => this.inventory.count(item) > 0);
+  }
+
   onAim(listener) {
     this.aimListeners.push(listener);
   }
@@ -80,11 +84,13 @@ export class InventorySession {
     }
     if (placeBlock(this.world, hit, block, occupiedBox) !== PlacementResult.PLACED) return;
     this.inventory.remove(item, 1);
+    this.forgetMissingShortcuts();
     this.notifyChange();
   }
 
   dropAll(position) {
     const stash = createStash(position, this.inventory.takeAll());
+    this.forgetMissingShortcuts();
     if (stash === null) return;
     this.stashes.push(stash);
     this.onNotice(InventoryNotice.ITEMS_DROPPED);
@@ -102,6 +108,7 @@ export class InventorySession {
       y: y + DROP_HEIGHT,
       z: z + (direction.z / length) * DROP_DISTANCE,
     });
+    this.forgetMissingShortcuts();
     this.notifyChange();
   }
 
