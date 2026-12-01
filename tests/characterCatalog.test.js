@@ -1,0 +1,53 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ABILITIES, Ability } from '../src/character/abilities.js';
+import { BACKGROUNDS, Background } from '../src/character/backgrounds.js';
+import { CLASSES, CharacterClass } from '../src/character/classes.js';
+import { ElfLineage, SPECIES, Species, resolveSpeciesTraits } from '../src/character/species.js';
+
+test('espécies iniciais têm 30 pés e a visão no escuro do SRD', () => {
+  assert.deepEqual(Object.keys(SPECIES), [Species.HUMAN, Species.ELF, Species.DWARF, Species.ORC]);
+  assert.deepEqual(resolveSpeciesTraits(Species.HUMAN, null), { speed: 30, darkvision: 0 });
+  assert.deepEqual(resolveSpeciesTraits(Species.DWARF, null), { speed: 30, darkvision: 120 });
+  assert.deepEqual(resolveSpeciesTraits(Species.ORC, null), { speed: 30, darkvision: 120 });
+});
+
+test('linhagens élficas alteram deslocamento e visão no escuro', () => {
+  assert.deepEqual(resolveSpeciesTraits(Species.ELF, ElfLineage.HIGH_ELF), { speed: 30, darkvision: 60 });
+  assert.deepEqual(resolveSpeciesTraits(Species.ELF, ElfLineage.WOOD_ELF), { speed: 35, darkvision: 60 });
+  assert.deepEqual(resolveSpeciesTraits(Species.ELF, ElfLineage.DROW), { speed: 30, darkvision: 120 });
+});
+
+test('resolveSpeciesTraits exige linhagem só quando a espécie tem linhagens', () => {
+  assert.equal(resolveSpeciesTraits(Species.ELF, null), null);
+  assert.equal(resolveSpeciesTraits(Species.DWARF, ElfLineage.DROW), null);
+  assert.equal(resolveSpeciesTraits('goblin', null), null);
+});
+
+test('classes iniciais seguem os traços centrais do SRD', () => {
+  const summary = Object.values(CLASSES).map(({ id, hitDie, savingThrows, subclasses }) => [
+    id, hitDie, savingThrows, subclasses.map((subclass) => subclass.name),
+  ]);
+  assert.deepEqual(summary, [
+    [CharacterClass.WIZARD, 6, [Ability.INTELLIGENCE, Ability.WISDOM], ['Evoker']],
+    [CharacterClass.DRUID, 8, [Ability.INTELLIGENCE, Ability.WISDOM], ['Circle of the Land']],
+    [CharacterClass.RANGER, 10, [Ability.STRENGTH, Ability.DEXTERITY], ['Hunter']],
+    [CharacterClass.FIGHTER, 10, [Ability.STRENGTH, Ability.CONSTITUTION], ['Champion']],
+  ]);
+});
+
+test('subclasses do SRD são obtidas no nível 3', () => {
+  const levels = Object.values(CLASSES).flatMap(({ subclasses }) => subclasses.map(({ level }) => level));
+  assert.ok(levels.every((level) => level === 3));
+});
+
+test('antecedentes listam três habilidades, um talento e duas perícias', () => {
+  assert.deepEqual(Object.keys(BACKGROUNDS), [Background.ACOLYTE, Background.CRIMINAL, Background.SAGE, Background.SOLDIER]);
+  assert.deepEqual(BACKGROUNDS[Background.SOLDIER].abilities, [Ability.STRENGTH, Ability.DEXTERITY, Ability.CONSTITUTION]);
+  assert.equal(BACKGROUNDS[Background.CRIMINAL].feat, 'Alert');
+  for (const background of Object.values(BACKGROUNDS)) {
+    assert.equal(background.abilities.length, 3, background.id);
+    assert.ok(background.abilities.every((ability) => ABILITIES.includes(ability)), background.id);
+    assert.equal(background.skills.length, 2, background.id);
+  }
+});
