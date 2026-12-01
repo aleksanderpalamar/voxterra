@@ -1,20 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Background } from '../src/character/backgrounds.js';
 import { deriveStats } from '../src/character/characterStats.js';
 import { CharacterClass } from '../src/character/classes.js';
-import { ElfLineage, Species } from '../src/character/species.js';
-
-const RANGER = Object.freeze({
-  name: 'Lirael',
-  level: 1,
-  species: Species.ELF,
-  lineage: ElfLineage.WOOD_ELF,
-  characterClass: CharacterClass.RANGER,
-  subclass: 'hunter',
-  background: Background.SOLDIER,
-  abilityScores: { strength: 12, dexterity: 17, constitution: 14, intelligence: 8, wisdom: 14, charisma: 10 },
-});
+import { RANGER } from './characterFixtures.js';
 
 test('deriveStats calcula modificadores, PV, CA e iniciativa do nível 1', () => {
   const stats = deriveStats(RANGER);

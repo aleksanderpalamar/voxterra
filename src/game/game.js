@@ -38,6 +38,7 @@ export class Game {
     this.debugOverlay = dependencies.debugOverlay;
     this.targetInfo = dependencies.targetInfo;
     this.autosave = dependencies.autosave;
+    this.characterGate = dependencies.characterGate;
     this.leafDecay = dependencies.leafDecay;
     this.menuMode = dependencies.menuMode;
     this.storageMode = dependencies.storageMode;
@@ -56,10 +57,10 @@ export class Game {
   }
 
   bindMenu() {
-    this.startScreen.onPlay(() => this.pointerLock.request());
+    this.startScreen.onPlay(() => this.characterGate.enter(() => this.pointerLock.request()));
     this.startScreen.onNewWorld(() => this.startNewWorld());
     this.pointerLock.onChange((lockState) => this.handleLockChange(lockState));
-    this.pointerLock.onError(() => this.startScreen.setStatus(MenuMessage.LOCK_FAILED));
+    this.pointerLock.onError(() => this.showLockFailure());
   }
 
   bindControls() {
@@ -77,6 +78,11 @@ export class Game {
   showSelection(index, blockType) {
     this.hotbarView.highlight(index);
     this.hud.setSelectedBlock(blockName(blockType));
+  }
+
+  showLockFailure() {
+    this.startScreen.setStatus(MenuMessage.LOCK_FAILED);
+    this.startScreen.show();
   }
 
   handleLockChange(lockState) {

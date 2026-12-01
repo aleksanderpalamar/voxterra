@@ -3,17 +3,22 @@ import { createWorldMetadata } from './worldMetadata.js';
 export const AUTOSAVE_INTERVAL = 5;
 
 export class WorldAutosave {
-  constructor({ world, store, player, seed, interval = AUTOSAVE_INTERVAL, onError = () => {} }) {
+  constructor({ world, store, player, seed, character = null, interval = AUTOSAVE_INTERVAL, onError = () => {} }) {
     this.world = world;
     this.store = store;
     this.player = player;
     this.seed = seed;
+    this.character = character;
     this.interval = interval;
     this.onError = onError;
     this.elapsed = 0;
     this.discarded = false;
     this.pending = new Set();
     world.onChunkUnloaded((_chunkX, _chunkZ, chunk) => this.saveChunk(chunk));
+  }
+
+  setCharacter(character) {
+    this.character = character;
   }
 
   update(dt) {
@@ -26,7 +31,7 @@ export class WorldAutosave {
   saveNow() {
     if (this.discarded) return Promise.resolve();
     const chunkSaves = this.world.loadedChunks().filter((chunk) => chunk.dirty).map((chunk) => this.saveChunk(chunk));
-    const metadata = createWorldMetadata(this.seed, this.player.snapshot());
+    const metadata = createWorldMetadata(this.seed, this.player.snapshot(), this.character);
     return Promise.all([...chunkSaves, this.track(this.store.saveMetadata(metadata))]);
   }
 

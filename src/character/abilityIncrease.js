@@ -1,6 +1,19 @@
 import { mapAbilities } from './abilities.js';
 
+export const IncreaseMode = Object.freeze({
+  SPLIT: 'split',
+  SPREAD: 'spread',
+});
+
 const ALLOWED_PATTERNS = Object.freeze(['1,2', '1,1,1']);
+
+export function splitIncreases(primary, secondary) {
+  return { [primary]: 2, [secondary]: 1 };
+}
+
+export function spreadIncreases(background) {
+  return Object.fromEntries(background.abilities.map((ability) => [ability, 1]));
+}
 
 function patternOf(increases) {
   return Object.values(increases)

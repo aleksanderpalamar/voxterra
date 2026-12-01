@@ -8,6 +8,7 @@ import { ChunkGenerator } from '../src/world/chunkGenerator.js';
 import { BlockType } from '../src/world/blockTypes.js';
 import { CHUNK_SIZE } from '../src/world/chunkLayout.js';
 import { createEmptyWorld } from './helpers.js';
+import { RANGER } from './characterFixtures.js';
 
 const player = { snapshot: () => ({ x: 1, y: 2, z: 3, yaw: 0.1, pitch: 0.2 }) };
 
@@ -28,6 +29,15 @@ test('saveNow grava chunks alterados e os metadados do mundo', async () => {
   const metadata = parseWorldMetadata(await store.loadMetadata());
   assert.equal(metadata.seed, 77);
   assert.deepEqual(metadata.player, player.snapshot());
+});
+
+test('saveNow grava o personagem atual nos metadados', async () => {
+  const { store, autosave } = setup();
+  await autosave.saveNow();
+  assert.equal(parseWorldMetadata(await store.loadMetadata()).character, null);
+  autosave.setCharacter(RANGER);
+  await autosave.saveNow();
+  assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).character, RANGER);
 });
 
 test('update só salva depois do intervalo configurado', async () => {

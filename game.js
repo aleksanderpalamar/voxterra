@@ -21,6 +21,9 @@ import { DebugOverlay } from './src/hud/debugOverlay.js';
 import { TargetInfo } from './src/hud/targetInfo.js';
 import { TargetLabel } from './src/hud/targetLabel.js';
 import { MenuMode, StartScreen } from './src/ui/startScreen.js';
+import { CharacterCreator } from './src/ui/characterCreator.js';
+import { CharacterCreatorView } from './src/ui/characterCreatorView.js';
+import { CharacterGate } from './src/game/characterGate.js';
 import { Game } from './src/game/game.js';
 import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
@@ -85,6 +88,21 @@ function createHud({ tiles, hotbar, inspector, world }) {
   };
 }
 
+function createCharacterCreator() {
+  const view = new CharacterCreatorView({
+    document,
+    root: requireElement('character-creator'),
+    title: requireElement('creator-title'),
+    progress: requireElement('creator-progress'),
+    content: requireElement('creator-content'),
+    problem: requireElement('creator-problem'),
+    backButton: requireElement('creator-back'),
+    nextButton: requireElement('creator-next'),
+    cancelButton: requireElement('creator-cancel'),
+  });
+  return new CharacterCreator({ view, random: Math.random });
+}
+
 async function buildGame(context, startScreen) {
   const { store, mode: storageMode } = await openWorldStore(window.indexedDB, reportError);
   const saved = await loadSavedWorld(store, parseWorldMetadata, reportError);
@@ -99,7 +117,8 @@ async function buildGame(context, startScreen) {
   await streamer.loadAround(start);
   await view.build(start);
   const player = createPlayer(world, saved, start);
-  const autosave = new WorldAutosave({ world, store, player, seed, onError: reportError });
+  const character = saved?.character ?? null;
+  const autosave = new WorldAutosave({ world, store, player, seed, character, onError: reportError });
   if (saved === null) await autosave.saveNow();
   saveOnPageExit(window, document, autosave);
   const hotbar = new Hotbar(PLACEABLE_BLOCKS);
@@ -111,6 +130,7 @@ async function buildGame(context, startScreen) {
     streamer,
     startScreen,
     autosave,
+    characterGate: new CharacterGate({ character, creator: createCharacterCreator(), startScreen, autosave }),
     leafDecay: new LeafDecay({ world }),
     storageMode,
     menuMode: saved === null ? MenuMode.NEW_WORLD : MenuMode.RESUME,
