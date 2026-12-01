@@ -29,7 +29,9 @@ No build step, no bundler and no runtime dependencies besides [Three.js](https:/
 - **Atmosphere**: sunlight with stable shadows, sky gradient, drifting clouds and distance fog.
 - **First-person controller**: gravity, jumping and AABB collision against the world.
 - **Building**: voxel raycasting to break and place blocks, with an eight-slot hotbar (Grass, Dirt, Stone, Oak, Spruce, Acacia and Jungle Wood, and Oak Leaves). The name of the block under the crosshair appears above the hotbar.
-- **Automatic saving**: modified chunks, seed and player position are stored in IndexedDB, with **Continue** and **New world** in the menu.
+- **Character creation**: before entering a world you build a level 1 character with fifth edition rules: species (Human, Elf with Drow, High Elf or Wood Elf lineages, Dwarf, Orc), class and subclass (Wizard, Druid, Ranger, Fighter), background (Acolyte, Criminal, Sage, Soldier), ability scores by standard array, point buy or 4d6 rolls, plus the skill and origin feat choices granted by the species.
+- **Character in play**: a badge shows name, species and class, and `C` opens the full sheet (abilities, saving throws, hit points, armor class, skills and feats). Species speed sets walking speed, Strength adjusts jump height, and Orcs can trigger Adrenaline Rush to run twice as fast for a round.
+- **Automatic saving**: modified chunks, seed, player position and character are stored in IndexedDB, with **Continue** and **New world** in the menu.
 
 ### Getting started
 
@@ -57,6 +59,9 @@ To start a new world from a specific seed, open `http://localhost:8000/?seed=123
 | Left click | Break block |
 | Right click | Place block |
 | `1`–`8` or mouse wheel | Choose block |
+| `C` | Open or close the character sheet |
+| `R` | Adrenaline Rush (Orc) |
+| `F2` | Show or hide the FPS and shortcuts panel |
 | `F3` | Toggle the debug panel (position, chunk, biome and climate) |
 | `Esc` | Pause and open the menu |
 
@@ -80,6 +85,7 @@ npm test
 index.html, style.css, styles/   Page, HUD and menu
 game.js                          Composition root: builds and wires every module
 src/core/         Seeded random numbers and noise
+src/character/    Character rules: species, classes, backgrounds, abilities and sheet values
 src/world/        Blocks, chunks, terrain and tree generation, chunk streaming
 src/physics/      Bounding boxes and voxel collision
 src/player/       Player state and movement rules
@@ -108,6 +114,8 @@ VOXTERRA is free software: you can redistribute it and/or modify it under the te
 
 Three.js is distributed under the MIT license by its authors.
 
+This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
 ---
 
 ## Português
@@ -129,7 +137,9 @@ Sem etapa de build, sem bundler e sem dependências além do [Three.js](https://
 - **Atmosfera**: luz do sol com sombras estáveis, céu em gradiente, nuvens em movimento e névoa na distância.
 - **Controle em primeira pessoa**: gravidade, pulo e colisão AABB com o mundo.
 - **Construção**: raycasting voxel para quebrar e colocar blocos, com hotbar de oito espaços (Grass, Dirt, Stone, as madeiras Oak, Spruce, Acacia e Jungle, e Oak Leaves). O nome do bloco sob a mira aparece acima da hotbar.
-- **Salvamento automático**: chunks alterados, seed e posição do jogador ficam no IndexedDB, com **Continuar** e **Novo mundo** no menu.
+- **Criação de personagem**: antes de entrar no mundo você monta um personagem de nível 1 com as regras da quinta edição: espécie (Human, Elf com as linhagens Drow, High Elf ou Wood Elf, Dwarf, Orc), classe e subclasse (Wizard, Druid, Ranger, Fighter), antecedente (Acolyte, Criminal, Sage, Soldier), atributos por standard array, point buy ou rolagem 4d6, além das escolhas de perícia e talento de origem da espécie.
+- **Personagem em jogo**: um selo mostra nome, espécie e classe, e `C` abre a ficha completa (atributos, salvaguardas, PV, CA, perícias e talentos). O deslocamento da espécie define a velocidade, a Força ajusta a altura do pulo e o Orc pode ativar a Adrenaline Rush para correr em dobro por uma rodada.
+- **Salvamento automático**: chunks alterados, seed, posição do jogador e personagem ficam no IndexedDB, com **Continuar** e **Novo mundo** no menu.
 
 ### Como rodar
 
@@ -155,6 +165,9 @@ Para começar um mundo novo a partir de uma seed específica, abra `http://local
 | Clique esquerdo | Quebrar bloco |
 | Clique direito | Colocar bloco |
 | `1`–`8` ou roda do mouse | Escolher bloco |
+| `C` | Abrir ou fechar a ficha do personagem |
+| `R` | Adrenaline Rush (Orc) |
+| `F2` | Mostrar ou ocultar o painel de FPS e atalhos |
 | `F3` | Mostrar ou ocultar o painel de depuração (posição, chunk, bioma e clima) |
 | `Esc` | Pausar e abrir o menu |
 
@@ -187,3 +200,5 @@ Copyright (C) 2026 Aleksander Palamar
 VOXTERRA é software livre: você pode redistribuí-lo e/ou modificá-lo sob os termos da GNU General Public License, publicada pela Free Software Foundation, na versão 3 da licença ou (a seu critério) em qualquer versão posterior. O texto completo está em [LICENSE](LICENSE).
 
 O Three.js é distribuído pelos seus autores sob a licença MIT.
+
+This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
