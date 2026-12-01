@@ -8,7 +8,7 @@ import { RANGER } from './characterFixtures.js';
 
 const ORC = { ...RANGER, species: Species.ORC, lineage: null, skillChoice: null };
 
-function setup({ saved = null, atCamp = false } = {}) {
+function setup({ saved = null, atCamp = false, savedInventory = null, loadFactor = 1 } = {}) {
   const calls = { statuses: [], settings: [], multipliers: [], vitals: [] };
   const hud = {
     setCharacter: (character) => { calls.character = character; },
@@ -25,7 +25,13 @@ function setup({ saved = null, atCamp = false } = {}) {
     setSettings: (settings) => calls.settings.push(settings),
     setSpeedMultiplier: (value) => calls.multipliers.push(value),
   };
-  const session = new CharacterSession({ hud, player, roll: () => 3, respawn: async () => {}, isAtCamp: () => atCamp, savedSurvival: saved });
+  const inventory = {
+    activate: (character, state) => { calls.inventory = { character, state }; },
+    speedFactor: () => loadFactor,
+  };
+  const session = new CharacterSession({
+    hud, player, inventory, roll: () => 3, respawn: async () => {}, isAtCamp: () => atCamp, savedSurvival: saved, savedInventory,
+  });
   return { calls, session };
 }
 
@@ -118,4 +124,18 @@ test('descanso longo fora do acampamento é recusado com aviso; perto da fogueir
   const camp = setup({ atCamp: true });
   camp.session.activate(RANGER);
   assert.equal(camp.session.startRest(RestKind.LONG), true);
+});
+
+test('activate entrega o personagem e o inventário salvo à sessão de inventário', () => {
+  const savedInventory = { inventory: { hasBag: false, slots: [] }, hotbar: [] };
+  const { calls, session } = setup({ savedInventory });
+  session.activate(RANGER);
+  assert.deepEqual(calls.inventory, { character: RANGER, state: savedInventory });
+});
+
+test('sobrecarga do inventário entra no multiplicador de velocidade', () => {
+  const { calls, session } = setup({ loadFactor: 0.25 });
+  session.activate(RANGER);
+  session.update(0.1, { moving: false });
+  assert.equal(calls.multipliers.at(-1), 0.25);
 });

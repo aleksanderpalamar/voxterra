@@ -1,0 +1,37 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ITEMS, Item, MAX_STACK, itemForBlock } from '../src/inventory/items.js';
+import { BlockType } from '../src/world/blockTypes.js';
+
+test('pesos seguem a tabela aprovada, em libras', () => {
+  const weights = Object.fromEntries(Object.values(ITEMS).map(({ id, weight }) => [id, weight]));
+  assert.deepEqual(weights, {
+    [Item.GRASS]: 4, [Item.DIRT]: 4, [Item.SAND]: 4, [Item.SNOW]: 4,
+    [Item.STONE]: 6, [Item.ICE]: 3, [Item.CACTUS]: 2,
+    [Item.OAK_WOOD]: 3, [Item.SPRUCE_WOOD]: 3, [Item.ACACIA_WOOD]: 3, [Item.JUNGLE_WOOD]: 3,
+    [Item.OAK_LEAVES]: 0.5, [Item.CAMPFIRE]: 5, [Item.BAG]: 5,
+  });
+});
+
+test('blocos empilham até 32 por espaço; a bolsa não empilha', () => {
+  assert.equal(MAX_STACK, 32);
+  assert.equal(ITEMS[Item.STONE].maxStack, 32);
+  assert.equal(ITEMS[Item.BAG].maxStack, 1);
+});
+
+test('cada item de bloco coloca o bloco correspondente; a bolsa não coloca nada', () => {
+  assert.equal(ITEMS[Item.OAK_LEAVES].block, BlockType.PERSISTENT_LEAVES);
+  assert.equal(ITEMS[Item.CAMPFIRE].block, BlockType.CAMPFIRE);
+  assert.equal(ITEMS[Item.BAG].block, null);
+});
+
+test('quebrar um bloco rende o item dele; folhas naturais e água não rendem nada', () => {
+  assert.equal(itemForBlock(BlockType.STONE), Item.STONE);
+  assert.equal(itemForBlock(BlockType.GRASS), Item.GRASS);
+  assert.equal(itemForBlock(BlockType.SPRUCE_WOOD), Item.SPRUCE_WOOD);
+  assert.equal(itemForBlock(BlockType.PERSISTENT_LEAVES), Item.OAK_LEAVES);
+  assert.equal(itemForBlock(BlockType.CAMPFIRE), Item.CAMPFIRE);
+  for (const block of [BlockType.OAK_LEAVES, BlockType.SPRUCE_LEAVES, BlockType.ACACIA_LEAVES, BlockType.JUNGLE_LEAVES, BlockType.WATER, BlockType.AIR]) {
+    assert.equal(itemForBlock(block), null, String(block));
+  }
+});

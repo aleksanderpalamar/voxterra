@@ -1,0 +1,75 @@
+import { Ability } from '../character/abilities.js';
+import { Hotbar } from '../hotbar/hotbar.js';
+import { BreakResult, PlacementResult, breakBlock, evaluateBreak, placeBlock } from '../interaction/blockInteraction.js';
+import { loadOf, loadSpeedFactor } from '../inventory/carrying.js';
+import { CollectResult, collectFromBlock } from '../inventory/collect.js';
+import { Inventory } from '../inventory/inventory.js';
+import { InventoryNotice } from '../inventory/inventoryNotice.js';
+import { ITEMS } from '../inventory/items.js';
+import { STARTING_SHORTCUTS, createStartingInventory } from '../inventory/startingKit.js';
+
+
+const COLLECT_NOTICES = Object.freeze({
+  [CollectResult.NO_SPACE]: InventoryNotice.NO_SPACE,
+  [CollectResult.TOO_HEAVY]: InventoryNotice.TOO_HEAVY,
+});
+
+export class InventorySession {
+  constructor({ world, onNotice = () => {} }) {
+    this.world = world;
+    this.onNotice = onNotice;
+    this.listeners = [];
+    this.inventory = new Inventory();
+    this.hotbar = new Hotbar();
+    this.hotbar.onChange(() => this.notifyChange());
+    this.strength = 0;
+  }
+
+  onChange(listener) {
+    this.listeners.push(listener);
+  }
+
+  notifyChange() {
+    this.listeners.forEach((listener) => listener());
+  }
+
+  activate(character, saved) {
+    this.strength = character.abilityScores[Ability.STRENGTH];
+    this.inventory = saved === null ? createStartingInventory() : Inventory.fromSnapshot(saved.inventory);
+    this.hotbar.replace(saved === null ? STARTING_SHORTCUTS : saved.hotbar);
+    this.notifyChange();
+  }
+
+  breakAt(position) {
+    if (evaluateBreak(this.world, position) !== BreakResult.BROKEN) return;
+    const block = this.world.getBlock(position.x, position.y, position.z);
+    const result = collectFromBlock(this.inventory, block, this.strength);
+    const notice = COLLECT_NOTICES[result];
+    if (notice) {
+      this.onNotice(notice);
+      return;
+    }
+    breakBlock(this.world, position);
+    this.notifyChange();
+  }
+
+  placeAt(hit, occupiedBox) {
+    const item = this.hotbar.selectedItem;
+    const block = item === null ? null : ITEMS[item].block;
+    if (block === null || this.inventory.count(item) === 0) {
+      this.onNotice(InventoryNotice.NO_ITEM);
+      return;
+    }
+    if (placeBlock(this.world, hit, block, occupiedBox) !== PlacementResult.PLACED) return;
+    this.inventory.remove(item, 1);
+    this.notifyChange();
+  }
+
+  speedFactor(speedFeet) {
+    return loadSpeedFactor(loadOf(this.inventory.weight(), this.strength), speedFeet);
+  }
+
+  snapshot() {
+    return { inventory: this.inventory.snapshot(), hotbar: this.hotbar.snapshot() };
+  }
+}

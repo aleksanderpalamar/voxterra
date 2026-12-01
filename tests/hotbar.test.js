@@ -1,41 +1,49 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Hotbar } from '../src/hotbar/hotbar.js';
-import { BlockType, PLACEABLE_BLOCKS } from '../src/world/blockTypes.js';
+import { HOTBAR_SIZE, Hotbar } from '../src/hotbar/hotbar.js';
+import { Item } from '../src/inventory/items.js';
 import { hotbarSlotFromKey } from '../src/input/keyBindings.js';
 
-test('hotbar começa com o primeiro bloco selecionado', () => {
-  const hotbar = new Hotbar(PLACEABLE_BLOCKS);
-  assert.equal(hotbar.selectedBlock, BlockType.GRASS);
-  assert.equal(hotbar.size, PLACEABLE_BLOCKS.length);
+test('a hotbar tem 5 atalhos e começa no primeiro', () => {
+  const hotbar = new Hotbar([Item.CAMPFIRE]);
+  assert.equal(HOTBAR_SIZE, 5);
+  assert.equal(hotbar.size, 5);
+  assert.equal(hotbar.selectedItem, Item.CAMPFIRE);
+  assert.deepEqual(hotbar.snapshot(), [Item.CAMPFIRE, null, null, null, null]);
 });
 
-test('select aceita índices válidos e notifica ouvintes', () => {
-  const hotbar = new Hotbar(PLACEABLE_BLOCKS);
+test('assign aponta um atalho para um item sem duplicar o mesmo item em dois atalhos', () => {
+  const hotbar = new Hotbar([Item.CAMPFIRE]);
   const events = [];
-  hotbar.onChange((index, block) => events.push([index, block]));
-  assert.equal(hotbar.select(2), true);
-  assert.equal(hotbar.selectedBlock, BlockType.STONE);
-  assert.deepEqual(events, [[2, BlockType.STONE]]);
+  hotbar.onChange(() => events.push(hotbar.snapshot()));
+  hotbar.assign(2, Item.STONE);
+  hotbar.assign(4, Item.CAMPFIRE);
+  assert.deepEqual(hotbar.snapshot(), [null, null, Item.STONE, null, Item.CAMPFIRE]);
+  assert.equal(events.length, 2);
+  assert.equal(hotbar.assign(7, Item.DIRT), false);
 });
 
-test('select ignora índices inválidos', () => {
-  const hotbar = new Hotbar(PLACEABLE_BLOCKS);
-  assert.equal(hotbar.select(9), false);
-  assert.equal(hotbar.select(-1), false);
+test('select aceita índices válidos e notifica', () => {
+  const hotbar = new Hotbar([Item.CAMPFIRE, Item.STONE]);
+  const events = [];
+  hotbar.onChange((index, item) => events.push([index, item]));
+  assert.equal(hotbar.select(1), true);
+  assert.equal(hotbar.selectedItem, Item.STONE);
+  assert.deepEqual(events, [[1, Item.STONE]]);
+  assert.equal(hotbar.select(5), false);
+});
+
+test('cycle percorre os 5 atalhos de forma circular, inclusive vazios', () => {
+  const hotbar = new Hotbar([Item.CAMPFIRE]);
+  hotbar.cycle(-1);
+  assert.equal(hotbar.selectedIndex, 4);
+  assert.equal(hotbar.selectedItem, null);
+  hotbar.cycle(1);
   assert.equal(hotbar.selectedIndex, 0);
 });
 
-test('cycle percorre a hotbar de forma circular', () => {
-  const hotbar = new Hotbar(PLACEABLE_BLOCKS);
-  hotbar.cycle(-1);
-  assert.equal(hotbar.selectedBlock, BlockType.CAMPFIRE);
-  hotbar.cycle(1);
-  assert.equal(hotbar.selectedBlock, BlockType.GRASS);
-});
-
-test('cada espaço da hotbar é alcançável por uma tecla numérica', () => {
-  const hotbar = new Hotbar(PLACEABLE_BLOCKS);
-  PLACEABLE_BLOCKS.forEach((_, slot) => assert.equal(hotbarSlotFromKey(`Digit${slot + 1}`, hotbar.size), slot));
-  assert.equal(hotbarSlotFromKey(`Digit${hotbar.size + 1}`, hotbar.size), null);
+test('as teclas 1 a 5 escolhem os atalhos', () => {
+  const hotbar = new Hotbar();
+  for (let slot = 0; slot < 5; slot += 1) assert.equal(hotbarSlotFromKey(`Digit${slot + 1}`, hotbar.size), slot);
+  assert.equal(hotbarSlotFromKey('Digit6', hotbar.size), null);
 });

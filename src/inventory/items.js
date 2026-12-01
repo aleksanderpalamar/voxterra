@@ -1,0 +1,51 @@
+import { BlockType } from '../world/blockTypes.js';
+
+export const MAX_STACK = 32;
+
+export const Item = Object.freeze({
+  GRASS: 'grass',
+  DIRT: 'dirt',
+  STONE: 'stone',
+  SAND: 'sand',
+  SNOW: 'snow',
+  ICE: 'ice',
+  CACTUS: 'cactus',
+  OAK_WOOD: 'oak-wood',
+  SPRUCE_WOOD: 'spruce-wood',
+  ACACIA_WOOD: 'acacia-wood',
+  JUNGLE_WOOD: 'jungle-wood',
+  OAK_LEAVES: 'oak-leaves',
+  CAMPFIRE: 'campfire',
+  BAG: 'bag',
+});
+
+function blockItem(id, name, weight, block) {
+  return Object.freeze({ id, name, weight, maxStack: MAX_STACK, block });
+}
+
+export const ITEMS = Object.freeze({
+  [Item.GRASS]: blockItem(Item.GRASS, 'Grass', 4, BlockType.GRASS),
+  [Item.DIRT]: blockItem(Item.DIRT, 'Dirt', 4, BlockType.DIRT),
+  [Item.STONE]: blockItem(Item.STONE, 'Stone', 6, BlockType.STONE),
+  [Item.SAND]: blockItem(Item.SAND, 'Sand', 4, BlockType.SAND),
+  [Item.SNOW]: blockItem(Item.SNOW, 'Snow', 4, BlockType.SNOW),
+  [Item.ICE]: blockItem(Item.ICE, 'Ice', 3, BlockType.ICE),
+  [Item.CACTUS]: blockItem(Item.CACTUS, 'Cactus', 2, BlockType.CACTUS),
+  [Item.OAK_WOOD]: blockItem(Item.OAK_WOOD, 'Oak Wood', 3, BlockType.OAK_WOOD),
+  [Item.SPRUCE_WOOD]: blockItem(Item.SPRUCE_WOOD, 'Spruce Wood', 3, BlockType.SPRUCE_WOOD),
+  [Item.ACACIA_WOOD]: blockItem(Item.ACACIA_WOOD, 'Acacia Wood', 3, BlockType.ACACIA_WOOD),
+  [Item.JUNGLE_WOOD]: blockItem(Item.JUNGLE_WOOD, 'Jungle Wood', 3, BlockType.JUNGLE_WOOD),
+  [Item.OAK_LEAVES]: blockItem(Item.OAK_LEAVES, 'Oak Leaves', 0.5, BlockType.PERSISTENT_LEAVES),
+  [Item.CAMPFIRE]: blockItem(Item.CAMPFIRE, 'Campfire', 5, BlockType.CAMPFIRE),
+  [Item.BAG]: Object.freeze({ id: Item.BAG, name: 'Backpack', weight: 5, maxStack: 1, block: null }),
+});
+
+const BLOCK_DROPS = new Map(
+  Object.values(ITEMS)
+    .filter(({ block }) => block !== null)
+    .map(({ id, block }) => [block, id]),
+);
+
+export function itemForBlock(blockType) {
+  return BLOCK_DROPS.get(blockType) ?? null;
+}

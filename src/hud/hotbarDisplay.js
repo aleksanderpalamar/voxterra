@@ -1,0 +1,43 @@
+import { InventoryNotice } from '../inventory/inventoryNotice.js';
+import { Load, carryCapacity, loadOf } from '../inventory/carrying.js';
+import { ITEMS } from '../inventory/items.js';
+
+const EMPTY_NAME = 'Vazio';
+const EMPTY_SELECTION = 'Atalho vazio · I para atribuir';
+
+const NOTICE_TEXTS = Object.freeze({
+  [InventoryNotice.NO_SPACE]: 'Inventário cheio',
+  [InventoryNotice.TOO_HEAVY]: 'Pesado demais para carregar',
+  [InventoryNotice.NO_ITEM]: 'Sem esse item no inventário',
+});
+
+function formatWeight(weight) {
+  return Number.isInteger(weight) ? String(weight) : weight.toFixed(1);
+}
+
+function describeLoad(inventory, strength) {
+  const weight = inventory.weight();
+  const heavy = loadOf(weight, strength) === Load.HEAVY;
+  const text = `Carga ${formatWeight(weight)}/${carryCapacity(strength)} lb`;
+  return { text: heavy ? `${text} · sobrecarregado` : text, heavy };
+}
+
+export function describeHotbar(hotbar, inventory, strength) {
+  const slots = hotbar.snapshot().map((item, index) => ({
+    key: String(index + 1),
+    item,
+    name: item === null ? EMPTY_NAME : ITEMS[item].name,
+    count: item === null ? 0 : inventory.count(item),
+    selected: index === hotbar.selectedIndex,
+  }));
+  const selected = slots[hotbar.selectedIndex];
+  return {
+    slots,
+    selectedName: selected.item === null ? EMPTY_SELECTION : `${selected.name} (${selected.count})`,
+    load: describeLoad(inventory, strength),
+  };
+}
+
+export function inventoryNoticeText(notice) {
+  return NOTICE_TEXTS[notice];
+}

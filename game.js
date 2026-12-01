@@ -3,16 +3,18 @@ import { ChunkGenerator } from './src/world/chunkGenerator.js';
 import { LeafDecay } from './src/world/leafDecay.js';
 import { CHUNK_SIZE, WORLD_HEIGHT } from './src/world/chunkLayout.js';
 import { STREAMING_SETTINGS } from './src/world/chunkStreamer.js';
-import { PLACEABLE_BLOCKS } from './src/world/blockTypes.js';
 import { createTargetQuery } from './src/world/worldQueries.js';
 import { Keyboard } from './src/input/keyboard.js';
 import { MouseInput } from './src/input/mouseInput.js';
 import { LockState, PointerLock } from './src/input/pointerLock.js';
 import { BlockTargeting } from './src/interaction/blockTargeting.js';
-import { Hotbar } from './src/hotbar/hotbar.js';
 import { RenderContext } from './src/render/renderContext.js';
 import { TILE_SIZE, paintAllTiles } from './src/render/tilePainters.js';
 import { createBlockIconFactory } from './src/hud/blockIcons.js';
+import { createItemIconFactory } from './src/hud/itemIcons.js';
+import { NoticeView } from './src/hud/noticeView.js';
+import { inventoryNoticeText } from './src/hud/hotbarDisplay.js';
+import { InventorySession } from './src/game/inventorySession.js';
 import { HotbarView } from './src/hud/hotbarView.js';
 import { HudView } from './src/hud/hudView.js';
 import { FpsCounter } from './src/hud/fpsCounter.js';
@@ -84,11 +86,16 @@ function createInput(canvas) {
   return { pointerLock, keyboard: new Keyboard(window), mouse: new MouseInput(document, isLocked) };
 }
 
-function createHud({ tiles, hotbar, inspector, world }) {
+function createHud({ tiles, inspector, world }) {
   const createIcon = createBlockIconFactory(document, tiles, TILE_SIZE);
   return {
     hud: new HudView({ fps: requireElement('fps'), selectedBlock: requireElement('selected-block') }),
-    hotbarView: new HotbarView(requireElement('hotbar'), document, hotbar.items, createIcon),
+    hotbarView: new HotbarView({
+      document,
+      slots: requireElement('hotbar'),
+      load: requireElement('hotbar-load'),
+      createIcon: createItemIconFactory(document, tiles, TILE_SIZE),
+    }),
     fpsCounter: new FpsCounter(),
     statsPanel: new StatsPanel({
       element: requireElement('stats-panel'),
@@ -119,7 +126,8 @@ async function buildGame(context, startScreen) {
   const autosave = new WorldAutosave({ world, store, player, seed, character: saved?.character ?? null, onError: reportError });
   if (saved === null) await autosave.saveNow();
   saveOnPageExit(window, document, autosave);
-  const hotbar = new Hotbar(PLACEABLE_BLOCKS);
+  const notices = new NoticeView({ element: requireElement('action-notice'), window });
+  const inventory = new InventorySession({ world, onNotice: (notice) => notices.show(inventoryNoticeText(notice)) });
   const menu = new MainMenu({
     startScreen,
     autosave,
@@ -132,7 +140,7 @@ async function buildGame(context, startScreen) {
   const game = new Game({
     world,
     player,
-    hotbar,
+    inventory,
     view,
     streamer,
     menu,
@@ -146,12 +154,13 @@ async function buildGame(context, startScreen) {
       autosave,
       world,
       player,
+      inventory,
       respawn: createRespawner({ world, streamer, inspector, player }),
     }),
     leafDecay: new LeafDecay({ world }),
     targeting: new BlockTargeting(createTargetQuery(world)),
     ...createInput(context.canvas),
-    ...createHud({ tiles, hotbar, inspector, world }),
+    ...createHud({ tiles, inspector, world }),
   });
   game.start();
   startGameLoop(window, (elapsed) => game.frame(elapsed));

@@ -2,8 +2,7 @@ import { GameState } from './gameState.js';
 import { LockState } from '../input/pointerLock.js';
 import { MouseButton } from '../input/mouseInput.js';
 import { IDLE_INTENT, hotbarSlotFromKey, isMoving, readMovementIntent } from '../input/keyBindings.js';
-import { breakBlock, placeBlock } from '../interaction/blockInteraction.js';
-import { blockName } from '../world/blockTypes.js';
+import { describeHotbar } from '../hud/hotbarDisplay.js';
 import { createKeyActions } from './keyActions.js';
 
 const MAX_FRAME_TIME = 0.05;
@@ -14,7 +13,7 @@ export class Game {
     this.world = dependencies.world;
     this.player = dependencies.player;
     this.targeting = dependencies.targeting;
-    this.hotbar = dependencies.hotbar;
+    this.inventory = dependencies.inventory;
     this.keyboard = dependencies.keyboard;
     this.mouse = dependencies.mouse;
     this.pointerLock = dependencies.pointerLock;
@@ -51,19 +50,21 @@ export class Game {
   bindControls() {
     this.mouse.onLook((dx, dy) => this.player.look(-dx * MOUSE_SENSITIVITY, -dy * MOUSE_SENSITIVITY));
     this.mouse.onButton((button) => this.handleMouseButton(button));
-    this.mouse.onScroll((direction) => this.hotbar.cycle(direction));
+    this.mouse.onScroll((direction) => this.inventory.hotbar.cycle(direction));
     this.keyboard.onKeyPressed((code) => this.handleKey(code));
     this.keyActions = createKeyActions(this);
   }
 
   bindHotbar() {
-    this.hotbar.onChange((index, blockType) => this.showSelection(index, blockType));
-    this.showSelection(this.hotbar.selectedIndex, this.hotbar.selectedBlock);
+    this.inventory.onChange(() => this.refreshHotbar());
+    this.refreshHotbar();
   }
 
-  showSelection(index, blockType) {
-    this.hotbarView.highlight(index);
-    this.hud.setSelectedBlock(blockName(blockType));
+  refreshHotbar() {
+    const { hotbar, inventory, strength } = this.inventory;
+    const view = describeHotbar(hotbar, inventory, strength);
+    this.hotbarView.render(view);
+    this.hud.setSelectedBlock(view.selectedName);
   }
 
   handleLockChange(lockState) {
@@ -97,9 +98,9 @@ export class Game {
       action();
       return;
     }
-    const slot = hotbarSlotFromKey(code, this.hotbar.size);
+    const slot = hotbarSlotFromKey(code, this.inventory.hotbar.size);
     if (slot === null) return;
-    this.hotbar.select(slot);
+    this.inventory.hotbar.select(slot);
   }
 
   handleMouseButton(button) {
@@ -107,10 +108,10 @@ export class Game {
     if (this.state !== GameState.PLAYING || target === null || !this.characterSession.canAct()) return;
     switch (button) {
       case MouseButton.PRIMARY:
-        breakBlock(this.world, target.position);
+        this.inventory.breakAt(target.position);
         break;
       case MouseButton.SECONDARY:
-        placeBlock(this.world, target, this.hotbar.selectedBlock, this.player.bounds());
+        this.inventory.placeAt(target, this.player.bounds());
         break;
       default:
         return;

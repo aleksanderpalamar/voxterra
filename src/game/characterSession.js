@@ -15,9 +15,11 @@ function hasFeature(character, feature) {
 }
 
 export class CharacterSession {
-  constructor({ hud, player, roll, respawn, isAtCamp, savedSurvival = null }) {
+  constructor({ hud, player, inventory, roll, respawn, isAtCamp, savedSurvival = null, savedInventory = null }) {
     this.hud = hud;
     this.player = player;
+    this.inventory = inventory;
+    this.savedInventory = savedInventory;
     this.roll = roll;
     this.respawn = respawn;
     this.isAtCamp = isAtCamp;
@@ -35,6 +37,8 @@ export class CharacterSession {
     this.stats = deriveStats(character);
     this.rush = hasFeature(character, SpeciesFeature.ADRENALINE_RUSH) ? new AdrenalineRush({ uses: this.stats.proficiencyBonus }) : null;
     this.survival = this.createSurvival(character);
+    this.inventory.activate(character, this.savedInventory);
+    this.savedInventory = null;
     this.hud.setCharacter(character);
     this.player.setSettings(movementSettingsFor(character));
     this.publish();
@@ -89,7 +93,8 @@ export class CharacterSession {
     this.rush?.update(dt);
     this.survival.update(dt, { moving });
     const rushFactor = this.rush?.speedMultiplier ?? 1;
-    this.player.setSpeedMultiplier(rushFactor * this.survival.speedFactor(this.stats.speed));
+    const loadFactor = this.inventory.speedFactor(this.stats.speed);
+    this.player.setSpeedMultiplier(rushFactor * loadFactor * this.survival.speedFactor(this.stats.speed));
     this.publish();
   }
 

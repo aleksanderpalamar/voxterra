@@ -48,6 +48,14 @@ test('saveNow grava a vida informada pela fonte de sobrevivência', async () => 
   assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).survival, survival);
 });
 
+test('saveNow grava o inventário informado pela fonte de inventário', async () => {
+  const { store, autosave } = setup();
+  const inventory = { inventory: { hasBag: false, slots: [null, null, null, null, null] }, hotbar: [null, null, null, null, null] };
+  autosave.setInventorySource(() => inventory);
+  await autosave.saveNow();
+  assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).inventory, inventory);
+});
+
 test('update só salva depois do intervalo configurado', async () => {
   const { world, store, autosave } = setup();
   world.setBlock(1, 1, 1, BlockType.OAK_WOOD);

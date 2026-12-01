@@ -46,10 +46,16 @@ export function placeBlock(world, hit, blockType, occupiedBox) {
   return result;
 }
 
-export function breakBlock(world, position) {
+export function evaluateBreak(world, position) {
   const { x, y, z } = position;
   if (y <= BEDROCK_LEVEL) return BreakResult.UNBREAKABLE;
   if (!isSolidBlock(world.getBlock(x, y, z))) return BreakResult.EMPTY;
-  world.setBlock(x, y, z, BlockType.AIR);
   return BreakResult.BROKEN;
+}
+
+export function breakBlock(world, position) {
+  const result = evaluateBreak(world, position);
+  if (result !== BreakResult.BROKEN) return result;
+  world.setBlock(position.x, position.y, position.z, BlockType.AIR);
+  return result;
 }

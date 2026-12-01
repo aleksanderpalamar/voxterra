@@ -82,8 +82,8 @@
 
 .hotbar-key {
   position: absolute;
-  right: 3px;
-  bottom: 1px;
+  top: 1px;
+  left: 4px;
   font-family: var(--pixel-font);
   font-size: 12px;
   font-weight: 700;
@@ -95,4 +95,46 @@
     width: 32px;
     height: 32px;
   }
+}
+
+.hotbar-count {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-family: var(--pixel-font);
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+}
+
+.hotbar-icon-missing {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.hotbar-load {
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--panel-bg);
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.hotbar-load.heavy {
+  color: #ffb38a;
+  font-weight: 700;
+}
+
+.action-notice {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgba(120, 24, 16, 0.85);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.action-notice[hidden] {
+  display: none;
 }

@@ -1,44 +1,63 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { METADATA_VERSION, createWorldMetadata, parseWorldMetadata } from '../src/persistence/worldMetadata.js';
+import { Item } from '../src/inventory/items.js';
 import { RANGER } from './characterFixtures.js';
 
 const player = { x: 1.5, y: 30, z: -4.25, yaw: 0.5, pitch: -0.2 };
 const survival = Object.freeze({
   hitPoints: 7, temporaryHitPoints: 2, hitDiceSpent: 1, exhaustion: 1, relentlessUsed: false, lastDeath: { x: 3, y: 40, z: -9 },
 });
-
-test('createWorldMetadata registra seed, jogador, personagem, vida, versão e horário', () => {
-  const metadata = createWorldMetadata(42, player, RANGER, survival, 1000);
-  assert.deepEqual(metadata, { version: METADATA_VERSION, seed: 42, player, character: RANGER, survival, savedAt: 1000 });
+const inventory = Object.freeze({
+  inventory: { hasBag: false, slots: [{ item: Item.STONE, count: 3 }, null, null, null, null] },
+  hotbar: [Item.STONE, null, null, null, null],
 });
 
-test('parseWorldMetadata aceita metadados válidos com ou sem personagem e vida', () => {
-  for (const [character, state] of [[RANGER, survival], [null, null], [RANGER, { ...survival, lastDeath: null }]]) {
-    const metadata = createWorldMetadata(42, player, character, state, 1000);
-    assert.deepEqual(parseWorldMetadata(structuredClone(metadata)), metadata);
+function metadata(overrides = {}) {
+  return createWorldMetadata({ seed: 42, player, character: RANGER, survival, inventory, savedAt: 1000, ...overrides });
+}
+
+test('createWorldMetadata registra seed, jogador, personagem, vida, inventário, versão e horário', () => {
+  assert.deepEqual(metadata(), { version: METADATA_VERSION, seed: 42, player, character: RANGER, survival, inventory, savedAt: 1000 });
+  assert.equal(METADATA_VERSION, 4);
+});
+
+test('parseWorldMetadata aceita metadados válidos com ou sem personagem, vida e inventário', () => {
+  for (const overrides of [{}, { character: null, survival: null, inventory: null }, { survival: { ...survival, lastDeath: null } }]) {
+    const raw = metadata(overrides);
+    assert.deepEqual(parseWorldMetadata(structuredClone(raw)), raw);
   }
 });
 
-test('parseWorldMetadata migra saves das versões 1 e 2', () => {
+test('parseWorldMetadata migra saves das versões 1, 2 e 3', () => {
   const v1 = { version: 1, seed: 42, player, savedAt: 1000 };
-  assert.deepEqual(parseWorldMetadata(v1), createWorldMetadata(42, player, null, null, 1000));
+  assert.deepEqual(parseWorldMetadata(v1), metadata({ character: null, survival: null, inventory: null }));
   const v2 = { version: 2, seed: 42, player, character: RANGER, savedAt: 1000 };
-  assert.deepEqual(parseWorldMetadata(v2), createWorldMetadata(42, player, RANGER, null, 1000));
+  assert.deepEqual(parseWorldMetadata(v2), metadata({ survival: null, inventory: null }));
+  const v3 = { version: 3, seed: 42, player, character: RANGER, survival, savedAt: 1000 };
+  assert.deepEqual(parseWorldMetadata(v3), metadata({ inventory: null }));
 });
 
-test('parseWorldMetadata preserva o mundo quando a ficha ou a vida salvas estão corrompidas', () => {
-  const raw = { ...createWorldMetadata(42, player, RANGER, survival, 1000), character: { name: 'x' } };
-  assert.equal(parseWorldMetadata(raw).character, null);
+test('parseWorldMetadata preserva o mundo quando ficha, vida ou inventário salvos estão corrompidos', () => {
+  assert.equal(parseWorldMetadata({ ...metadata(), character: { name: 'x' } }).character, null);
   for (const broken of [{ ...survival, hitPoints: -1 }, { ...survival, exhaustion: 6 }, { ...survival, relentlessUsed: 'sim' }, { ...survival, lastDeath: { x: 1 } }]) {
-    const parsed = parseWorldMetadata({ ...createWorldMetadata(42, player, RANGER, broken, 1000) });
+    const parsed = parseWorldMetadata(metadata({ survival: broken }));
     assert.equal(parsed.seed, 42);
     assert.equal(parsed.survival, null, JSON.stringify(broken));
+  }
+  const brokenInventories = [
+    { ...inventory, hotbar: 'x' },
+    { ...inventory, inventory: { hasBag: false, slots: [{ item: 'diamond', count: 1 }] } },
+    { ...inventory, inventory: { hasBag: false, slots: [{ item: Item.STONE, count: 33 }] } },
+    { ...inventory, inventory: { hasBag: false, slots: Array(6).fill(null) } },
+  ];
+  for (const broken of brokenInventories) {
+    assert.equal(parseWorldMetadata(metadata({ inventory: broken })).inventory, null, JSON.stringify(broken));
   }
 });
 
 test('parseWorldMetadata rejeita dados ausentes, de outra versão ou corrompidos', () => {
-  const valid = createWorldMetadata(42, player, null, null, 1000);
+  const valid = metadata({ character: null, survival: null, inventory: null });
   [
     null,
     undefined,

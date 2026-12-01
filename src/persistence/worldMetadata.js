@@ -1,11 +1,18 @@
 import { parseCharacter } from '../character/characterRecord.js';
+import { parseInventoryState } from './inventoryRecord.js';
 import { parseSurvival } from './survivalRecord.js';
 
-export const METADATA_VERSION = 3;
+export const METADATA_VERSION = 4;
 
 const LEGACY_VERSION_WITHOUT_CHARACTER = 1;
 const LEGACY_VERSION_WITHOUT_SURVIVAL = 2;
-const SUPPORTED_VERSIONS = Object.freeze([LEGACY_VERSION_WITHOUT_CHARACTER, LEGACY_VERSION_WITHOUT_SURVIVAL, METADATA_VERSION]);
+const LEGACY_VERSION_WITHOUT_INVENTORY = 3;
+const SUPPORTED_VERSIONS = Object.freeze([
+  LEGACY_VERSION_WITHOUT_CHARACTER,
+  LEGACY_VERSION_WITHOUT_SURVIVAL,
+  LEGACY_VERSION_WITHOUT_INVENTORY,
+  METADATA_VERSION,
+]);
 const PLAYER_FIELDS = Object.freeze(['x', 'y', 'z', 'yaw', 'pitch']);
 
 function isRecord(value) {
@@ -24,12 +31,17 @@ function parseStoredCharacter(raw) {
 }
 
 function parseStoredSurvival(raw) {
-  if (raw.version !== METADATA_VERSION) return null;
+  if (raw.version < LEGACY_VERSION_WITHOUT_INVENTORY) return null;
   return parseSurvival(raw.survival);
 }
 
-export function createWorldMetadata(seed, player, character, survival, savedAt = Date.now()) {
-  return { version: METADATA_VERSION, seed, player, character, survival, savedAt };
+function parseStoredInventory(raw) {
+  if (raw.version !== METADATA_VERSION) return null;
+  return parseInventoryState(raw.inventory);
+}
+
+export function createWorldMetadata({ seed, player, character, survival, inventory, savedAt = Date.now() }) {
+  return { version: METADATA_VERSION, seed, player, character, survival, inventory, savedAt };
 }
 
 export function parseWorldMetadata(raw) {
@@ -38,5 +50,12 @@ export function parseWorldMetadata(raw) {
   if (!Number.isInteger(raw.seed)) return null;
   const player = parsePlayer(raw.player);
   if (player === null) return null;
-  return createWorldMetadata(raw.seed, player, parseStoredCharacter(raw), parseStoredSurvival(raw), raw.savedAt);
+  return createWorldMetadata({
+    seed: raw.seed,
+    player,
+    character: parseStoredCharacter(raw),
+    survival: parseStoredSurvival(raw),
+    inventory: parseStoredInventory(raw),
+    savedAt: raw.savedAt,
+  });
 }
