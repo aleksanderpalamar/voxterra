@@ -1,22 +1,14 @@
 import { accessoryParts } from './avatarAccessories.js';
-import { GearStance } from './avatarGear.js';
 import { Joint, bodyParts } from './avatarSkeleton.js';
+import { NO_EQUIPMENT } from './weaponGear.js';
 
-export { GearStance };
-
-const RIGHT_ARM_ID = 'right-arm';
-
-export function avatarBlueprint(look, stance = GearStance.IN_HAND) {
+export function avatarBlueprint(look, equipment = NO_EQUIPMENT) {
   return Object.freeze({
     scale: Object.freeze([look.build.width, look.build.height, look.build.width]),
-    parts: Object.freeze([...bodyParts(look), ...accessoryParts(look, stance)]),
+    parts: Object.freeze([...bodyParts(look), ...accessoryParts(look, equipment)]),
   });
 }
 
 export function rightHandParts(blueprint) {
   return blueprint.parts.filter(({ joint }) => joint === Joint.RIGHT_ARM);
-}
-
-export function holdsGearInRightHand(blueprint) {
-  return rightHandParts(blueprint).some(({ id }) => id !== RIGHT_ARM_ID);
 }

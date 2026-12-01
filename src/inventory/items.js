@@ -17,10 +17,18 @@ export const Item = Object.freeze({
   OAK_LEAVES: 'oak-leaves',
   CAMPFIRE: 'campfire',
   BAG: 'bag',
+  ARCANE_STAFF: 'arcane-staff',
+  DRUIDIC_STAFF: 'druidic-staff',
+  LONGBOW: 'longbow',
+  LONGSWORD: 'longsword',
 });
 
 function blockItem(id, name, weight, block) {
   return Object.freeze({ id, name, weight, maxStack: MAX_STACK, block });
+}
+
+function gearItem(id, name, weight) {
+  return Object.freeze({ id, name, weight, maxStack: 1, block: null });
 }
 
 export const ITEMS = Object.freeze({
@@ -37,7 +45,11 @@ export const ITEMS = Object.freeze({
   [Item.JUNGLE_WOOD]: blockItem(Item.JUNGLE_WOOD, 'Jungle Wood', 3, BlockType.JUNGLE_WOOD),
   [Item.OAK_LEAVES]: blockItem(Item.OAK_LEAVES, 'Oak Leaves', 0.5, BlockType.PERSISTENT_LEAVES),
   [Item.CAMPFIRE]: blockItem(Item.CAMPFIRE, 'Campfire', 5, BlockType.CAMPFIRE),
-  [Item.BAG]: Object.freeze({ id: Item.BAG, name: 'Backpack', weight: 5, maxStack: 1, block: null }),
+  [Item.BAG]: gearItem(Item.BAG, 'Backpack', 5),
+  [Item.ARCANE_STAFF]: gearItem(Item.ARCANE_STAFF, 'Arcane Staff', 4),
+  [Item.DRUIDIC_STAFF]: gearItem(Item.DRUIDIC_STAFF, 'Druidic Staff', 4),
+  [Item.LONGBOW]: gearItem(Item.LONGBOW, 'Longbow', 2),
+  [Item.LONGSWORD]: gearItem(Item.LONGSWORD, 'Longsword', 3),
 });
 
 const BLOCK_DROPS = new Map(

@@ -52,11 +52,11 @@ test('recusa tons que não pertencem à paleta da espécie', () => {
   assert.match(appearanceProblem({ ...human, appearance: null }), /aparência/i);
 });
 
-test('elfo patrulheiro: orelhas pontudas, capuz, arco e aljava', () => {
+test('elfo patrulheiro: orelhas pontudas, capuz e aljava vestida', () => {
   const look = appearanceOf({ ...RANGER, appearance: defaultAppearance(RANGER.species, RANGER.lineage) });
   assert.deepEqual(look.features, [Feature.POINTED_EARS]);
   assert.equal(look.headwear, Headwear.HOOD);
-  assert.deepEqual(look.gear, [Gear.BOW, Gear.QUIVER]);
+  assert.deepEqual(look.gear, [Gear.QUIVER]);
   const palette = paletteFor(RANGER.species, RANGER.lineage);
   assert.equal(look.skin, palette.skin[0].color);
   assert.equal(look.hair, palette.hair[0].color);
@@ -70,9 +70,9 @@ test('cada classe veste a sua roupa e cada espécie o seu porte', () => {
   const fighter = lookOf(Species.DWARF, null, CharacterClass.FIGHTER, 'champion');
   const orc = lookOf(Species.ORC, null, CharacterClass.FIGHTER, 'champion');
   assert.equal(wizard.headwear, Headwear.POINTED_HAT);
-  assert.deepEqual(wizard.gear, [Gear.STAFF]);
+  assert.deepEqual(wizard.gear, []);
   assert.equal(druid.headwear, Headwear.LEAF_CROWN);
-  assert.deepEqual(fighter.gear, [Gear.SWORD, Gear.SHIELD]);
+  assert.deepEqual(fighter.gear, [Gear.SHIELD]);
   assert.deepEqual(fighter.features, [Feature.BEARD]);
   assert.deepEqual(orc.features, [Feature.TUSKS]);
   assert.ok(fighter.build.height < wizard.build.height && fighter.build.width > wizard.build.width);

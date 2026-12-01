@@ -32,6 +32,14 @@ test('remove tira do fim das pilhas e libera o espaço vazio', () => {
   assert.equal(inventory.remove(Item.CAMPFIRE, 1), 0);
 });
 
+test('items lista cada item guardado uma única vez', () => {
+  const inventory = new Inventory();
+  assert.deepEqual(inventory.items(), []);
+  inventory.add(Item.STONE, 40);
+  inventory.add(Item.LONGSWORD, 1);
+  assert.deepEqual(inventory.items(), [Item.STONE, Item.LONGSWORD]);
+});
+
 test('weight soma itens e a bolsa equipada', () => {
   const inventory = new Inventory({ hasBag: true });
   inventory.add(Item.STONE, 10);

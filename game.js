@@ -107,7 +107,7 @@ async function buildGame(context, startScreen) {
     overlayRig: context.overlayRig,
     createHeldItem: createHeldItemFactory(createItemIcon),
   });
-  inventory.onChange(() => characterView.hold(inventory.heldItem()));
+  inventory.onChange(() => characterView.equip(inventory.equipment()));
   inventory.onChange(() => stashMarkers.sync(inventory.stashes));
   const menu = new MainMenu({
     startScreen,

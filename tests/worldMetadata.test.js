@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { METADATA_VERSION, createWorldMetadata, parseWorldMetadata } from '../src/persistence/worldMetadata.js';
 import { Item } from '../src/inventory/items.js';
+import { KitEdition } from '../src/inventory/startingKit.js';
 import { RANGER } from './characterFixtures.js';
 
 const player = { x: 1.5, y: 30, z: -4.25, yaw: 0.5, pitch: -0.2 };
@@ -20,14 +21,22 @@ function metadata(overrides = {}) {
 
 test('createWorldMetadata registra seed, jogador, personagem, vida, inventário, versão e horário', () => {
   assert.deepEqual(metadata(), { version: METADATA_VERSION, seed: 42, player, character: RANGER, survival, inventory, savedAt: 1000 });
-  assert.equal(METADATA_VERSION, 4);
+  assert.equal(METADATA_VERSION, 5);
 });
 
 test('parseWorldMetadata aceita metadados válidos com ou sem personagem, vida e inventário', () => {
-  for (const overrides of [{}, { character: null, survival: null, inventory: null }, { survival: { ...survival, lastDeath: null } }]) {
+  for (const overrides of [{ character: null, survival: null, inventory: null }, { survival: { ...survival, lastDeath: null }, inventory: null }]) {
     const raw = metadata(overrides);
     assert.deepEqual(parseWorldMetadata(structuredClone(raw)), raw);
   }
+  const parsed = parseWorldMetadata(structuredClone(metadata()));
+  assert.deepEqual(parsed, metadata({ inventory: { ...inventory, kit: KitEdition.WITH_CLASS_WEAPON } }));
+});
+
+test('inventários da versão 4 são marcados como kit sem a arma da classe', () => {
+  const v4 = { ...structuredClone(metadata()), version: 4 };
+  assert.equal(parseWorldMetadata(v4).inventory.kit, KitEdition.CAMPFIRE_ONLY);
+  assert.equal(parseWorldMetadata(v4).version, METADATA_VERSION);
 });
 
 test('parseWorldMetadata migra saves das versões 1, 2 e 3', () => {

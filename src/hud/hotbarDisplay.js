@@ -9,6 +9,7 @@ const NOTICE_TEXTS = Object.freeze({
   [InventoryNotice.NO_SPACE]: 'Inventário cheio',
   [InventoryNotice.TOO_HEAVY]: 'Pesado demais para carregar',
   [InventoryNotice.NO_ITEM]: 'Sem esse item no inventário',
+  [InventoryNotice.NOT_PLACEABLE]: 'Esse item não pode ser colocado',
   [InventoryNotice.ITEMS_DROPPED]: 'Seus pertences ficaram onde você caiu',
   [InventoryNotice.ITEMS_RECOVERED]: 'Pertences recuperados',
 });

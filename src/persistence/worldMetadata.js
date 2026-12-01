@@ -1,16 +1,19 @@
 import { parseCharacter } from '../character/characterRecord.js';
+import { KitEdition } from '../inventory/startingKit.js';
 import { parseInventoryState } from './inventoryRecord.js';
 import { parseSurvival } from './survivalRecord.js';
 
-export const METADATA_VERSION = 4;
+export const METADATA_VERSION = 5;
 
 const LEGACY_VERSION_WITHOUT_CHARACTER = 1;
 const LEGACY_VERSION_WITHOUT_SURVIVAL = 2;
 const LEGACY_VERSION_WITHOUT_INVENTORY = 3;
+const LEGACY_VERSION_WITHOUT_CLASS_WEAPON = 4;
 const SUPPORTED_VERSIONS = Object.freeze([
   LEGACY_VERSION_WITHOUT_CHARACTER,
   LEGACY_VERSION_WITHOUT_SURVIVAL,
   LEGACY_VERSION_WITHOUT_INVENTORY,
+  LEGACY_VERSION_WITHOUT_CLASS_WEAPON,
   METADATA_VERSION,
 ]);
 const PLAYER_FIELDS = Object.freeze(['x', 'y', 'z', 'yaw', 'pitch']);
@@ -36,8 +39,11 @@ function parseStoredSurvival(raw) {
 }
 
 function parseStoredInventory(raw) {
-  if (raw.version !== METADATA_VERSION) return null;
-  return parseInventoryState(raw.inventory);
+  if (raw.version < LEGACY_VERSION_WITHOUT_CLASS_WEAPON) return null;
+  const state = parseInventoryState(raw.inventory);
+  if (state === null) return null;
+  const kit = raw.version === LEGACY_VERSION_WITHOUT_CLASS_WEAPON ? KitEdition.CAMPFIRE_ONLY : KitEdition.WITH_CLASS_WEAPON;
+  return { ...state, kit };
 }
 
 export function createWorldMetadata({ seed, player, character, survival, inventory, savedAt = Date.now() }) {

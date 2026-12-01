@@ -6,7 +6,8 @@ import { CollectResult, collectFromBlock } from '../inventory/collect.js';
 import { Inventory } from '../inventory/inventory.js';
 import { InventoryNotice } from '../inventory/inventoryNotice.js';
 import { ITEMS } from '../inventory/items.js';
-import { STARTING_SHORTCUTS, createStartingInventory } from '../inventory/startingKit.js';
+import { classWeaponOf } from '../inventory/classWeapons.js';
+import { openingKit } from '../inventory/startingKit.js';
 import { createStash, recoverStash } from '../inventory/stash.js';
 import { AimKind, aimAt } from '../inventory/aim.js';
 import { DropAmount, DroppedItems } from '../inventory/droppedItems.js';
@@ -59,11 +60,16 @@ export class InventorySession {
     this.aimListeners.push(listener);
   }
 
+  equipment() {
+    return { held: this.heldItem(), carried: this.inventory.items() };
+  }
+
   activate(character, saved) {
     this.strength = character.abilityScores[Ability.STRENGTH];
-    this.inventory = saved === null ? createStartingInventory() : Inventory.fromSnapshot(saved.inventory);
-    this.stashes = saved === null ? [] : saved.stashes.map((stash) => ({ ...stash }));
-    this.hotbar.replace(saved === null ? STARTING_SHORTCUTS : saved.hotbar);
+    const { inventory, stashes, shortcuts } = openingKit(saved, classWeaponOf(character.subclass));
+    this.inventory = inventory;
+    this.stashes = stashes;
+    this.hotbar.replace(shortcuts);
     this.notifyChange();
   }
 
@@ -82,9 +88,13 @@ export class InventorySession {
 
   placeAt(hit, occupiedBox) {
     const item = this.hotbar.selectedItem;
-    const block = item === null ? null : ITEMS[item].block;
-    if (block === null || this.inventory.count(item) === 0) {
+    if (item === null || this.inventory.count(item) === 0) {
       this.onNotice(InventoryNotice.NO_ITEM);
+      return;
+    }
+    const { block } = ITEMS[item];
+    if (block === null) {
+      this.onNotice(InventoryNotice.NOT_PLACEABLE);
       return;
     }
     if (placeBlock(this.world, hit, block, occupiedBox) !== PlacementResult.PLACED) return;

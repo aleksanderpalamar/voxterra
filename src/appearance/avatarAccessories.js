@@ -51,10 +51,10 @@ const HEADWEAR_PARTS = Object.freeze({
   [Headwear.NONE]: () => [],
 });
 
-export function accessoryParts(look, stance) {
+export function accessoryParts(look, equipment) {
   return [
     ...look.features.flatMap((feature) => FEATURE_PARTS[feature](look)),
     ...HEADWEAR_PARTS[look.headwear](look),
-    ...gearParts(look, stance),
+    ...gearParts(look, equipment),
   ];
 }

@@ -1,11 +1,6 @@
 import { Gear } from './classOutfits.js';
 import { HAND_Y, Joint, Surface, part } from './avatarSkeleton.js';
 
-export const GearStance = Object.freeze({
-  IN_HAND: 'in-hand',
-  STOWED: 'stowed',
-});
-
 const WOOD_COLOR = 0x7a5232;
 const DARK_WOOD_COLOR = 0x4f3520;
 const STEEL_COLOR = 0xc7ccd4;
@@ -14,6 +9,7 @@ const LEATHER_COLOR = 0x6b4426;
 
 const STAFF_TILT = 0.25;
 const SWORD_TILT = -0.35;
+const BOW_TILT = -0.6;
 const BACK_Z = 0.16;
 
 function alongBack(center, tilt, distance) {
@@ -22,6 +18,18 @@ function alongBack(center, tilt, distance) {
 
 const STAFF_CENTER = Object.freeze([0.08, 1.05, BACK_Z]);
 const SWORD_CENTER = Object.freeze([0.1, 1.0, 0.15]);
+const BOW_CENTER = Object.freeze([-0.02, 1.0, 0.17]);
+
+const WORN = Object.freeze({
+  [Gear.QUIVER]: ({ outfit }) => [
+    part('quiver', Joint.BODY, [0.14, 0.5, 0.14], [0.1, 1.1, 0.19], Surface.LEATHER, { base: outfit.secondary }, [0, 0, 0.35]),
+    part('quiver-arrows', Joint.BODY, [0.12, 0.08, 0.12], [0.01, 1.37, 0.19], Surface.BONE, { base: STRING_COLOR }, [0, 0, 0.35]),
+  ],
+  [Gear.SHIELD]: ({ outfit }) => [
+    part('shield', Joint.LEFT_ARM, [0.05, 0.5, 0.4], [-0.13, -0.4, 0], Surface.CLOTH, { base: outfit.trim }),
+    part('shield-boss', Joint.LEFT_ARM, [0.03, 0.1, 0.1], [-0.17, -0.4, 0], Surface.METAL, { base: STEEL_COLOR }),
+  ],
+});
 
 const IN_HAND = Object.freeze({
   [Gear.STAFF]: ({ outfit }) => [
@@ -34,28 +42,21 @@ const IN_HAND = Object.freeze({
     part('staff-leaves', Joint.RIGHT_ARM, [0.2, 0.1, 0.2], [0, HAND_Y + 1.03, -0.13], Surface.LEAF, { base: outfit.trim }),
   ],
   [Gear.BOW]: () => [
-    part('bow-grip', Joint.LEFT_ARM, [0.05, 0.16, 0.06], [0, HAND_Y, -0.15], Surface.LEATHER, { base: LEATHER_COLOR }),
-    part('bow-upper', Joint.LEFT_ARM, [0.04, 0.36, 0.05], [0, HAND_Y + 0.25, -0.12], Surface.WOOD, { base: WOOD_COLOR }, [0.3, 0, 0]),
-    part('bow-lower', Joint.LEFT_ARM, [0.04, 0.36, 0.05], [0, HAND_Y - 0.25, -0.12], Surface.WOOD, { base: WOOD_COLOR }, [-0.3, 0, 0]),
-    part('bow-string', Joint.LEFT_ARM, [0.01, 0.86, 0.01], [0, HAND_Y, -0.04], Surface.BONE, { base: STRING_COLOR }),
-  ],
-  [Gear.QUIVER]: ({ outfit }) => [
-    part('quiver', Joint.BODY, [0.14, 0.5, 0.14], [0.1, 1.1, 0.19], Surface.LEATHER, { base: outfit.secondary }, [0, 0, 0.35]),
-    part('quiver-arrows', Joint.BODY, [0.12, 0.08, 0.12], [0.01, 1.37, 0.19], Surface.BONE, { base: STRING_COLOR }, [0, 0, 0.35]),
+    part('bow-grip', Joint.RIGHT_ARM, [0.05, 0.16, 0.06], [0, HAND_Y, -0.15], Surface.LEATHER, { base: LEATHER_COLOR }),
+    part('bow-upper', Joint.RIGHT_ARM, [0.04, 0.36, 0.05], [0, HAND_Y + 0.25, -0.12], Surface.WOOD, { base: WOOD_COLOR }, [0.3, 0, 0]),
+    part('bow-lower', Joint.RIGHT_ARM, [0.04, 0.36, 0.05], [0, HAND_Y - 0.25, -0.12], Surface.WOOD, { base: WOOD_COLOR }, [-0.3, 0, 0]),
+    part('bow-string', Joint.RIGHT_ARM, [0.01, 0.86, 0.01], [0, HAND_Y, -0.04], Surface.BONE, { base: STRING_COLOR }),
   ],
   [Gear.SWORD]: ({ outfit }) => [
     part('sword-grip', Joint.RIGHT_ARM, [0.05, 0.05, 0.14], [0, HAND_Y, -0.1], Surface.LEATHER, { base: LEATHER_COLOR }),
     part('sword-guard', Joint.RIGHT_ARM, [0.22, 0.05, 0.05], [0, HAND_Y, -0.19], Surface.METAL, { base: outfit.trim }),
     part('sword-blade', Joint.RIGHT_ARM, [0.06, 0.03, 0.62], [0, HAND_Y, -0.52], Surface.METAL, { base: STEEL_COLOR }),
   ],
-  [Gear.SHIELD]: ({ outfit }) => [
-    part('shield', Joint.LEFT_ARM, [0.05, 0.5, 0.4], [-0.13, -0.4, 0], Surface.CLOTH, { base: outfit.trim }),
-    part('shield-boss', Joint.LEFT_ARM, [0.03, 0.1, 0.1], [-0.17, -0.4, 0], Surface.METAL, { base: STEEL_COLOR }),
-  ],
 });
 
 const STAFF_ROTATION = Object.freeze([0, 0, STAFF_TILT]);
 const SWORD_ROTATION = Object.freeze([0, 0, SWORD_TILT]);
+const BOW_ROTATION = Object.freeze([0, 0, BOW_TILT]);
 
 const STOWED = Object.freeze({
   [Gear.STAFF]: ({ outfit }) => [
@@ -72,13 +73,18 @@ const STOWED = Object.freeze({
     part('sword-guard', Joint.BODY, [0.22, 0.05, 0.05], alongBack(SWORD_CENTER, SWORD_TILT, 0.335), Surface.METAL, { base: outfit.trim }, SWORD_ROTATION),
     part('sword-grip', Joint.BODY, [0.05, 0.14, 0.05], alongBack(SWORD_CENTER, SWORD_TILT, 0.43), Surface.LEATHER, { base: LEATHER_COLOR }, SWORD_ROTATION),
   ],
+  [Gear.BOW]: () => [
+    part('bow-grip', Joint.BODY, [0.05, 0.16, 0.06], BOW_CENTER, Surface.LEATHER, { base: LEATHER_COLOR }, BOW_ROTATION),
+    part('bow-upper', Joint.BODY, [0.04, 0.36, 0.05], alongBack(BOW_CENTER, BOW_TILT, 0.25), Surface.WOOD, { base: WOOD_COLOR }, BOW_ROTATION),
+    part('bow-lower', Joint.BODY, [0.04, 0.36, 0.05], alongBack(BOW_CENTER, BOW_TILT, -0.25), Surface.WOOD, { base: WOOD_COLOR }, BOW_ROTATION),
+    part('bow-string', Joint.BODY, [0.01, 0.86, 0.01], [BOW_CENTER[0], BOW_CENTER[1], BOW_CENTER[2] + 0.06], Surface.BONE, { base: STRING_COLOR }, BOW_ROTATION),
+  ],
 });
 
-function gearPartsFor(gear, look, stance) {
-  const stowed = stance === GearStance.STOWED ? STOWED[gear] : undefined;
-  return (stowed ?? IN_HAND[gear])(look);
-}
-
-export function gearParts(look, stance) {
-  return look.gear.flatMap((gear) => gearPartsFor(gear, look, stance));
+export function gearParts(look, { held, stowed }) {
+  return [
+    ...look.gear.flatMap((gear) => WORN[gear](look)),
+    ...(held === null ? [] : IN_HAND[held](look)),
+    ...stowed.flatMap((gear) => STOWED[gear](look)),
+  ];
 }

@@ -29,6 +29,10 @@ export class Inventory {
     return this.slots.reduce((total, slot) => total + (slot?.item === item ? slot.count : 0), 0);
   }
 
+  items() {
+    return [...new Set(this.slots.filter((slot) => slot !== null).map((slot) => slot.item))];
+  }
+
   weight() {
     const items = this.slots.reduce((total, slot) => total + (slot === null ? 0 : ITEMS[slot.item].weight * slot.count), 0);
     return items + (this.hasBag ? ITEMS[Item.BAG].weight : 0);

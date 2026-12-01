@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { KitEdition } from '../src/inventory/startingKit.js';
 import { WorldAutosave } from '../src/persistence/worldAutosave.js';
 import { MemoryWorldStore } from '../src/persistence/memoryWorldStore.js';
 import { parseWorldMetadata } from '../src/persistence/worldMetadata.js';
@@ -53,7 +54,7 @@ test('saveNow grava o inventário informado pela fonte de inventário', async ()
   const inventory = { inventory: { hasBag: false, slots: [null, null, null, null, null] }, hotbar: [null, null, null, null, null], stashes: [] };
   autosave.setInventorySource(() => inventory);
   await autosave.saveNow();
-  assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).inventory, inventory);
+  assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).inventory, { ...inventory, kit: KitEdition.WITH_CLASS_WEAPON });
 });
 
 test('update só salva depois do intervalo configurado', async () => {

@@ -36,8 +36,8 @@ export const CLASS_OUTFITS = Object.freeze({
 });
 
 export const SUBCLASS_GEAR = Object.freeze({
-  evoker: Object.freeze([Gear.STAFF]),
-  'circle-of-the-land': Object.freeze([Gear.GNARLED_STAFF]),
-  hunter: Object.freeze([Gear.BOW, Gear.QUIVER]),
-  champion: Object.freeze([Gear.SWORD, Gear.SHIELD]),
+  evoker: Object.freeze([]),
+  'circle-of-the-land': Object.freeze([]),
+  hunter: Object.freeze([Gear.QUIVER]),
+  champion: Object.freeze([Gear.SHIELD]),
 });

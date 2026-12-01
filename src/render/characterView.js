@@ -1,5 +1,6 @@
 import { CameraMode } from '../camera/cameraPlacement.js';
-import { GearStance, avatarBlueprint, holdsGearInRightHand, rightHandParts } from '../appearance/avatarBlueprint.js';
+import { avatarBlueprint, rightHandParts } from '../appearance/avatarBlueprint.js';
+import { NO_EQUIPMENT, equippedGear, sameEquipment } from '../appearance/weaponGear.js';
 import { Grip, WalkCycle } from '../animation/walkCycle.js';
 import { FirstPersonArm } from './firstPersonArm.js';
 import { PlayerAvatar } from './playerAvatar.js';
@@ -15,8 +16,8 @@ export class CharacterView {
     this.createHeldItem = createHeldItem;
     this.walkCycle = new WalkCycle();
     this.look = null;
-    this.item = null;
-    this.holdsGear = false;
+    this.equipment = NO_EQUIPMENT;
+    this.icon = null;
     this.grip = Grip.EMPTY;
     this.lastPosition = null;
   }
@@ -26,27 +27,28 @@ export class CharacterView {
     this.rebuild();
   }
 
-  hold(item) {
-    if (item === this.item) return;
-    const stanceChanges = (item === null) !== (this.item === null);
-    this.item = item;
-    if (stanceChanges) this.rebuild();
+  equip({ held, carried }) {
+    const equipment = equippedGear({ held, carried });
+    this.grip = held === null ? Grip.EMPTY : Grip.HOLDING;
+    if (!sameEquipment(equipment, this.equipment)) {
+      this.equipment = equipment;
+      this.rebuild();
+    }
+    this.showIcon(equipment.held === null ? held : null);
+  }
+
+  showIcon(item) {
+    if (item === this.icon) return;
+    this.icon = item;
     this.avatar.setHeldItem(this.createHeldItem(item));
     this.arm.setHeldItem(this.createHeldItem(item));
-    this.refreshGrip();
   }
 
   rebuild() {
     if (this.look === null) return;
-    const blueprint = avatarBlueprint(this.look, this.item === null ? GearStance.IN_HAND : GearStance.STOWED);
+    const blueprint = avatarBlueprint(this.look, this.equipment);
     this.avatar.build(blueprint);
     this.arm.build(rightHandParts(blueprint));
-    this.holdsGear = holdsGearInRightHand(blueprint);
-    this.refreshGrip();
-  }
-
-  refreshGrip() {
-    this.grip = this.item !== null || this.holdsGear ? Grip.HOLDING : Grip.EMPTY;
   }
 
   update(dt, player, mode) {
