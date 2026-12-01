@@ -14,6 +14,11 @@ export const DamageOutcome = Object.freeze({
   KILLED: 'killed',
 });
 
+export const ShortRestBlocker = Object.freeze({
+  FULL_HEALTH: 'full-health',
+  NO_HIT_DICE: 'no-hit-dice',
+});
+
 const LETHAL_EXHAUSTION = 6;
 const PENALTY_PER_EXHAUSTION = 2;
 const MIN_HIT_DIE_HEALING = 1;
@@ -149,8 +154,18 @@ export class Vitals {
     return this.condition === Condition.CONSCIOUS && this.hitPoints >= 1;
   }
 
+  get hitDiceLeft() {
+    return this.hitDice - this.hitDiceSpent;
+  }
+
+  shortRestBlocker() {
+    if (this.hitPoints >= this.maxHitPoints) return ShortRestBlocker.FULL_HEALTH;
+    if (this.hitDiceLeft === 0) return ShortRestBlocker.NO_HIT_DICE;
+    return null;
+  }
+
   shortRest() {
-    if (!this.canRest() || this.hitPoints >= this.maxHitPoints || this.hitDiceSpent >= this.hitDice) return 0;
+    if (!this.canRest() || this.shortRestBlocker() !== null) return 0;
     this.hitDiceSpent += 1;
     const healing = Math.max(MIN_HIT_DIE_HEALING, Math.floor((this.roll(this.hitDie) + this.constitutionModifier) / SHORT_REST_DIVISOR));
     const before = this.hitPoints;

@@ -1,8 +1,12 @@
 import { RestKind } from '../survival/rest.js';
-import { Condition } from '../survival/vitals.js';
+import { Condition, ShortRestBlocker } from '../survival/vitals.js';
 
 const REST_LABELS = Object.freeze({ [RestKind.SHORT]: 'Descanso curto', [RestKind.LONG]: 'Descanso longo' });
 const SAVES_TO_RESOLVE = 3;
+const REST_NOTICES = Object.freeze({
+  [ShortRestBlocker.NO_HIT_DICE]: 'não vai curar',
+  [ShortRestBlocker.FULL_HEALTH]: 'PV já estão cheios',
+});
 
 function pips(count) {
   return '●'.repeat(count) + '○'.repeat(Math.max(0, SAVES_TO_RESOLVE - count));
@@ -18,9 +22,14 @@ function breathNote({ remaining, submerged, suffocating }) {
   return submerged ? `Fôlego ${clock(remaining)}` : null;
 }
 
-function restNote(rest) {
+function restNote(rest, notice) {
   if (rest === null) return null;
-  return `${REST_LABELS[rest.kind]} · ${Math.ceil(rest.remaining)} s (mover cancela)`;
+  const base = `${REST_LABELS[rest.kind]} · ${Math.ceil(rest.remaining)} s (mover cancela)`;
+  return notice === null ? base : `${base} · ${REST_NOTICES[notice]}`;
+}
+
+function hitDiceNote(hitDiceLeft) {
+  return hitDiceLeft === 0 ? 'Dado de Vida gasto · volta no descanso longo' : null;
 }
 
 function overlayFor(status) {
@@ -46,8 +55,9 @@ export function describeVitals(status) {
     label: `PV ${hitPoints}/${maxHitPoints}${temporary}`,
     notes: [
       exhaustion > 0 ? `Exaustão ${exhaustion}` : null,
+      hitDiceNote(status.hitDiceLeft),
       breathNote(status.breath),
-      restNote(status.rest),
+      restNote(status.rest, status.restNotice),
     ].filter((note) => note !== null),
     overlay: overlayFor(status),
   };

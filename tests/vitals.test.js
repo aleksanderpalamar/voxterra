@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Condition, DamageOutcome } from '../src/survival/vitals.js';
+import { Condition, DamageOutcome, ShortRestBlocker } from '../src/survival/vitals.js';
 import { createVitals } from './survivalFixtures.js';
 
 test('começa consciente com PV cheios, sem PV temporários nem Exaustão', () => {
@@ -154,4 +154,17 @@ test('restore de um personagem salvo com 0 PV acorda com 1 PV', () => {
   vitals.restore({ hitPoints: 0, temporaryHitPoints: 0, hitDiceSpent: 0, exhaustion: 0, relentlessUsed: false });
   assert.equal(vitals.hitPoints, 1);
   assert.equal(vitals.condition, Condition.CONSCIOUS);
+});
+
+test('shortRestBlocker explica quando o descanso curto não vai curar', () => {
+  const vitals = createVitals({ rolls: [6] });
+  assert.equal(vitals.shortRestBlocker(), ShortRestBlocker.FULL_HEALTH);
+  vitals.takeDamage(5);
+  assert.equal(vitals.shortRestBlocker(), null);
+  assert.equal(vitals.hitDiceLeft, 1);
+  vitals.shortRest();
+  assert.equal(vitals.hitDiceLeft, 0);
+  assert.equal(vitals.shortRestBlocker(), ShortRestBlocker.NO_HIT_DICE);
+  vitals.longRest();
+  assert.equal(vitals.hitDiceLeft, 1);
 });

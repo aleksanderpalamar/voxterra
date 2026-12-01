@@ -22,6 +22,7 @@ export class SurvivalSession {
     this.fall = fall;
     this.rest = rest;
     this.lastDeath = null;
+    this.restNotice = null;
     this.condition = vitals.condition;
     this.timer = 0;
     this.respawning = false;
@@ -36,8 +37,9 @@ export class SurvivalSession {
   }
 
   startRest(kind) {
-    if (!this.vitals.canRest()) return false;
-    return this.rest.start(kind);
+    if (!this.vitals.canRest() || !this.rest.start(kind)) return false;
+    this.restNotice = kind === RestKind.SHORT ? this.vitals.shortRestBlocker() : null;
+    return true;
   }
 
   applyDamage(amount) {
@@ -79,6 +81,7 @@ export class SurvivalSession {
 
   updateRest(dt, moving) {
     const result = this.rest.update(dt, { moving });
+    if (this.rest.active === null) this.restNotice = null;
     if (result?.event !== RestEvent.COMPLETED) return;
     if (result.kind === RestKind.SHORT) this.vitals.shortRest();
     if (result.kind === RestKind.LONG) this.vitals.longRest();
@@ -134,6 +137,8 @@ export class SurvivalSession {
       deathSaves: this.vitals.deathSaves,
       breath: this.breath.status(),
       rest: this.rest.status(),
+      restNotice: this.rest.active === null ? null : this.restNotice,
+      hitDiceLeft: this.vitals.hitDiceLeft,
       respawnIn: this.vitals.condition === Condition.DEAD ? Math.max(0, this.timer) : null,
       lastDeath: this.lastDeath,
     };

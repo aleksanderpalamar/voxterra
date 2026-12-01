@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BreathTracker } from '../src/survival/breath.js';
 import { RestKind } from '../src/survival/rest.js';
-import { Condition } from '../src/survival/vitals.js';
+import { Condition, ShortRestBlocker } from '../src/survival/vitals.js';
 import { DEATH_SAVE_INTERVAL, RESPAWN_DELAY, STABLE_WAKE_UNIT, SurvivalSession } from '../src/game/survivalSession.js';
 import { Medium } from '../src/world/blockTypes.js';
 import { createVitals, scriptedDice } from './survivalFixtures.js';
@@ -125,4 +125,20 @@ test('speedFactor aplica a Exaustão ao deslocamento', () => {
   const { vitals, session } = setup();
   vitals.gainExhaustion(3);
   assert.equal(session.speedFactor(30), 15 / 30);
+});
+
+test('descanso curto sem Dado de Vida avisa que não vai curar, mas acontece', () => {
+  const { player, vitals, events, session } = setup({ rolls: [6, 4], vitalsRolls: [5] });
+  dropFrom(session, player, 7);
+  session.startRest(RestKind.SHORT);
+  assert.equal(session.status().restNotice, null);
+  tick(session, 30);
+  session.startRest(RestKind.SHORT);
+  assert.equal(session.status().restNotice, ShortRestBlocker.NO_HIT_DICE);
+  assert.equal(session.status().hitDiceLeft, 0);
+  const before = vitals.hitPoints;
+  tick(session, 30);
+  assert.equal(vitals.hitPoints, before);
+  assert.deepEqual(events.rests, [RestKind.SHORT, RestKind.SHORT]);
+  assert.equal(session.status().restNotice, null);
 });

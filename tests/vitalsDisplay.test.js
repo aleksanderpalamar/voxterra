@@ -2,13 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { describeVitals } from '../src/hud/vitalsDisplay.js';
 import { RestKind } from '../src/survival/rest.js';
-import { Condition } from '../src/survival/vitals.js';
+import { Condition, ShortRestBlocker } from '../src/survival/vitals.js';
 
 const BASE = Object.freeze({
   hitPoints: 9, maxHitPoints: 12, temporaryHitPoints: 0, hitDiceSpent: 0, exhaustion: 0, relentlessUsed: false,
   condition: Condition.CONSCIOUS, deathSaves: { successes: 0, failures: 0 },
   breath: { remaining: 60, capacity: 60, submerged: false, suffocating: false },
-  rest: null, respawnIn: null, lastDeath: null,
+  rest: null, respawnIn: null, lastDeath: null, hitDiceLeft: 1, restNotice: null,
 });
 
 test('mostra a barra e o texto dos PV', () => {
@@ -44,4 +44,12 @@ test('inconsciente, estável e morto mostram o aviso central', () => {
   assert.deepEqual(stable.overlay, { title: 'Estável', detail: 'Você vai recobrar a consciência com 1 PV' });
   const dead = describeVitals({ ...BASE, hitPoints: 0, condition: Condition.DEAD, respawnIn: 2.4 });
   assert.deepEqual(dead.overlay, { title: 'Você morreu', detail: 'Renascendo no início do mundo em 3 s' });
+});
+
+test('avisa quando o Dado de Vida está gasto e quando o descanso curto não vai curar', () => {
+  assert.deepEqual(describeVitals({ ...BASE, hitDiceLeft: 0 }).notes, ['Dado de Vida gasto · volta no descanso longo']);
+  const noDice = describeVitals({ ...BASE, hitDiceLeft: 0, rest: { kind: RestKind.SHORT, remaining: 20 }, restNotice: ShortRestBlocker.NO_HIT_DICE });
+  assert.deepEqual(noDice.notes, ['Dado de Vida gasto · volta no descanso longo', 'Descanso curto · 20 s (mover cancela) · não vai curar']);
+  const full = describeVitals({ ...BASE, hitPoints: 12, rest: { kind: RestKind.SHORT, remaining: 20 }, restNotice: ShortRestBlocker.FULL_HEALTH });
+  assert.deepEqual(full.notes, ['Descanso curto · 20 s (mover cancela) · PV já estão cheios']);
 });
