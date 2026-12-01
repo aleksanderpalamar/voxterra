@@ -102,7 +102,11 @@ test('inconsciente rola teste contra a morte a cada 6 s e não age', () => {
   assert.equal(session.startRest(RestKind.SHORT), false);
   tick(session, DEATH_SAVE_INTERVAL * 3);
   assert.equal(vitals.condition, Condition.STABLE);
-  tick(session, STABLE_WAKE_UNIT * 2);
+  assert.equal(session.status().wakeIn, STABLE_WAKE_UNIT * 2);
+  tick(session, STABLE_WAKE_UNIT);
+  assert.ok(Math.abs(session.status().wakeIn - STABLE_WAKE_UNIT) < 1e-6);
+  tick(session, STABLE_WAKE_UNIT);
+  assert.equal(session.status().wakeIn, null);
   assert.equal(vitals.condition, Condition.CONSCIOUS);
   assert.equal(vitals.hitPoints, 1);
   assert.equal(session.canAct(), true);

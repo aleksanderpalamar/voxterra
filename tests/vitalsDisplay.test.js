@@ -9,7 +9,7 @@ const BASE = Object.freeze({
   hitPoints: 9, maxHitPoints: 12, temporaryHitPoints: 0, hitDiceSpent: 0, exhaustion: 0, relentlessUsed: false,
   condition: Condition.CONSCIOUS, deathSaves: { successes: 0, failures: 0 },
   breath: { remaining: 60, capacity: 60, submerged: false, suffocating: false },
-  rest: null, respawnIn: null, lastDeath: null, hitDiceLeft: 1, restNotice: null, notice: null,
+  rest: null, respawnIn: null, wakeIn: null, lastDeath: null, hitDiceLeft: 1, restNotice: null, notice: null,
 });
 
 test('mostra a barra e o texto dos PV', () => {
@@ -41,8 +41,8 @@ test('Exaustão, fôlego e descanso viram avisos', () => {
 test('inconsciente, estável e morto mostram o aviso central', () => {
   const unconscious = describeVitals({ ...BASE, hitPoints: 0, condition: Condition.UNCONSCIOUS, deathSaves: { successes: 2, failures: 1 } });
   assert.deepEqual(unconscious.overlay, { title: 'Inconsciente', detail: 'Testes contra a morte · sucessos ●●○ · falhas ●○○' });
-  const stable = describeVitals({ ...BASE, hitPoints: 0, condition: Condition.STABLE });
-  assert.deepEqual(stable.overlay, { title: 'Estável', detail: 'Você vai recobrar a consciência com 1 PV' });
+  const stable = describeVitals({ ...BASE, hitPoints: 0, condition: Condition.STABLE, wakeIn: 74.2 });
+  assert.deepEqual(stable.overlay, { title: 'Estável', detail: 'Você recobra a consciência com 1 PV em 1:15' });
   const dead = describeVitals({ ...BASE, hitPoints: 0, condition: Condition.DEAD, respawnIn: 2.4 });
   assert.deepEqual(dead.overlay, { title: 'Você morreu', detail: 'Renascendo no início do mundo em 3 s' });
 });

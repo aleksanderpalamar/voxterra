@@ -43,7 +43,7 @@ function overlayFor(status) {
       return { title: 'Inconsciente', detail: `Testes contra a morte · sucessos ${pips(successes)} · falhas ${pips(failures)}` };
     }
     case Condition.STABLE:
-      return { title: 'Estável', detail: 'Você vai recobrar a consciência com 1 PV' };
+      return { title: 'Estável', detail: `Você recobra a consciência com 1 PV em ${clock(status.wakeIn ?? 0)}` };
     case Condition.DEAD:
       return { title: 'Você morreu', detail: `Renascendo no início do mundo em ${Math.ceil(status.respawnIn ?? 0)} s` };
     default:

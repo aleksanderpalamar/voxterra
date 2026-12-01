@@ -163,6 +163,7 @@ export class SurvivalSession {
       hitDiceLeft: this.vitals.hitDiceLeft,
       notice: this.notice,
       respawnIn: this.vitals.condition === Condition.DEAD ? Math.max(0, this.timer) : null,
+      wakeIn: this.vitals.condition === Condition.STABLE ? Math.max(0, this.timer) : null,
       lastDeath: this.lastDeath,
     };
   }
