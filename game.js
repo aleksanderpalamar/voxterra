@@ -17,6 +17,7 @@ import { MainMenu } from './src/game/mainMenu.js';
 import { createCharacterComponents } from './src/game/characterWiring.js';
 import { createInventoryComponents } from './src/game/inventoryWiring.js';
 import { createHudComponents } from './src/game/hudWiring.js';
+import { createCombatComponents } from './src/game/combatWiring.js';
 import { StashMarkers } from './src/render/stashMarkers.js';
 import { DroppedItemsView } from './src/render/droppedItemsView.js';
 import { CharacterView } from './src/render/characterView.js';
@@ -141,6 +142,7 @@ async function buildGame(context, startScreen) {
       inventory,
       respawn: createRespawner({ world, streamer, inspector, player }),
     }),
+    ...createCombatComponents({ window, requireElement, world, inventory, random: Math.random }),
     leafDecay: new LeafDecay({ world }),
     targeting: new BlockTargeting(createTargetQuery(world)),
     ...createInput(context.canvas),

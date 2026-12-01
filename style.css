@@ -152,3 +152,34 @@ kbd {
     display: none;
   }
 }
+
+.combat-report {
+  position: absolute;
+  top: calc(50% + 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgba(18, 20, 26, 0.78);
+  color: #f4f1e8;
+  font-family: var(--pixel-font);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.combat-report[hidden] {
+  display: none;
+}
+
+.combat-report[data-tone="hit"] {
+  color: #ffe98a;
+}
+
+.combat-report[data-tone="critical"] {
+  color: #ff8a3d;
+}
+
+.combat-report[data-tone="miss"] {
+  color: #b9c0cc;
+}

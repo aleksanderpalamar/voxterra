@@ -18,6 +18,7 @@ export const BlockType = Object.freeze({
   ACACIA_LEAVES: 16,
   JUNGLE_LEAVES: 17,
   CAMPFIRE: 18,
+  TRAINING_DUMMY: 19,
 });
 
 export const RenderLayer = Object.freeze({
@@ -51,6 +52,7 @@ const BLOCK_NAMES = Object.freeze({
   [BlockType.ACACIA_LEAVES]: 'Acacia Leaves',
   [BlockType.JUNGLE_LEAVES]: 'Jungle Leaves',
   [BlockType.CAMPFIRE]: 'Campfire',
+  [BlockType.TRAINING_DUMMY]: 'Training Dummy',
 });
 
 const SOLID_BLOCK = Object.freeze({
@@ -89,6 +91,7 @@ export const PLACEABLE_BLOCKS = Object.freeze([
   BlockType.JUNGLE_WOOD,
   BlockType.PERSISTENT_LEAVES,
   BlockType.CAMPFIRE,
+  BlockType.TRAINING_DUMMY,
 ]);
 
 export const LOG_BLOCKS = new Set([BlockType.OAK_WOOD, BlockType.SPRUCE_WOOD, BlockType.ACACIA_WOOD, BlockType.JUNGLE_WOOD]);

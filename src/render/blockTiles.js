@@ -28,6 +28,9 @@ export const Tile = Object.freeze({
   CAMPFIRE_TOP: 22,
   CAMPFIRE_SIDE: 23,
   CAMPFIRE_BOTTOM: 24,
+  DUMMY_TOP: 25,
+  DUMMY_SIDE: 26,
+  DUMMY_BOTTOM: 27,
 });
 
 export const TILE_COUNT = Object.keys(Tile).length;
@@ -60,6 +63,7 @@ const BLOCK_TILES = Object.freeze({
   [BlockType.JUNGLE_LEAVES]: uniformTiles(Tile.JUNGLE_LEAVES),
   [BlockType.CACTUS]: pillarTiles(Tile.CACTUS_TOP, Tile.CACTUS_SIDE),
   [BlockType.CAMPFIRE]: Object.freeze({ top: Tile.CAMPFIRE_TOP, bottom: Tile.CAMPFIRE_BOTTOM, side: Tile.CAMPFIRE_SIDE }),
+  [BlockType.TRAINING_DUMMY]: Object.freeze({ top: Tile.DUMMY_TOP, bottom: Tile.DUMMY_BOTTOM, side: Tile.DUMMY_SIDE }),
 });
 
 const MISSING_TILES = uniformTiles(Tile.STONE);

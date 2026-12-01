@@ -42,8 +42,8 @@ function parseStoredInventory(raw) {
   if (raw.version < LEGACY_VERSION_WITHOUT_CLASS_WEAPON) return null;
   const state = parseInventoryState(raw.inventory);
   if (state === null) return null;
-  const kit = raw.version === LEGACY_VERSION_WITHOUT_CLASS_WEAPON ? KitEdition.CAMPFIRE_ONLY : KitEdition.WITH_CLASS_WEAPON;
-  return { ...state, kit };
+  const legacyKit = raw.version === LEGACY_VERSION_WITHOUT_CLASS_WEAPON ? KitEdition.CAMPFIRE_ONLY : KitEdition.CLASS_WEAPON;
+  return { ...state, kit: state.kit ?? legacyKit };
 }
 
 export function createWorldMetadata({ seed, player, character, survival, inventory, savedAt = Date.now() }) {

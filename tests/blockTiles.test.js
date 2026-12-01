@@ -59,4 +59,7 @@ test('a fogueira tem chamas no topo, lenha nos lados e cinzas embaixo', () => {
   assert.equal(tileFor(BlockType.CAMPFIRE, FaceDirection.TOP), Tile.CAMPFIRE_TOP);
   assert.equal(tileFor(BlockType.CAMPFIRE, FaceDirection.FRONT), Tile.CAMPFIRE_SIDE);
   assert.equal(tileFor(BlockType.CAMPFIRE, FaceDirection.BOTTOM), Tile.CAMPFIRE_BOTTOM);
+  assert.equal(tileFor(BlockType.TRAINING_DUMMY, FaceDirection.TOP), Tile.DUMMY_TOP);
+  assert.equal(tileFor(BlockType.TRAINING_DUMMY, FaceDirection.LEFT), Tile.DUMMY_SIDE);
+  assert.equal(tileFor(BlockType.TRAINING_DUMMY, FaceDirection.BOTTOM), Tile.DUMMY_BOTTOM);
 });

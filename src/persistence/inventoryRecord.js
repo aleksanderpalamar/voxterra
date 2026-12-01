@@ -1,6 +1,7 @@
 import { HOTBAR_SIZE } from '../hotbar/hotbar.js';
 import { BAG_SLOTS, BASE_SLOTS } from '../inventory/inventory.js';
 import { ITEMS } from '../inventory/items.js';
+import { isKitEdition } from '../inventory/startingKit.js';
 
 function isRecord(value) {
   return typeof value === 'object' && value !== null;
@@ -43,7 +44,9 @@ export function parseInventoryState(raw) {
   if (!isRecord(raw) || !isInventory(raw.inventory) || !isHotbar(raw.hotbar)) return null;
   const stashes = raw.stashes ?? [];
   if (!Array.isArray(stashes) || !stashes.every(isStash)) return null;
+  const kit = isKitEdition(raw.kit) ? { kit: raw.kit } : {};
   return {
+    ...kit,
     inventory: { hasBag: raw.inventory.hasBag, slots: raw.inventory.slots.map((slot) => (slot === null ? null : copyStack(slot))) },
     hotbar: [...raw.hotbar],
     stashes: stashes.map(copyStash),

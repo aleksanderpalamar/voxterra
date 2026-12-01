@@ -54,7 +54,7 @@ test('saveNow grava o inventário informado pela fonte de inventário', async ()
   const inventory = { inventory: { hasBag: false, slots: [null, null, null, null, null] }, hotbar: [null, null, null, null, null], stashes: [] };
   autosave.setInventorySource(() => inventory);
   await autosave.saveNow();
-  assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).inventory, { ...inventory, kit: KitEdition.WITH_CLASS_WEAPON });
+  assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).inventory, { ...inventory, kit: KitEdition.CLASS_WEAPON });
 });
 
 test('update só salva depois do intervalo configurado', async () => {

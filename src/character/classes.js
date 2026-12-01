@@ -7,6 +7,14 @@ export const CharacterClass = Object.freeze({
   FIGHTER: 'fighter',
 });
 
+export const WeaponCategory = Object.freeze({
+  SIMPLE: 'simple',
+  MARTIAL: 'martial',
+});
+
+const SIMPLE_ONLY = Object.freeze([WeaponCategory.SIMPLE]);
+const SIMPLE_AND_MARTIAL = Object.freeze([WeaponCategory.SIMPLE, WeaponCategory.MARTIAL]);
+
 const SUBCLASS_LEVEL = 3;
 
 function subclass(id, name) {
@@ -20,6 +28,7 @@ export const CLASSES = Object.freeze({
     hitDie: 6,
     primaryAbilities: [Ability.INTELLIGENCE],
     savingThrows: [Ability.INTELLIGENCE, Ability.WISDOM],
+    weaponTraining: SIMPLE_ONLY,
     subclasses: [subclass('evoker', 'Evoker')],
   },
   [CharacterClass.DRUID]: {
@@ -28,6 +37,7 @@ export const CLASSES = Object.freeze({
     hitDie: 8,
     primaryAbilities: [Ability.WISDOM],
     savingThrows: [Ability.INTELLIGENCE, Ability.WISDOM],
+    weaponTraining: SIMPLE_ONLY,
     subclasses: [subclass('circle-of-the-land', 'Circle of the Land')],
   },
   [CharacterClass.RANGER]: {
@@ -36,6 +46,7 @@ export const CLASSES = Object.freeze({
     hitDie: 10,
     primaryAbilities: [Ability.DEXTERITY, Ability.WISDOM],
     savingThrows: [Ability.STRENGTH, Ability.DEXTERITY],
+    weaponTraining: SIMPLE_AND_MARTIAL,
     subclasses: [subclass('hunter', 'Hunter')],
   },
   [CharacterClass.FIGHTER]: {
@@ -44,6 +55,7 @@ export const CLASSES = Object.freeze({
     hitDie: 10,
     primaryAbilities: [Ability.STRENGTH, Ability.DEXTERITY],
     savingThrows: [Ability.STRENGTH, Ability.CONSTITUTION],
+    weaponTraining: SIMPLE_AND_MARTIAL,
     subclasses: [subclass('champion', 'Champion')],
   },
 });

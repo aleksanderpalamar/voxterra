@@ -30,7 +30,14 @@ test('parseWorldMetadata aceita metadados válidos com ou sem personagem, vida e
     assert.deepEqual(parseWorldMetadata(structuredClone(raw)), raw);
   }
   const parsed = parseWorldMetadata(structuredClone(metadata()));
-  assert.deepEqual(parsed, metadata({ inventory: { ...inventory, kit: KitEdition.WITH_CLASS_WEAPON } }));
+  assert.deepEqual(parsed, metadata({ inventory: { ...inventory, kit: KitEdition.CLASS_WEAPON } }));
+});
+
+test('a edição do kit salva é lida de volta; um valor inválido vira o kit da versão', () => {
+  const current = parseWorldMetadata(structuredClone(metadata({ inventory: { ...inventory, kit: KitEdition.TRAINING_DUMMY } })));
+  assert.equal(current.inventory.kit, KitEdition.TRAINING_DUMMY);
+  const invalid = parseWorldMetadata(structuredClone(metadata({ inventory: { ...inventory, kit: 99 } })));
+  assert.equal(invalid.inventory.kit, KitEdition.CLASS_WEAPON);
 });
 
 test('inventários da versão 4 são marcados como kit sem a arma da classe', () => {

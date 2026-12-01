@@ -93,7 +93,7 @@ test('cada espécie tem folhas próprias, vazadas e com nome', () => {
   assert.equal(blockName(BlockType.OAK_WOOD), 'Oak Wood');
 });
 
-test('a hotbar oferece as quatro madeiras além de terra, pedra, folhas e fogueira', () => {
+test('dá para colocar as quatro madeiras, terra, pedra, folhas, fogueira e boneco de treino', () => {
   assert.deepEqual(PLACEABLE_BLOCKS, [
     BlockType.GRASS,
     BlockType.DIRT,
@@ -104,6 +104,7 @@ test('a hotbar oferece as quatro madeiras além de terra, pedra, folhas e foguei
     BlockType.JUNGLE_WOOD,
     BlockType.PERSISTENT_LEAVES,
     BlockType.CAMPFIRE,
+    BlockType.TRAINING_DUMMY,
   ]);
 });
 

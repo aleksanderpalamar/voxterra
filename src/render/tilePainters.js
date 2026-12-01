@@ -21,6 +21,7 @@ import {
 } from './plantPainters.js';
 import { Wood, barkPainter, ringsPainter } from './woodPainters.js';
 import { campfireBottomPainter, campfireSidePainter, campfireTopPainter } from './campfirePainters.js';
+import { dummyBottomPainter, dummySidePainter, dummyTopPainter } from './dummyPainters.js';
 
 export { TILE_SIZE } from './paintKit.js';
 
@@ -52,6 +53,9 @@ const TILE_PAINTERS = Object.freeze({
   [Tile.CAMPFIRE_TOP]: campfireTopPainter,
   [Tile.CAMPFIRE_SIDE]: campfireSidePainter,
   [Tile.CAMPFIRE_BOTTOM]: campfireBottomPainter,
+  [Tile.DUMMY_TOP]: dummyTopPainter,
+  [Tile.DUMMY_SIDE]: dummySidePainter,
+  [Tile.DUMMY_BOTTOM]: dummyBottomPainter,
 });
 
 export function paintTile(tile, seed = DEFAULT_TEXTURE_SEED) {

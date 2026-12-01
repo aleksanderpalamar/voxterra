@@ -5,6 +5,7 @@ import { IDLE_INTENT, IN_WORLD_CAPTURED_KEYS, KeyBinding, hotbarSlotFromKey, isM
 import { createKeyActions } from './keyActions.js';
 import { MAX_PHYSICS_STEP } from '../player/movement.js';
 import { appearanceOf } from '../appearance/appearance.js';
+import { StrikeResult } from './combatSession.js';
 
 const MOUSE_SENSITIVITY = 0.0022;
 
@@ -29,6 +30,7 @@ export class Game {
     this.debugOverlay = dependencies.debugOverlay;
     this.targetInfo = dependencies.targetInfo;
     this.characterSession = dependencies.characterSession;
+    this.combat = dependencies.combat;
     this.autosave = dependencies.autosave;
     this.characterGate = dependencies.characterGate;
     this.leafDecay = dependencies.leafDecay;
@@ -97,6 +99,7 @@ export class Game {
     this.keyboard.setCapturedKeys(IN_WORLD_CAPTURED_KEYS);
     this.menu.markResumable();
     this.characterSession.activate(this.characterGate.character);
+    this.combat.arm(this.characterGate.character);
     this.characterView.dress(appearanceOf(this.characterGate.character));
     this.menu.hide();
   }
@@ -136,7 +139,9 @@ export class Game {
     if (this.state !== GameState.PLAYING || target === null || !this.characterSession.canAct()) return;
     switch (button) {
       case MouseButton.PRIMARY:
+        if (this.combat.strike(target, this.player.bounds()) === StrikeResult.HANDLED) break;
         this.inventory.breakAt(target.position);
+        this.combat.release(target.position);
         break;
       case MouseButton.SECONDARY:
         this.inventory.placeAt(target, this.player.bounds());
@@ -169,6 +174,7 @@ export class Game {
     const intent = this.currentIntent();
     if (this.isInWorld()) {
       this.characterSession.update(dt, { moving: isMoving(intent) });
+      this.combat.update(dt);
       this.autosave.update(dt);
       this.leafDecay.update(dt);
     }

@@ -7,7 +7,7 @@ import { Inventory } from '../inventory/inventory.js';
 import { InventoryNotice } from '../inventory/inventoryNotice.js';
 import { ITEMS } from '../inventory/items.js';
 import { classWeaponOf } from '../inventory/classWeapons.js';
-import { openingKit } from '../inventory/startingKit.js';
+import { CURRENT_KIT, openingKit } from '../inventory/startingKit.js';
 import { createStash, recoverStash } from '../inventory/stash.js';
 import { AimKind, aimAt } from '../inventory/aim.js';
 import { DropAmount, DroppedItems } from '../inventory/droppedItems.js';
@@ -188,6 +188,7 @@ export class InventorySession {
 
   snapshot() {
     return {
+      kit: CURRENT_KIT,
       inventory: this.inventory.snapshot(),
       hotbar: this.hotbar.snapshot(),
       stashes: this.stashes.map((stash) => ({ ...stash, stacks: stash.stacks.map((stack) => ({ ...stack })) })),

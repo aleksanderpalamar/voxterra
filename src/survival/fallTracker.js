@@ -1,4 +1,5 @@
-const FEET_PER_BLOCK = 3.28084;
+import { FEET_PER_BLOCK } from '../world/scale.js';
+
 const FEET_PER_DIE = 10;
 const MAX_FALL_DICE = 20;
 
