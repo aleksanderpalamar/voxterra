@@ -12,8 +12,8 @@ import { createAtlasTexture, createBlockMaterial, createWaterMaterial } from '..
 import { AsyncChunkGenerator } from '../workers/asyncChunkGenerator.js';
 import { AsyncChunkMesher } from '../workers/asyncChunkMesher.js';
 import { ClimateSampler } from '../world/climate.js';
+import { WORLD_ORIGIN } from '../world/worldOrigin.js';
 
-export const WORLD_ORIGIN = Object.freeze({ x: 0, y: 0, z: 0 });
 
 export function createWorldView({ context, document, world, tiles, seed, executor, onError }) {
   const texture = createAtlasTexture(tiles, TILE_SIZE);
@@ -53,12 +53,4 @@ export function createPlayer(world, saved, start) {
   const player = new Player({ spawn, collider, mediumAt: mediumAtPoint });
   if (saved !== null) player.setOrientation(saved.player.yaw, saved.player.pitch);
   return player;
-}
-
-export function createRespawner({ world, streamer, inspector, player }) {
-  return async () => {
-    const center = findLandCenter((x, z) => inspector.columnAt(x, z), WORLD_ORIGIN);
-    await streamer.loadAround(center);
-    player.teleport(findSpawnPoint(world, center.x, center.z));
-  };
 }
