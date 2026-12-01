@@ -1,4 +1,4 @@
-const BLOCKED_DEFAULT_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'F3']);
+const BLOCKED_DEFAULT_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'F2', 'F3']);
 const TEXT_FIELD_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
 function isTextField(target) {

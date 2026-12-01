@@ -35,6 +35,7 @@ export class Game {
     this.hotbarView = dependencies.hotbarView;
     this.startScreen = dependencies.startScreen;
     this.fpsCounter = dependencies.fpsCounter;
+    this.statsPanel = dependencies.statsPanel;
     this.debugOverlay = dependencies.debugOverlay;
     this.targetInfo = dependencies.targetInfo;
     this.characterHud = dependencies.characterHud;
@@ -70,6 +71,7 @@ export class Game {
     this.mouse.onScroll((direction) => this.hotbar.cycle(direction));
     this.keyboard.onKeyPressed((code) => this.handleKey(code));
     this.panelToggles = Object.freeze({
+      [KeyBinding.STATS_PANEL]: () => this.statsPanel.toggle(),
       [KeyBinding.DEBUG]: () => this.debugOverlay.toggle(),
       [KeyBinding.CHARACTER_SHEET]: () => this.characterHud.toggleSheet(),
     });

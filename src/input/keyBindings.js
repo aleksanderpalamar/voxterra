@@ -4,6 +4,7 @@ export const KeyBinding = Object.freeze({
   LEFT: 'KeyA',
   RIGHT: 'KeyD',
   JUMP: 'Space',
+  STATS_PANEL: 'F2',
   DEBUG: 'F3',
   CHARACTER_SHEET: 'KeyC',
 });

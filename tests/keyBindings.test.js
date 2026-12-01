@@ -35,3 +35,7 @@ test('a ficha do personagem abre com C, sem conflitar com outros comandos', () =
   const codes = Object.values(KeyBinding);
   assert.equal(new Set(codes).size, codes.length);
 });
+
+test('o painel de FPS e atalhos alterna com F2', () => {
+  assert.equal(KeyBinding.STATS_PANEL, 'F2');
+});

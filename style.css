@@ -99,9 +99,22 @@ kbd {
 }
 
 .hud-top-left {
+  position: absolute;
   top: 12px;
   left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   max-width: calc(100vw - 24px);
+}
+
+.hud-top-left > .hud-panel {
+  position: static;
+}
+
+.hud-top-left > .hud-panel[hidden] {
+  display: none;
 }
 
 .debug-panel {

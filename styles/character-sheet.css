@@ -1,11 +1,5 @@
 .character-badge {
-  margin-bottom: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--panel-border);
-}
-
-.character-badge[hidden] {
-  display: none;
+  max-width: 260px;
 }
 
 .character-badge-name {

@@ -23,6 +23,7 @@ import { TargetLabel } from './src/hud/targetLabel.js';
 import { CharacterHud } from './src/hud/characterHud.js';
 import { CharacterBadgeView } from './src/hud/characterBadgeView.js';
 import { CharacterSheetView } from './src/hud/characterSheetView.js';
+import { StatsPanel } from './src/hud/statsPanel.js';
 import { MenuMode, StartScreen } from './src/ui/startScreen.js';
 import { CharacterCreator } from './src/ui/characterCreator.js';
 import { CharacterCreatorView } from './src/ui/characterCreatorView.js';
@@ -35,10 +36,12 @@ import { loadSavedWorld, openWorldStore } from './src/persistence/openWorldStore
 import { parseWorldMetadata } from './src/persistence/worldMetadata.js';
 import { WorldAutosave } from './src/persistence/worldAutosave.js';
 import { saveOnPageExit } from './src/persistence/pageLifecycle.js';
+import { createStoredFlag } from './src/persistence/storedFlag.js';
 
 const VIEW_DISTANCE = (STREAMING_SETTINGS.loadRadius - 1) * CHUNK_SIZE;
 const MAX_RANDOM_SEED = 1_000_000_000;
 const LOADING_DELAY_MS = 30;
+const STATS_PANEL_PREFERENCE = 'voxterra.hud.stats-panel';
 
 const Message = Object.freeze({
   LOADING: 'Gerando mundo…',
@@ -67,6 +70,14 @@ function tryCreateRenderContext() {
   }
 }
 
+function localStorageOrUndefined() {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
 function reportError(error) {
   console.error(error);
 }
@@ -83,6 +94,10 @@ function createHud({ tiles, hotbar, inspector, world }) {
     hud: new HudView({ fps: requireElement('fps'), selectedBlock: requireElement('selected-block') }),
     hotbarView: new HotbarView(requireElement('hotbar'), document, hotbar.items, createIcon),
     fpsCounter: new FpsCounter(),
+    statsPanel: new StatsPanel({
+      element: requireElement('stats-panel'),
+      preference: createStoredFlag(localStorageOrUndefined(), STATS_PANEL_PREFERENCE, true),
+    }),
     debugOverlay: new DebugOverlay(new DebugPanel(requireElement('debug-panel')), (x, z) => inspector.columnAt(x, z)),
     characterHud: new CharacterHud({
       badge: new CharacterBadgeView({
