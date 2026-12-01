@@ -1,0 +1,10 @@
+[Unit]
+Description=Verifica novas Releases do VOXTERRA a cada 5 minutos
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+RandomizedDelaySec=30s
+
+[Install]
+WantedBy=timers.target

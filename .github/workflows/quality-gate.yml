@@ -1,0 +1,68 @@
+name: Quality Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 26.13.1
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  standards:
+    name: Workflows e scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Validar workflows com actionlint 1.7.12
+        run: bash ci/actionlint.sh
+      - name: Validar scripts com ShellCheck
+        run: shellcheck ci/*.sh deploy/*.sh
+
+  tests:
+    name: Testes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Setup Node v7.1.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Executar testes do jogo, do CI e do deploy
+        run: npm test
+
+  quality-gate:
+    name: Quality Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: always()
+    needs: [standards, tests]
+    permissions: {}
+    steps:
+      - name: Exigir sucesso de todas as verificações
+        env:
+          STANDARDS_RESULT: ${{ needs.standards.result }}
+          TESTS_RESULT: ${{ needs.tests.result }}
+        run: |
+          [[ "$STANDARDS_RESULT" == success && "$TESTS_RESULT" == success ]]
