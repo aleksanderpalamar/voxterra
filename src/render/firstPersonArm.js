@@ -23,7 +23,7 @@ function wristTilt(parts) {
 }
 
 export class FirstPersonArm {
-  constructor(camera) {
+  constructor(overlayRig) {
     this.shoulder = new THREE.Group();
     this.shoulder.visible = false;
     this.wrist = new THREE.Group();
@@ -31,7 +31,7 @@ export class FirstPersonArm {
     this.shoulder.add(this.wrist);
     this.meshes = [];
     this.heldItem = null;
-    camera.add(this.shoulder);
+    overlayRig.add(this.shoulder);
   }
 
   build(parts) {

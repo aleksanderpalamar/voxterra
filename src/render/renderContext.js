@@ -33,14 +33,15 @@ function createCamera(window) {
   return camera;
 }
 
-function createOverlay(camera) {
-  const overlay = new THREE.Scene();
-  overlay.add(camera);
-  camera.add(new THREE.AmbientLight(0xffffff, OVERLAY_LIGHT.ambient));
+function createOverlay() {
+  const scene = new THREE.Scene();
+  const rig = new THREE.Group();
+  rig.add(new THREE.AmbientLight(0xffffff, OVERLAY_LIGHT.ambient));
   const light = new THREE.DirectionalLight(0xffffff, OVERLAY_LIGHT.direct);
   light.position.fromArray(OVERLAY_LIGHT.direction);
-  camera.add(light, light.target);
-  return overlay;
+  rig.add(light, light.target);
+  scene.add(rig);
+  return { scene, rig };
 }
 
 export class RenderContext {
@@ -48,10 +49,17 @@ export class RenderContext {
     this.renderer = createRenderer(window);
     this.scene = createScene(viewDistance);
     this.camera = createCamera(window);
-    this.overlay = createOverlay(this.camera);
+    const overlay = createOverlay();
+    this.overlay = overlay.scene;
+    this.overlayRig = overlay.rig;
     this.canvas = this.renderer.domElement;
     container.appendChild(this.canvas);
     window.addEventListener('resize', () => this.resize(window.innerWidth, window.innerHeight));
+  }
+
+  followCamera() {
+    this.camera.getWorldPosition(this.overlayRig.position);
+    this.camera.getWorldQuaternion(this.overlayRig.quaternion);
   }
 
   resize(width, height) {
@@ -61,8 +69,8 @@ export class RenderContext {
   }
 
   render() {
-    this.camera.updateMatrixWorld();
     this.renderer.render(this.scene, this.camera);
+    this.followCamera();
     this.renderer.autoClear = false;
     this.renderer.clearDepth();
     this.renderer.render(this.overlay, this.camera);

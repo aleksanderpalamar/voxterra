@@ -9,9 +9,9 @@ function horizontalDistance(from, to) {
 }
 
 export class CharacterView {
-  constructor({ scene, camera, createHeldItem }) {
+  constructor({ scene, overlayRig, createHeldItem }) {
     this.avatar = new PlayerAvatar(scene);
-    this.arm = new FirstPersonArm(camera);
+    this.arm = new FirstPersonArm(overlayRig);
     this.createHeldItem = createHeldItem;
     this.walkCycle = new WalkCycle();
     this.look = null;

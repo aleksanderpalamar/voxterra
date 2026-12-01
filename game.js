@@ -104,7 +104,7 @@ async function buildGame(context, startScreen) {
   const cameraRig = new CameraRig(createTargetQuery(world));
   const characterView = new CharacterView({
     scene: context.scene,
-    camera: context.camera,
+    overlayRig: context.overlayRig,
     createHeldItem: createHeldItemFactory(createItemIcon),
   });
   inventory.onChange(() => characterView.hold(inventory.heldItem()));
