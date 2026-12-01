@@ -26,3 +26,13 @@ test('voltar a respirar recupera o fôlego e remove a Exaustão do sufocamento',
   assert.deepEqual(breath.status(), { remaining: 30, capacity: 30, submerged: false, suffocating: false });
   assert.equal(breath.update(0.1, false).exhaustionRecovered, 0);
 });
+
+test('a Exaustão do sufocamento sobrevive ao salvar e volta a sair ao respirar', () => {
+  const breath = new BreathTracker({ capacity: 30 });
+  breath.update(37, true);
+  const saved = breath.snapshot();
+  assert.deepEqual(saved, { suffocationExhaustion: 1 });
+  const restored = new BreathTracker({ capacity: 30 });
+  restored.restore(saved);
+  assert.equal(restored.update(0.1, false).exhaustionRecovered, 1);
+});

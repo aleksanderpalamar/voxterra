@@ -36,6 +36,14 @@ export class BreathTracker {
     return { exhaustionGained: 0, exhaustionRecovered: recovered };
   }
 
+  snapshot() {
+    return { suffocationExhaustion: this.suffocationExhaustion };
+  }
+
+  restore({ suffocationExhaustion = 0 }) {
+    this.suffocationExhaustion = suffocationExhaustion;
+  }
+
   status() {
     return {
       remaining: this.remaining,

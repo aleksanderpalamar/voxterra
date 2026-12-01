@@ -42,7 +42,7 @@ test('saveNow grava o personagem atual nos metadados', async () => {
 
 test('saveNow grava a vida informada pela fonte de sobrevivência', async () => {
   const { store, autosave } = setup();
-  const survival = { hitPoints: 3, temporaryHitPoints: 0, hitDiceSpent: 1, exhaustion: 0, relentlessUsed: false, lastDeath: null };
+  const survival = { hitPoints: 3, temporaryHitPoints: 0, hitDiceSpent: 1, exhaustion: 0, relentlessUsed: false, suffocationExhaustion: 0, lastDeath: null };
   autosave.setSurvivalSource(() => survival);
   await autosave.saveNow();
   assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).survival, survival);

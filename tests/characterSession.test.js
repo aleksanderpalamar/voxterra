@@ -57,7 +57,7 @@ test('activate repetido com o mesmo personagem não reaplica nada', () => {
 });
 
 test('a vida salva é restaurada ao ativar o personagem', () => {
-  const saved = { hitPoints: 5, temporaryHitPoints: 0, hitDiceSpent: 1, exhaustion: 1, relentlessUsed: false, lastDeath: { x: 1, y: 2, z: 3 } };
+  const saved = { hitPoints: 5, temporaryHitPoints: 0, hitDiceSpent: 1, exhaustion: 1, relentlessUsed: false, suffocationExhaustion: 0, lastDeath: { x: 1, y: 2, z: 3 } };
   const { calls, session } = setup({ saved });
   session.activate(RANGER);
   assert.equal(calls.vitals.at(-1).label, 'PV 5/12');
@@ -160,4 +160,17 @@ test('a dica dos pertences vai para o HUD', () => {
   calls.stash = { distance: 12, position: { x: 3, y: 40, z: 9 } };
   session.update(0.1, { moving: false });
   assert.equal(calls.stashHint, 'Pertences: 12 blocos · X 3, Z 9');
+});
+
+test('salvar e recarregar debaixo d’água mantém a Exaustão como sufocamento', () => {
+  const { session } = setup();
+  session.activate(RANGER);
+  session.survival.breath.update(187, true);
+  session.survival.vitals.gainExhaustion(1);
+  const saved = session.survivalSnapshot();
+  assert.equal(saved.suffocationExhaustion, 1);
+  const reloaded = setup({ saved });
+  reloaded.session.activate(RANGER);
+  reloaded.session.update(0.1, { moving: false });
+  assert.equal(reloaded.session.survival.vitals.exhaustion, 0);
 });

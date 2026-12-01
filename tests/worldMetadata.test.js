@@ -6,7 +6,7 @@ import { RANGER } from './characterFixtures.js';
 
 const player = { x: 1.5, y: 30, z: -4.25, yaw: 0.5, pitch: -0.2 };
 const survival = Object.freeze({
-  hitPoints: 7, temporaryHitPoints: 2, hitDiceSpent: 1, exhaustion: 1, relentlessUsed: false, lastDeath: { x: 3, y: 40, z: -9 },
+  hitPoints: 7, temporaryHitPoints: 2, hitDiceSpent: 1, exhaustion: 1, relentlessUsed: false, suffocationExhaustion: 0, lastDeath: { x: 3, y: 40, z: -9 },
 });
 const inventory = Object.freeze({
   inventory: { hasBag: false, slots: [{ item: Item.STONE, count: 3 }, null, null, null, null] },

@@ -21,12 +21,15 @@ export function parseSurvival(raw) {
   if (typeof raw.relentlessUsed !== 'boolean') return null;
   const lastDeath = parsePosition(raw.lastDeath);
   if (lastDeath === undefined) return null;
+  const suffocationExhaustion = raw.suffocationExhaustion ?? 0;
+  if (!isCount(suffocationExhaustion) || suffocationExhaustion > raw.exhaustion) return null;
   return {
     hitPoints: raw.hitPoints,
     temporaryHitPoints: raw.temporaryHitPoints,
     hitDiceSpent: raw.hitDiceSpent,
     exhaustion: raw.exhaustion,
     relentlessUsed: raw.relentlessUsed,
+    suffocationExhaustion,
     lastDeath,
   };
 }

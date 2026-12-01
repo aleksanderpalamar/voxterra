@@ -67,6 +67,7 @@ export class CharacterSession {
     });
     if (this.savedSurvival !== null) {
       vitals.restore(this.savedSurvival);
+      survival.breath.restore(this.savedSurvival);
       survival.lastDeath = this.savedSurvival.lastDeath ?? null;
       this.savedSurvival = null;
     }
@@ -122,7 +123,7 @@ export class CharacterSession {
   survivalSnapshot() {
     if (this.survival === null) return this.savedSurvival;
     const { maxHitPoints: _max, ...vitals } = this.survival.vitals.snapshot();
-    return { ...vitals, lastDeath: this.survival.lastDeath };
+    return { ...vitals, ...this.survival.breath.snapshot(), lastDeath: this.survival.lastDeath };
   }
 
   toggleSheet() {
