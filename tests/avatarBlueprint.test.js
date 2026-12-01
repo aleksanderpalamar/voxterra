@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { appearanceOf, defaultAppearance } from '../src/appearance/appearance.js';
-import { avatarBlueprint } from '../src/appearance/avatarBlueprint.js';
+import { GearStance, avatarBlueprint, holdsGearInRightHand } from '../src/appearance/avatarBlueprint.js';
 import { JOINT_PIVOTS, Joint, Surface } from '../src/appearance/avatarSkeleton.js';
 import { CharacterClass } from '../src/character/classes.js';
 import { ElfLineage, Species } from '../src/character/species.js';
@@ -72,4 +72,27 @@ test('o porte da espécie vira a escala do modelo e as peças têm ids únicos e
     assert.ok(parts.every(({ size }) => size.every((value) => value > 0)), characterClass);
     assert.ok(parts.every(({ surface }) => Object.values(Surface).includes(surface)), characterClass);
   }
+});
+
+function stowedBlueprintOf(species, lineage, characterClass) {
+  const appearance = defaultAppearance(species, lineage);
+  const look = appearanceOf({ species, lineage, characterClass, subclass: SUBCLASS[characterClass], appearance });
+  return avatarBlueprint(look, GearStance.STOWED);
+}
+
+test('com um item na mão, cajado e espada vão para as costas e o resto fica onde está', () => {
+  for (const characterClass of [CharacterClass.WIZARD, CharacterClass.DRUID, CharacterClass.FIGHTER]) {
+    const inHand = blueprintOf(Species.HUMAN, null, characterClass);
+    const stowed = stowedBlueprintOf(Species.HUMAN, null, characterClass);
+    assert.equal(holdsGearInRightHand(inHand), true, characterClass);
+    assert.equal(holdsGearInRightHand(stowed), false, characterClass);
+    assert.equal(stowed.parts.length, inHand.parts.length, characterClass);
+    const moved = stowed.parts.filter(({ id }) => id.startsWith('staff') || id.startsWith('sword'));
+    assert.ok(moved.length > 0 && moved.every(({ joint, position }) => joint === Joint.BODY && position[2] > 0.12), characterClass);
+  }
+  const fighter = partsById(stowedBlueprintOf(Species.HUMAN, null, CharacterClass.FIGHTER));
+  assert.equal(fighter.get('shield').joint, Joint.LEFT_ARM);
+  const ranger = stowedBlueprintOf(Species.ELF, ElfLineage.WOOD_ELF, CharacterClass.RANGER);
+  assert.equal(holdsGearInRightHand(ranger), false);
+  assert.equal(partsById(ranger).get('bow-grip').joint, Joint.LEFT_ARM);
 });

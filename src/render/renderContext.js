@@ -8,6 +8,7 @@ export const SKY_COLORS = Object.freeze({
 const FOG_NEAR_RATIO = 0.375;
 const CAMERA_SETTINGS = Object.freeze({ fov: 75, near: 0.05, far: 600 });
 const MAX_PIXEL_RATIO = 2;
+const OVERLAY_LIGHT = Object.freeze({ ambient: 0.75, direct: 0.9, direction: [0.4, 1, 0.6] });
 
 function createRenderer(window) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -32,11 +33,22 @@ function createCamera(window) {
   return camera;
 }
 
+function createOverlay(camera) {
+  const overlay = new THREE.Scene();
+  overlay.add(camera);
+  camera.add(new THREE.AmbientLight(0xffffff, OVERLAY_LIGHT.ambient));
+  const light = new THREE.DirectionalLight(0xffffff, OVERLAY_LIGHT.direct);
+  light.position.fromArray(OVERLAY_LIGHT.direction);
+  camera.add(light, light.target);
+  return overlay;
+}
+
 export class RenderContext {
   constructor(container, window, viewDistance) {
     this.renderer = createRenderer(window);
     this.scene = createScene(viewDistance);
     this.camera = createCamera(window);
+    this.overlay = createOverlay(this.camera);
     this.canvas = this.renderer.domElement;
     container.appendChild(this.canvas);
     window.addEventListener('resize', () => this.resize(window.innerWidth, window.innerHeight));
@@ -49,6 +61,11 @@ export class RenderContext {
   }
 
   render() {
+    this.camera.updateMatrixWorld();
     this.renderer.render(this.scene, this.camera);
+    this.renderer.autoClear = false;
+    this.renderer.clearDepth();
+    this.renderer.render(this.overlay, this.camera);
+    this.renderer.autoClear = true;
   }
 }

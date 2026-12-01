@@ -20,7 +20,7 @@ export class Game {
     this.pointerLock = dependencies.pointerLock;
     this.view = dependencies.view;
     this.cameraRig = dependencies.cameraRig;
-    this.avatar = dependencies.avatar;
+    this.characterView = dependencies.characterView;
     this.streamer = dependencies.streamer;
     this.hud = dependencies.hud;
     this.menu = dependencies.menu;
@@ -97,7 +97,7 @@ export class Game {
     this.keyboard.setCapturedKeys(IN_WORLD_CAPTURED_KEYS);
     this.menu.markResumable();
     this.characterSession.activate(this.characterGate.character);
-    this.avatar.dress(appearanceOf(this.characterGate.character));
+    this.characterView.dress(appearanceOf(this.characterGate.character));
     this.menu.hide();
   }
 
@@ -176,7 +176,7 @@ export class Game {
     this.streamer.update(this.player.position);
     this.refreshTarget();
     this.targetInfo.update(this.targeting.current);
-    this.avatar.update(this.player, this.cameraRig.mode);
+    this.characterView.update(dt, this.player, this.cameraRig.mode);
     this.view.update(dt, this.cameraRig.viewpoint(this.player), this.player.position, this.targeting.current);
     this.view.render();
     this.debugOverlay.update(this.player.position);

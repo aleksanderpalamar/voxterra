@@ -1,13 +1,9 @@
 import { Feature } from './appearance.js';
-import { Gear, Headwear } from './classOutfits.js';
-import { HAND_Y, Joint, Surface, part } from './avatarSkeleton.js';
+import { Headwear } from './classOutfits.js';
+import { Joint, Surface, part } from './avatarSkeleton.js';
+import { gearParts } from './avatarGear.js';
 
-const WOOD_COLOR = 0x7a5232;
-const DARK_WOOD_COLOR = 0x4f3520;
-const STEEL_COLOR = 0xc7ccd4;
 const BONE_COLOR = 0xf2ead8;
-const STRING_COLOR = 0xe8e0d0;
-const LEATHER_COLOR = 0x6b4426;
 
 const EAR_OFFSET = 0.25;
 const EAR_OFFSET_THROUGH_HOOD = 0.3;
@@ -55,41 +51,10 @@ const HEADWEAR_PARTS = Object.freeze({
   [Headwear.NONE]: () => [],
 });
 
-const GEAR_PARTS = Object.freeze({
-  [Gear.STAFF]: ({ outfit }) => [
-    part('staff-pole', Joint.RIGHT_ARM, [0.06, 1.4, 0.06], [0, HAND_Y + 0.2, -0.13], Surface.WOOD, { base: WOOD_COLOR }),
-    part('staff-orb', Joint.RIGHT_ARM, [0.14, 0.14, 0.14], [0, HAND_Y + 0.97, -0.13], Surface.GLOW, { base: outfit.trim }),
-  ],
-  [Gear.GNARLED_STAFF]: ({ outfit }) => [
-    part('staff-pole', Joint.RIGHT_ARM, [0.07, 1.4, 0.07], [0, HAND_Y + 0.2, -0.13], Surface.WOOD, { base: DARK_WOOD_COLOR }),
-    part('staff-knot', Joint.RIGHT_ARM, [0.16, 0.12, 0.16], [0, HAND_Y + 0.94, -0.13], Surface.WOOD, { base: DARK_WOOD_COLOR }),
-    part('staff-leaves', Joint.RIGHT_ARM, [0.2, 0.1, 0.2], [0, HAND_Y + 1.03, -0.13], Surface.LEAF, { base: outfit.trim }),
-  ],
-  [Gear.BOW]: () => [
-    part('bow-grip', Joint.LEFT_ARM, [0.05, 0.16, 0.06], [0, HAND_Y, -0.15], Surface.LEATHER, { base: LEATHER_COLOR }),
-    part('bow-upper', Joint.LEFT_ARM, [0.04, 0.36, 0.05], [0, HAND_Y + 0.25, -0.12], Surface.WOOD, { base: WOOD_COLOR }, [0.3, 0, 0]),
-    part('bow-lower', Joint.LEFT_ARM, [0.04, 0.36, 0.05], [0, HAND_Y - 0.25, -0.12], Surface.WOOD, { base: WOOD_COLOR }, [-0.3, 0, 0]),
-    part('bow-string', Joint.LEFT_ARM, [0.01, 0.86, 0.01], [0, HAND_Y, -0.04], Surface.BONE, { base: STRING_COLOR }),
-  ],
-  [Gear.QUIVER]: ({ outfit }) => [
-    part('quiver', Joint.BODY, [0.14, 0.5, 0.14], [0.1, 1.1, 0.19], Surface.LEATHER, { base: outfit.secondary }, [0, 0, 0.35]),
-    part('quiver-arrows', Joint.BODY, [0.12, 0.08, 0.12], [0.01, 1.37, 0.19], Surface.BONE, { base: STRING_COLOR }, [0, 0, 0.35]),
-  ],
-  [Gear.SWORD]: ({ outfit }) => [
-    part('sword-grip', Joint.RIGHT_ARM, [0.05, 0.05, 0.14], [0, HAND_Y, -0.1], Surface.LEATHER, { base: LEATHER_COLOR }),
-    part('sword-guard', Joint.RIGHT_ARM, [0.22, 0.05, 0.05], [0, HAND_Y, -0.19], Surface.METAL, { base: outfit.trim }),
-    part('sword-blade', Joint.RIGHT_ARM, [0.06, 0.03, 0.62], [0, HAND_Y, -0.52], Surface.METAL, { base: STEEL_COLOR }),
-  ],
-  [Gear.SHIELD]: ({ outfit }) => [
-    part('shield', Joint.LEFT_ARM, [0.05, 0.5, 0.4], [-0.13, -0.4, 0], Surface.CLOTH, { base: outfit.trim }),
-    part('shield-boss', Joint.LEFT_ARM, [0.03, 0.1, 0.1], [-0.17, -0.4, 0], Surface.METAL, { base: STEEL_COLOR }),
-  ],
-});
-
-export function accessoryParts(look) {
+export function accessoryParts(look, stance) {
   return [
     ...look.features.flatMap((feature) => FEATURE_PARTS[feature](look)),
     ...HEADWEAR_PARTS[look.headwear](look),
-    ...look.gear.flatMap((gear) => GEAR_PARTS[gear](look)),
+    ...gearParts(look, stance),
   ];
 }

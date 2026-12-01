@@ -246,3 +246,13 @@ test('quando um item acaba, o atalho dele fica vazio; sobrando algum, o atalho c
   session.placeAt(hit, FAR_BOX);
   assert.equal(session.hotbar.snapshot()[0], null);
 });
+
+test('heldItem é o item do atalho selecionado enquanto houver algum no inventário', () => {
+  const { session } = setup();
+  assert.equal(session.heldItem(), Item.CAMPFIRE);
+  session.hotbar.select(1);
+  assert.equal(session.heldItem(), null);
+  session.hotbar.select(0);
+  session.inventory.remove(Item.CAMPFIRE, 1);
+  assert.equal(session.heldItem(), null);
+});

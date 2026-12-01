@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { CameraMode } from '../camera/cameraPlacement.js';
-import { avatarBlueprint } from '../appearance/avatarBlueprint.js';
-import { JOINT_PIVOTS, Joint } from '../appearance/avatarSkeleton.js';
-import { disposeMaterials, materialsFor } from './avatarMaterials.js';
+import { HAND_Y, JOINT_PIVOTS, Joint } from '../appearance/avatarSkeleton.js';
+import { createPartMesh, disposePartMesh } from './avatarMeshes.js';
+
+const HELD_ITEM_OFFSET = Object.freeze([0, HAND_Y - 0.1, -0.2]);
+const HELD_ITEM_TURN = Math.PI / 2;
 
 function createJoints(figure) {
   return new Map(Object.values(Joint).map((joint) => {
@@ -13,57 +14,47 @@ function createJoints(figure) {
   }));
 }
 
-function createMesh(part) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...part.size), materialsFor(part));
-  mesh.position.fromArray(part.position);
-  mesh.rotation.fromArray(part.rotation);
-  mesh.castShadow = true;
-  return mesh;
-}
-
-function disposeMesh(mesh) {
-  mesh.geometry.dispose();
-  disposeMaterials(mesh.material);
-}
-
 export class PlayerAvatar {
   constructor(scene) {
     this.body = new THREE.Group();
     this.body.visible = false;
-    this.figure = null;
-    this.joints = new Map();
+    this.figure = new THREE.Group();
+    this.joints = createJoints(this.figure);
     this.meshes = [];
+    this.heldItem = null;
+    this.body.add(this.figure);
     scene.add(this.body);
   }
 
-  dress(look) {
-    this.undress();
-    const blueprint = avatarBlueprint(look);
-    this.figure = new THREE.Group();
+  build(blueprint) {
+    this.meshes.forEach(disposePartMesh);
     this.figure.scale.fromArray(blueprint.scale);
-    this.joints = createJoints(this.figure);
     this.meshes = blueprint.parts.map((part) => {
-      const mesh = createMesh(part);
+      const mesh = createPartMesh(part);
       this.joints.get(part.joint).add(mesh);
       return mesh;
     });
-    this.body.add(this.figure);
   }
 
-  undress() {
-    if (this.figure === null) return;
-    this.meshes.forEach(disposeMesh);
-    this.body.remove(this.figure);
-    this.figure = null;
-    this.meshes = [];
+  setHeldItem(mesh) {
+    this.heldItem?.removeFromParent();
+    this.heldItem = mesh;
+    if (mesh === null) return;
+    mesh.position.fromArray(HELD_ITEM_OFFSET);
+    mesh.rotation.set(0, HELD_ITEM_TURN, 0);
+    this.joints.get(Joint.RIGHT_ARM).add(mesh);
   }
 
-  update(player, mode) {
-    this.body.visible = mode !== CameraMode.FIRST_PERSON;
-    if (!this.body.visible) return;
+  update(player, visible, pose) {
+    this.body.visible = visible;
+    if (!visible) return;
     const { x, y, z } = player.position;
     this.body.position.set(x, y, z);
     this.body.rotation.y = player.yaw;
-    this.joints.get(Joint.HEAD)?.rotation.set(player.pitch, 0, 0);
+    this.joints.get(Joint.HEAD).rotation.set(player.pitch, 0, 0);
+    this.joints.get(Joint.LEFT_LEG).rotation.set(pose.leftLeg, 0, 0);
+    this.joints.get(Joint.RIGHT_LEG).rotation.set(pose.rightLeg, 0, 0);
+    this.joints.get(Joint.LEFT_ARM).rotation.set(pose.leftArm, 0, 0);
+    this.joints.get(Joint.RIGHT_ARM).rotation.set(pose.rightArm, 0, 0);
   }
 }

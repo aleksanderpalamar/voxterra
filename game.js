@@ -19,7 +19,8 @@ import { createInventoryComponents } from './src/game/inventoryWiring.js';
 import { createHudComponents } from './src/game/hudWiring.js';
 import { StashMarkers } from './src/render/stashMarkers.js';
 import { DroppedItemsView } from './src/render/droppedItemsView.js';
-import { PlayerAvatar } from './src/render/playerAvatar.js';
+import { CharacterView } from './src/render/characterView.js';
+import { createHeldItemFactory } from './src/render/heldItemMesh.js';
 import { CameraRig } from './src/camera/cameraRig.js';
 import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
@@ -101,7 +102,12 @@ async function buildGame(context, startScreen) {
   const droppedItemsView = new DroppedItemsView({ scene: context.scene, createIcon: createItemIcon });
   const stashMarkers = new StashMarkers(context.scene);
   const cameraRig = new CameraRig(createTargetQuery(world));
-  const avatar = new PlayerAvatar(context.scene);
+  const characterView = new CharacterView({
+    scene: context.scene,
+    camera: context.camera,
+    createHeldItem: createHeldItemFactory(createItemIcon),
+  });
+  inventory.onChange(() => characterView.hold(inventory.heldItem()));
   inventory.onChange(() => stashMarkers.sync(inventory.stashes));
   const menu = new MainMenu({
     startScreen,
@@ -119,7 +125,7 @@ async function buildGame(context, startScreen) {
     inventoryScreen,
     view,
     cameraRig,
-    avatar,
+    characterView,
     streamer,
     menu,
     autosave,

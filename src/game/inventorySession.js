@@ -12,7 +12,6 @@ import { AimKind, aimAt } from '../inventory/aim.js';
 import { DropAmount, DroppedItems } from '../inventory/droppedItems.js';
 import { isSolidBlock } from '../world/blockTypes.js';
 
-
 const COLLECT_NOTICES = Object.freeze({
   [CollectResult.NO_SPACE]: InventoryNotice.NO_SPACE,
   [CollectResult.TOO_HEAVY]: InventoryNotice.TOO_HEAVY,
@@ -48,6 +47,12 @@ export class InventorySession {
 
   forgetMissingShortcuts() {
     this.hotbar.retain((item) => this.inventory.count(item) > 0);
+  }
+
+  heldItem() {
+    const item = this.hotbar.selectedItem;
+    if (item === null || this.inventory.count(item) === 0) return null;
+    return item;
   }
 
   onAim(listener) {
