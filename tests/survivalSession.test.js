@@ -22,7 +22,7 @@ function fakePlayer() {
 function setup({ rolls = [], vitalsRolls = [], capacity = 30, atCamp = true } = {}) {
   const player = fakePlayer();
   const vitals = createVitals({ rolls: vitalsRolls });
-  const events = { rests: [], respawns: 0 };
+  const events = { rests: [], respawns: 0, deaths: [] };
   const session = new SurvivalSession({
     vitals,
     breath: new BreathTracker({ capacity }),
@@ -31,6 +31,7 @@ function setup({ rolls = [], vitalsRolls = [], capacity = 30, atCamp = true } = 
     respawn: async () => { events.respawns += 1; },
     onRest: (kind) => events.rests.push(kind),
     isAtCamp: () => atCamp,
+    onDeath: (position) => events.deaths.push(position),
   });
   return { player, vitals, events, session };
 }
@@ -113,6 +114,7 @@ test('ao morrer guarda o local, espera e renasce com tudo zerado', async () => {
   vitals.gainExhaustion(6);
   session.update(0.1, { moving: false });
   assert.deepEqual(session.status().lastDeath, { x: 12, y: 33, z: -4 });
+  assert.deepEqual(events.deaths, [{ x: 12, y: 33, z: -4 }]);
   tick(session, RESPAWN_DELAY - 0.5);
   assert.equal(events.respawns, 0);
   tick(session, 1);

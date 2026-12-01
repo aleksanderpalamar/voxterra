@@ -25,6 +25,7 @@ import { Game } from './src/game/game.js';
 import { MainMenu } from './src/game/mainMenu.js';
 import { createCharacterComponents } from './src/game/characterWiring.js';
 import { createInventoryComponents } from './src/game/inventoryWiring.js';
+import { StashMarkers } from './src/render/stashMarkers.js';
 import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createRespawner, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
 import { createExecutor } from './src/workers/createExecutor.js';
@@ -131,6 +132,8 @@ async function buildGame(context, startScreen) {
     world,
     createIcon: createItemIconFactory(document, tiles, TILE_SIZE),
   });
+  const stashMarkers = new StashMarkers(context.scene);
+  inventory.onChange(() => stashMarkers.sync(inventory.stashes));
   const menu = new MainMenu({
     startScreen,
     autosave,

@@ -33,7 +33,7 @@ test('sem inventário salvo, o personagem recebe o kit inicial', () => {
 });
 
 test('com inventário salvo, restaura os espaços e os atalhos', () => {
-  const saved = { inventory: { hasBag: false, slots: [{ item: Item.STONE, count: 3 }, null, null, null, null] }, hotbar: [null, Item.STONE] };
+  const saved = { inventory: { hasBag: false, slots: [{ item: Item.STONE, count: 3 }, null, null, null, null] }, hotbar: [null, Item.STONE], stashes: [] };
   const { session } = setup({}, saved);
   assert.equal(session.inventory.capacity, 5);
   assert.equal(session.inventory.count(Item.STONE), 3);
@@ -93,6 +93,7 @@ test('snapshot devolve inventário e atalhos para salvar', () => {
   assert.deepEqual(session.snapshot(), {
     inventory: { hasBag: true, slots: [{ item: Item.CAMPFIRE, count: 1 }, null, null, null, null, null, null, null, null, null] },
     hotbar: [Item.CAMPFIRE, null, null, null, null],
+    stashes: [],
   });
 });
 
@@ -103,4 +104,54 @@ test('avisa quem está ouvindo quando o inventário ou os atalhos mudam', () => 
   session.breakAt({ x: 1, y: 5, z: 1 });
   session.hotbar.select(2);
   assert.equal(changes, 2);
+});
+
+test('ao morrer, tudo vira um saco no local; os atalhos continuam apontando para os itens', () => {
+  const { notices, session } = setup();
+  session.inventory.add(Item.STONE, 5);
+  session.dropAll({ x: 4.5, y: 30, z: 7.5 });
+  assert.equal(session.inventory.capacity, 5);
+  assert.equal(session.inventory.weight(), 0);
+  assert.deepEqual(session.stashes, [{ position: { x: 4.5, y: 30, z: 7.5 }, hasBag: true, stacks: [{ item: Item.CAMPFIRE, count: 1 }, { item: Item.STONE, count: 5 }] }]);
+  assert.equal(session.hotbar.selectedItem, Item.CAMPFIRE);
+  assert.deepEqual(notices, [InventoryNotice.ITEMS_DROPPED]);
+});
+
+test('chegar perto do saco devolve os pertences e avisa', () => {
+  const { notices, session } = setup();
+  session.dropAll({ x: 4.5, y: 30, z: 7.5 });
+  session.update({ x: 20, y: 30, z: 20 });
+  assert.equal(session.stashes.length, 1);
+  session.update({ x: 5, y: 30, z: 8 });
+  assert.equal(session.stashes.length, 0);
+  assert.equal(session.inventory.hasBag, true);
+  assert.equal(session.inventory.count(Item.CAMPFIRE), 1);
+  assert.deepEqual(notices, [InventoryNotice.ITEMS_DROPPED, InventoryNotice.ITEMS_RECOVERED]);
+});
+
+test('morrer de novo cria outro saco sem perder o primeiro', () => {
+  const { session } = setup();
+  session.dropAll({ x: 1, y: 30, z: 1 });
+  session.inventory.add(Item.DIRT, 2);
+  session.dropAll({ x: 50, y: 30, z: 50 });
+  session.dropAll({ x: 60, y: 30, z: 60 });
+  assert.equal(session.stashes.length, 2);
+});
+
+test('os sacos são salvos e restaurados junto com o inventário', () => {
+  const { session } = setup();
+  session.dropAll({ x: 1, y: 30, z: 1 });
+  const saved = session.snapshot();
+  assert.equal(saved.stashes.length, 1);
+  const { session: restored } = setup({}, saved);
+  assert.deepEqual(restored.stashes, session.stashes);
+});
+
+test('nearestStash informa o saco mais próximo e a distância', () => {
+  const { session } = setup();
+  assert.equal(session.nearestStash({ x: 0, y: 30, z: 0 }), null);
+  session.dropAll({ x: 10, y: 30, z: 0 });
+  session.inventory.add(Item.DIRT, 1);
+  session.dropAll({ x: 0, y: 30, z: 4 });
+  assert.deepEqual(session.nearestStash({ x: 0, y: 30, z: 0 }), { distance: 4, position: { x: 0, y: 30, z: 4 } });
 });

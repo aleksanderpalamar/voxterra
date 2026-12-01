@@ -21,6 +21,10 @@ export class CharacterHud {
     this.badge.renderAbility(text);
   }
 
+  setStashHint(text) {
+    this.badge.renderStash(text);
+  }
+
   setVitals(view) {
     this.vitals.render(view);
   }

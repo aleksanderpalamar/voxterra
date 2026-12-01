@@ -11,6 +11,7 @@ const survival = Object.freeze({
 const inventory = Object.freeze({
   inventory: { hasBag: false, slots: [{ item: Item.STONE, count: 3 }, null, null, null, null] },
   hotbar: [Item.STONE, null, null, null, null],
+  stashes: [{ position: { x: 1, y: 30, z: 2 }, hasBag: true, stacks: [{ item: Item.CAMPFIRE, count: 1 }] }],
 });
 
 function metadata(overrides = {}) {
@@ -50,6 +51,8 @@ test('parseWorldMetadata preserva o mundo quando ficha, vida ou inventário salv
     { ...inventory, inventory: { hasBag: false, slots: [{ item: 'diamond', count: 1 }] } },
     { ...inventory, inventory: { hasBag: false, slots: [{ item: Item.STONE, count: 33 }] } },
     { ...inventory, inventory: { hasBag: false, slots: Array(6).fill(null) } },
+    { ...inventory, stashes: [{ position: { x: 1 }, hasBag: false, stacks: [] }] },
+    { ...inventory, stashes: [{ position: { x: 1, y: 2, z: 3 }, hasBag: 'sim', stacks: [] }] },
   ];
   for (const broken of brokenInventories) {
     assert.equal(parseWorldMetadata(metadata({ inventory: broken })).inventory, null, JSON.stringify(broken));

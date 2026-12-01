@@ -22,10 +22,30 @@ function isHotbar(raw) {
   return Array.isArray(raw) && raw.length === HOTBAR_SIZE && raw.every((entry) => entry === null || ITEMS[entry] !== undefined);
 }
 
+function isPosition(raw) {
+  return isRecord(raw) && ['x', 'y', 'z'].every((axis) => Number.isFinite(raw[axis]));
+}
+
+function isStash(raw) {
+  return isRecord(raw) && isPosition(raw.position) && typeof raw.hasBag === 'boolean'
+    && Array.isArray(raw.stacks) && raw.stacks.every((stack) => stack !== null && isStack(stack));
+}
+
+function copyStack({ item, count }) {
+  return { item, count };
+}
+
+function copyStash({ position, hasBag, stacks }) {
+  return { position: { x: position.x, y: position.y, z: position.z }, hasBag, stacks: stacks.map(copyStack) };
+}
+
 export function parseInventoryState(raw) {
   if (!isRecord(raw) || !isInventory(raw.inventory) || !isHotbar(raw.hotbar)) return null;
+  const stashes = raw.stashes ?? [];
+  if (!Array.isArray(stashes) || !stashes.every(isStash)) return null;
   return {
-    inventory: { hasBag: raw.inventory.hasBag, slots: raw.inventory.slots.map((slot) => (slot === null ? null : { item: slot.item, count: slot.count })) },
+    inventory: { hasBag: raw.inventory.hasBag, slots: raw.inventory.slots.map((slot) => (slot === null ? null : copyStack(slot))) },
     hotbar: [...raw.hotbar],
+    stashes: stashes.map(copyStash),
   };
 }

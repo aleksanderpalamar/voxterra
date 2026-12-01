@@ -22,6 +22,7 @@ export class InventoryScreenView {
   }
 
   hide() {
+    if (this.root.contains(this.document.activeElement)) this.document.activeElement.blur();
     this.root.hidden = true;
   }
 

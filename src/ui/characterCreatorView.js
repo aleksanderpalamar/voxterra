@@ -59,6 +59,7 @@ export class CharacterCreatorView {
   }
 
   hide() {
+    if (this.root.contains(this.document.activeElement)) this.document.activeElement.blur();
     this.root.hidden = true;
     this.renderedStep = null;
   }

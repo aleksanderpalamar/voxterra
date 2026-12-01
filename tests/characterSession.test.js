@@ -14,6 +14,7 @@ function setup({ saved = null, atCamp = false, savedInventory = null, loadFactor
     setCharacter: (character) => { calls.character = character; },
     setAbilityStatus: (text) => calls.statuses.push(text),
     setVitals: (view) => calls.vitals.push(view),
+    setStashHint: (text) => { calls.stashHint = text; },
     toggleSheet: () => { calls.toggled = true; },
     closeSheet: () => { calls.closed = true; },
   };
@@ -28,6 +29,9 @@ function setup({ saved = null, atCamp = false, savedInventory = null, loadFactor
   const inventory = {
     activate: (character, state) => { calls.inventory = { character, state }; },
     speedFactor: () => loadFactor,
+    dropAll: (position) => { calls.dropped = position; },
+    update: (position) => { calls.recoveredAt = position; },
+    nearestStash: () => calls.stash ?? null,
   };
   const session = new CharacterSession({
     hud, player, inventory, roll: () => 3, respawn: async () => {}, isAtCamp: () => atCamp, savedSurvival: saved, savedInventory,
@@ -138,4 +142,22 @@ test('sobrecarga do inventário entra no multiplicador de velocidade', () => {
   session.activate(RANGER);
   session.update(0.1, { moving: false });
   assert.equal(calls.multipliers.at(-1), 0.25);
+});
+
+test('ao morrer, os pertences caem no local; vivo, a sessão tenta recuperá-los', () => {
+  const { calls, session } = setup();
+  session.activate(RANGER);
+  session.update(0.1, { moving: false });
+  assert.deepEqual(calls.recoveredAt, { x: 0, y: 40, z: 0 });
+  session.survival.vitals.gainExhaustion(6);
+  session.update(0.1, { moving: false });
+  assert.deepEqual(calls.dropped, { x: 0, y: 40, z: 0 });
+});
+
+test('a dica dos pertences vai para o HUD', () => {
+  const { calls, session } = setup();
+  session.activate(RANGER);
+  calls.stash = { distance: 12, position: { x: 3, y: 40, z: 9 } };
+  session.update(0.1, { moving: false });
+  assert.equal(calls.stashHint, 'Pertences: 12 blocos · X 3, Z 9');
 });

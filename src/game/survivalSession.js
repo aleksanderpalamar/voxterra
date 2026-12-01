@@ -13,7 +13,7 @@ const STABLE_WAKE_DIE = 4;
 const FALL_DIE = 6;
 
 export class SurvivalSession {
-  constructor({ vitals, breath, player, roll, respawn, isAtCamp, onRest = () => {}, fall = new FallTracker(), rest = new RestTracker() }) {
+  constructor({ vitals, breath, player, roll, respawn, isAtCamp, onRest = () => {}, onDeath = () => {}, fall = new FallTracker(), rest = new RestTracker() }) {
     this.vitals = vitals;
     this.breath = breath;
     this.player = player;
@@ -23,6 +23,7 @@ export class SurvivalSession {
     this.notice = null;
     this.noticeTimer = 0;
     this.onRest = onRest;
+    this.onDeath = onDeath;
     this.fall = fall;
     this.rest = rest;
     this.lastDeath = null;
@@ -135,6 +136,7 @@ export class SurvivalSession {
     const { x, y, z } = this.player.position;
     this.lastDeath = { x, y, z };
     this.timer = RESPAWN_DELAY;
+    this.onDeath(this.lastDeath);
   }
 
   updateDeath(dt) {

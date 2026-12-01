@@ -8,17 +8,25 @@ export class CharacterCreator {
     this.view = view;
     this.random = random;
     this.callbacks = null;
+    this.isOpen = false;
     this.index = 0;
     this.draft = createDraft();
     this.showProblem = false;
-    view.bind({
+    view.bind(this.whileOpen({
       change: (update) => this.change(update),
       method: (method) => this.change((draft) => withAbilityMethod(draft, method, this.random)),
       reroll: () => this.reroll(),
       next: () => this.next(),
       back: () => this.back(),
       cancel: () => this.close(() => this.callbacks.onCancel()),
-    });
+    }));
+  }
+
+  whileOpen(handlers) {
+    return Object.fromEntries(Object.entries(handlers).map(([name, handler]) => [
+      name,
+      (...args) => (this.isOpen ? handler(...args) : undefined),
+    ]));
   }
 
   get step() {
@@ -27,6 +35,7 @@ export class CharacterCreator {
 
   open(callbacks) {
     this.callbacks = callbacks;
+    this.isOpen = true;
     this.index = 0;
     this.draft = createDraft();
     this.showProblem = false;
@@ -75,6 +84,7 @@ export class CharacterCreator {
   }
 
   close(notify) {
+    this.isOpen = false;
     this.view.hide();
     notify();
   }

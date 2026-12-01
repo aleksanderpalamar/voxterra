@@ -7,6 +7,7 @@ import { Inventory } from '../inventory/inventory.js';
 import { InventoryNotice } from '../inventory/inventoryNotice.js';
 import { ITEMS } from '../inventory/items.js';
 import { STARTING_SHORTCUTS, createStartingInventory } from '../inventory/startingKit.js';
+import { createStash, isNearStash, recoverStash } from '../inventory/stash.js';
 
 
 const COLLECT_NOTICES = Object.freeze({
@@ -23,6 +24,7 @@ export class InventorySession {
     this.hotbar = new Hotbar();
     this.hotbar.onChange(() => this.notifyChange());
     this.strength = 0;
+    this.stashes = [];
   }
 
   onChange(listener) {
@@ -36,6 +38,7 @@ export class InventorySession {
   activate(character, saved) {
     this.strength = character.abilityScores[Ability.STRENGTH];
     this.inventory = saved === null ? createStartingInventory() : Inventory.fromSnapshot(saved.inventory);
+    this.stashes = saved === null ? [] : saved.stashes.map((stash) => ({ ...stash }));
     this.hotbar.replace(saved === null ? STARTING_SHORTCUTS : saved.hotbar);
     this.notifyChange();
   }
@@ -65,11 +68,40 @@ export class InventorySession {
     this.notifyChange();
   }
 
+  dropAll(position) {
+    const stash = createStash(position, this.inventory.takeAll());
+    if (stash === null) return;
+    this.stashes.push(stash);
+    this.onNotice(InventoryNotice.ITEMS_DROPPED);
+    this.notifyChange();
+  }
+
+  update(position) {
+    const near = this.stashes.filter((stash) => isNearStash(stash, position));
+    if (near.length === 0) return;
+    const remaining = near.map((stash) => recoverStash(this.inventory, stash, this.strength)).filter((stash) => stash !== null);
+    this.stashes = [...this.stashes.filter((stash) => !near.includes(stash)), ...remaining];
+    this.onNotice(InventoryNotice.ITEMS_RECOVERED);
+    this.notifyChange();
+  }
+
+  nearestStash(position) {
+    return this.stashes.reduce((nearest, stash) => {
+      const { x, y, z } = stash.position;
+      const distance = Math.hypot(position.x - x, position.y - y, position.z - z);
+      return nearest === null || distance < nearest.distance ? { distance, position: stash.position } : nearest;
+    }, null);
+  }
+
   speedFactor(speedFeet) {
     return loadSpeedFactor(loadOf(this.inventory.weight(), this.strength), speedFeet);
   }
 
   snapshot() {
-    return { inventory: this.inventory.snapshot(), hotbar: this.hotbar.snapshot() };
+    return {
+      inventory: this.inventory.snapshot(),
+      hotbar: this.hotbar.snapshot(),
+      stashes: this.stashes.map((stash) => ({ ...stash, stacks: stash.stacks.map((stack) => ({ ...stack })) })),
+    };
   }
 }

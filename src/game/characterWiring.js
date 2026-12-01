@@ -16,6 +16,7 @@ function createCharacterHud(document, requireElement) {
       name: requireElement('character-badge-name'),
       detail: requireElement('character-badge-detail'),
       ability: requireElement('character-badge-ability'),
+      stash: requireElement('character-badge-stash'),
     }),
     sheet: new CharacterSheetView({ document, root: requireElement('character-sheet') }),
     vitals: new VitalsView({

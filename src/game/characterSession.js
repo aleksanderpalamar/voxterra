@@ -3,6 +3,7 @@ import { deriveStats } from '../character/characterStats.js';
 import { CLASSES } from '../character/classes.js';
 import { SPECIES, SpeciesFeature } from '../character/species.js';
 import { formatRushStatus } from '../hud/abilityStatus.js';
+import { formatStashHint } from '../hud/stashHint.js';
 import { describeVitals } from '../hud/vitalsDisplay.js';
 import { AdrenalineRush } from '../player/adrenalineRush.js';
 import { movementSettingsFor } from '../player/characterMovement.js';
@@ -28,7 +29,7 @@ export class CharacterSession {
     this.stats = null;
     this.rush = null;
     this.survival = null;
-    this.published = { rush: undefined, vitals: undefined };
+    this.published = { rush: undefined, vitals: undefined, stash: undefined };
   }
 
   activate(character) {
@@ -62,6 +63,7 @@ export class CharacterSession {
       respawn: this.respawn,
       isAtCamp: this.isAtCamp,
       onRest: () => this.rush?.restore(),
+      onDeath: (position) => this.inventory.dropAll(position),
     });
     if (this.savedSurvival !== null) {
       vitals.restore(this.savedSurvival);
@@ -92,6 +94,7 @@ export class CharacterSession {
     if (this.survival === null) return;
     this.rush?.update(dt);
     this.survival.update(dt, { moving });
+    if (this.survival.canAct()) this.inventory.update(this.player.position);
     const rushFactor = this.rush?.speedMultiplier ?? 1;
     const loadFactor = this.inventory.speedFactor(this.stats.speed);
     this.player.setSpeedMultiplier(rushFactor * loadFactor * this.survival.speedFactor(this.stats.speed));
@@ -106,9 +109,14 @@ export class CharacterSession {
     }
     const vitals = describeVitals(this.survival.status());
     const key = JSON.stringify(vitals);
-    if (key === this.published.vitals) return;
-    this.published.vitals = key;
-    this.hud.setVitals(vitals);
+    if (key !== this.published.vitals) {
+      this.published.vitals = key;
+      this.hud.setVitals(vitals);
+    }
+    const stash = formatStashHint(this.inventory.nearestStash(this.player.position));
+    if (stash === this.published.stash) return;
+    this.published.stash = stash;
+    this.hud.setStashHint(stash);
   }
 
   survivalSnapshot() {

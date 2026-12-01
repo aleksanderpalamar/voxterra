@@ -92,3 +92,15 @@ test('reroll gera novos valores apenas no método de rolagem', () => {
   view.handlers.reroll();
   assert.notDeepEqual(view.state.draft.abilityPool, rolled);
 });
+
+test('depois de fechado, o criador ignora comandos que chegarem (ex.: tecla num botão escondido)', () => {
+  const { view, results } = open();
+  view.handlers.change((draft) => ({ ...draft, name: 'Tordek' }));
+  advanceTo(view, CreatorStep.REVIEW);
+  view.handlers.next();
+  view.handlers.next();
+  view.handlers.cancel();
+  view.handlers.change((draft) => ({ ...draft, name: 'Outro' }));
+  assert.equal(results.completed.length, 1);
+  assert.equal(results.cancelled, 0);
+});
