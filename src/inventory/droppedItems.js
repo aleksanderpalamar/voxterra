@@ -47,13 +47,20 @@ export class DroppedItems {
     }
     entry.velocityY -= gravity * dt;
     const nextY = entry.position.y + entry.velocityY * dt;
-    const landing = Math.floor(nextY - hover);
-    if (isSolidAt(x, landing, z)) {
-      entry.position.y = landing + 1 + hover;
+    const floor = this.firstSolidBelow(x, z, restingOn, Math.floor(nextY - hover), isSolidAt);
+    if (floor !== null) {
+      entry.position.y = floor + 1 + hover;
       entry.velocityY = 0;
       return;
     }
     entry.position.y = nextY;
+  }
+
+  firstSolidBelow(x, z, fromY, toY, isSolidAt) {
+    for (let y = fromY; y >= toY; y -= 1) {
+      if (isSolidAt(x, y, z)) return y;
+    }
+    return null;
   }
 
   take(entry, inventory, strength) {

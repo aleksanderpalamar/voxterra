@@ -48,3 +48,18 @@ test('take pega só o que couber em espaço e peso; o resto fica no chão', () =
   assert.equal(items.take(items.list[0], weak, 3), 15);
   assert.equal(items.list[0].count, 5);
 });
+
+test('queda longa não atravessa o chão, mesmo andando vários blocos por quadro', () => {
+  const items = new DroppedItems();
+  items.drop(Item.STONE, 1, { x: 0.5, y: 30, z: 0.5 });
+  for (let t = 0; t < 4; t += 0.05) items.update(0.05, (x, y) => y <= 0);
+  assert.ok(Math.abs(items.list[0].position.y - (1 + DROP_SETTINGS.hover)) < 1e-9);
+});
+
+test('item cai sobre uma plataforma de um bloco em vez de passar por ela', () => {
+  const items = new DroppedItems();
+  items.drop(Item.STONE, 1, { x: 0.5, y: 40, z: 0.5 });
+  for (let t = 0; t < 4; t += 0.05) items.update(0.05, (x, y) => y === 10);
+  assert.equal(items.list.length, 1);
+  assert.ok(Math.abs(items.list[0].position.y - (11 + DROP_SETTINGS.hover)) < 1e-9);
+});
