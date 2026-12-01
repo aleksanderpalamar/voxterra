@@ -1,9 +1,10 @@
 import { describeCharacterBadge, describeCharacterSheet } from './characterSheet.js';
 
 export class CharacterHud {
-  constructor({ badge, sheet }) {
+  constructor({ badge, sheet, vitals }) {
     this.badge = badge;
     this.sheet = sheet;
+    this.vitals = vitals;
     this.character = null;
     this.sheetVisible = false;
     this.sheet.setVisible(false);
@@ -18,6 +19,10 @@ export class CharacterHud {
 
   setAbilityStatus(text) {
     this.badge.renderAbility(text);
+  }
+
+  setVitals(view) {
+    this.vitals.render(view);
   }
 
   toggleSheet() {

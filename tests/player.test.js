@@ -126,3 +126,19 @@ test('setSpeedMultiplier acelera a caminhada e setSettings troca os parâmetros'
   simulate(slow, forward, 30);
   assert.ok(distance(slow) < distance(normal) / 3);
 });
+
+test('headMedium usa a altura dos olhos para saber se a cabeça está submersa', () => {
+  const player = createPlayerIn(createPool({ floorY: 1, waterTop: 2 }), { x: 8.5, y: 2, z: 8.5 });
+  assert.equal(player.currentMedium(), 'water');
+  assert.equal(player.headMedium(), 'air');
+  const deep = createPlayerIn(createPool({ floorY: 1, waterTop: 8 }), { x: 8.5, y: 2, z: 8.5 });
+  assert.equal(deep.headMedium(), 'water');
+});
+
+test('teleport move o jogador e zera a velocidade', () => {
+  const player = createPlayer();
+  player.velocity = { x: 3, y: -20, z: 1 };
+  player.teleport({ x: 1.5, y: 9, z: -2.5 });
+  assert.deepEqual(player.position, { x: 1.5, y: 9, z: -2.5 });
+  assert.deepEqual(player.velocity, { x: 0, y: 0, z: 0 });
+});

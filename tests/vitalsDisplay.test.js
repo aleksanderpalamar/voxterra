@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { describeVitals } from '../src/hud/vitalsDisplay.js';
+import { RestKind } from '../src/survival/rest.js';
+import { Condition } from '../src/survival/vitals.js';
+
+const BASE = Object.freeze({
+  hitPoints: 9, maxHitPoints: 12, temporaryHitPoints: 0, hitDiceSpent: 0, exhaustion: 0, relentlessUsed: false,
+  condition: Condition.CONSCIOUS, deathSaves: { successes: 0, failures: 0 },
+  breath: { remaining: 60, capacity: 60, submerged: false, suffocating: false },
+  rest: null, respawnIn: null, lastDeath: null,
+});
+
+test('mostra a barra e o texto dos PV', () => {
+  const view = describeVitals(BASE);
+  assert.deepEqual(view.bar, { health: 0.75, temporary: 0 });
+  assert.equal(view.label, 'PV 9/12');
+  assert.deepEqual(view.notes, []);
+  assert.equal(view.overlay, null);
+});
+
+test('PV temporários aparecem no texto e na barra', () => {
+  const view = describeVitals({ ...BASE, temporaryHitPoints: 3 });
+  assert.equal(view.label, 'PV 9/12 (+3)');
+  assert.deepEqual(view.bar, { health: 0.75, temporary: 0.25 });
+});
+
+test('Exaustão, fôlego e descanso viram avisos', () => {
+  const view = describeVitals({
+    ...BASE,
+    exhaustion: 2,
+    breath: { remaining: 42.2, capacity: 60, submerged: true, suffocating: false },
+    rest: { kind: RestKind.SHORT, remaining: 12.1 },
+  });
+  assert.deepEqual(view.notes, ['Exaustão 2', 'Fôlego 0:43', 'Descanso curto · 13 s (mover cancela)']);
+  const drowning = describeVitals({ ...BASE, breath: { remaining: 0, capacity: 60, submerged: true, suffocating: true } });
+  assert.deepEqual(drowning.notes, ['Sufocando!']);
+});
+
+test('inconsciente, estável e morto mostram o aviso central', () => {
+  const unconscious = describeVitals({ ...BASE, hitPoints: 0, condition: Condition.UNCONSCIOUS, deathSaves: { successes: 2, failures: 1 } });
+  assert.deepEqual(unconscious.overlay, { title: 'Inconsciente', detail: 'Testes contra a morte · sucessos ●●○ · falhas ●○○' });
+  const stable = describeVitals({ ...BASE, hitPoints: 0, condition: Condition.STABLE });
+  assert.deepEqual(stable.overlay, { title: 'Estável', detail: 'Você vai recobrar a consciência com 1 PV' });
+  const dead = describeVitals({ ...BASE, hitPoints: 0, condition: Condition.DEAD, respawnIn: 2.4 });
+  assert.deepEqual(dead.overlay, { title: 'Você morreu', detail: 'Renascendo no início do mundo em 3 s' });
+});

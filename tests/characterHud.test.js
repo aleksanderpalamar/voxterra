@@ -75,3 +75,10 @@ test('setAbilityStatus repassa o texto da habilidade ao selo', () => {
   hud.setAbilityStatus(null);
   assert.equal(badge.ability, null);
 });
+
+test('setVitals repassa a vida já formatada à view de vida', () => {
+  const vitals = { render(view) { this.view = view; } };
+  const hud = new CharacterHud({ badge: new FakeBadge(), sheet: new FakeSheet(), vitals });
+  hud.setVitals({ label: 'PV 9/12' });
+  assert.deepEqual(vitals.view, { label: 'PV 9/12' });
+});

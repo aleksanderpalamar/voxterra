@@ -16,6 +16,7 @@ export const ElfLineage = Object.freeze({
 
 export const SpeciesFeature = Object.freeze({
   ADRENALINE_RUSH: 'adrenaline-rush',
+  RELENTLESS_ENDURANCE: 'relentless-endurance',
 });
 
 const BASE_SPEED = 30;
@@ -54,7 +55,7 @@ export const SPECIES = Object.freeze({
     },
   }),
   [Species.DWARF]: species({ id: Species.DWARF, name: 'Dwarf', darkvision: 120, hitPointBonusPerLevel: 1 }),
-  [Species.ORC]: species({ id: Species.ORC, name: 'Orc', darkvision: 120, features: [SpeciesFeature.ADRENALINE_RUSH] }),
+  [Species.ORC]: species({ id: Species.ORC, name: 'Orc', darkvision: 120, features: [SpeciesFeature.ADRENALINE_RUSH, SpeciesFeature.RELENTLESS_ENDURANCE] }),
 });
 
 function hasLineages(definition) {

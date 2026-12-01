@@ -54,3 +54,11 @@ export function createPlayer(world, saved, start) {
   if (saved !== null) player.setOrientation(saved.player.yaw, saved.player.pitch);
   return player;
 }
+
+export function createRespawner({ world, streamer, inspector, player }) {
+  return async () => {
+    const center = findLandCenter((x, z) => inspector.columnAt(x, z), WORLD_ORIGIN);
+    await streamer.loadAround(center);
+    player.teleport(findSpawnPoint(world, center.x, center.z));
+  };
+}

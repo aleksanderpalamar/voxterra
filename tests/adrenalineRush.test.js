@@ -13,7 +13,7 @@ test('Adrenaline Rush dura uma rodada de 6 segundos e dobra a velocidade (Dash)'
 
 test('começa com usos iguais ao bônus de proficiência e sem efeito', () => {
   const rush = new AdrenalineRush({ uses: 2 });
-  assert.deepEqual(rush.status(), { usesLeft: 2, maxUses: 2, activeRemaining: 0, rechargeRemaining: 0 });
+  assert.deepEqual(rush.status(), { usesLeft: 2, maxUses: 2, activeRemaining: 0 });
   assert.equal(rush.speedMultiplier, 1);
 });
 
@@ -26,24 +26,20 @@ test('activate gasta um uso e dobra a velocidade até o fim da rodada', () => {
   assert.equal(rush.speedMultiplier, 1);
 });
 
-test('não acumula ativações nem funciona sem usos', () => {
+test('não acumula ativações nem funciona sem usos, mesmo com o tempo passando', () => {
   const rush = new AdrenalineRush({ uses: 1 });
   rush.activate();
   assert.equal(rush.activate(), false);
-  advance(rush, 6);
+  advance(rush, 600);
   assert.equal(rush.activate(), false);
   assert.equal(rush.status().usesLeft, 0);
 });
 
-test('cada uso gasto volta depois do tempo de recarga', () => {
-  const rush = new AdrenalineRush({ uses: 2, settings: { ...RUSH_SETTINGS, recharge: 10 } });
+test('restore devolve todos os usos (descanso curto ou longo)', () => {
+  const rush = new AdrenalineRush({ uses: 2 });
   rush.activate();
   advance(rush, 6);
   rush.activate();
-  advance(rush, 4);
-  assert.equal(rush.status().usesLeft, 1);
-  assert.equal(rush.status().rechargeRemaining, 6);
-  advance(rush, 6);
+  rush.restore();
   assert.equal(rush.status().usesLeft, 2);
-  assert.equal(rush.status().rechargeRemaining, 0);
 });

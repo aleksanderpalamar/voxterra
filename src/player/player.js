@@ -53,6 +53,17 @@ export class Player {
     return this.mediumAt(x, y + MEDIUM_SAMPLE_HEIGHT, z);
   }
 
+  headMedium() {
+    const { x, y, z } = this.eyePosition();
+    return this.mediumAt(x, y, z);
+  }
+
+  teleport({ x, y, z }) {
+    this.position = { x, y, z };
+    this.velocity = { x: 0, y: 0, z: 0 };
+    this.grounded = false;
+  }
+
   update(dt, intent) {
     const swimming = this.currentMedium() === Medium.WATER;
     const speed = this.settings.walkSpeed * this.speedMultiplier * (swimming ? this.settings.swimSpeedFactor : 1);

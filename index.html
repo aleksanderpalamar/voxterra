@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="styles/character-creator.css">
   <link rel="stylesheet" href="styles/character-abilities.css">
   <link rel="stylesheet" href="styles/character-sheet.css">
+  <link rel="stylesheet" href="styles/vitals.css">
   <script type="importmap">
     {
       "imports": {
@@ -25,11 +26,23 @@
   <div id="hud" class="hud">
     <div class="crosshair" aria-hidden="true"></div>
     <div id="debug-panel" class="hud-panel debug-panel" hidden></div>
+    <div id="condition-overlay" class="condition-overlay" hidden>
+      <div id="condition-title" class="condition-title"></div>
+      <div id="condition-detail" class="condition-detail"></div>
+    </div>
     <div id="character-sheet" class="hud-panel character-sheet" hidden></div>
     <div class="hud-top-left">
       <div id="character-badge" class="hud-panel character-badge" hidden>
         <div id="character-badge-name" class="character-badge-name"></div>
         <div id="character-badge-detail" class="character-badge-detail"></div>
+        <div class="vitals">
+          <div class="vitals-bar" aria-hidden="true">
+            <div id="vitals-health" class="vitals-health"></div>
+            <div id="vitals-temporary" class="vitals-temporary"></div>
+          </div>
+          <div id="vitals-label" class="vitals-label"></div>
+          <div id="vitals-notes" class="vitals-notes"></div>
+        </div>
         <div id="character-badge-ability" class="character-badge-ability" hidden></div>
       </div>
       <div id="stats-panel" class="hud-panel stats-panel">
@@ -42,6 +55,7 @@
           <span><kbd>1</kbd>–<kbd>8</kbd> / roda: bloco</span>
           <span><kbd>C</kbd> ficha do personagem</span>
           <span><kbd>R</kbd> Adrenaline Rush (Orc)</span>
+          <span><kbd>Z</kbd> descanso curto · <kbd>X</kbd> longo</span>
           <span><kbd>F2</kbd> ocultar este painel</span>
           <span><kbd>F3</kbd> depuração</span>
           <span><kbd>Esc</kbd> menu</span>
@@ -73,6 +87,7 @@
         <li><kbd>1</kbd>–<kbd>8</kbd> escolher bloco</li>
         <li><kbd>C</kbd> ficha do personagem</li>
         <li><kbd>R</kbd> Adrenaline Rush (Orc)</li>
+        <li><kbd>Z</kbd> / <kbd>X</kbd> descanso curto / longo</li>
         <li><kbd>F2</kbd> mostrar/ocultar FPS</li>
         <li><kbd>Esc</kbd> voltar ao menu</li>
       </ul>

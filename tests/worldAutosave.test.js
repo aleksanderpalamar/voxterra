@@ -40,6 +40,14 @@ test('saveNow grava o personagem atual nos metadados', async () => {
   assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).character, RANGER);
 });
 
+test('saveNow grava a vida informada pela fonte de sobrevivência', async () => {
+  const { store, autosave } = setup();
+  const survival = { hitPoints: 3, temporaryHitPoints: 0, hitDiceSpent: 1, exhaustion: 0, relentlessUsed: false, lastDeath: null };
+  autosave.setSurvivalSource(() => survival);
+  await autosave.saveNow();
+  assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).survival, survival);
+});
+
 test('update só salva depois do intervalo configurado', async () => {
   const { world, store, autosave } = setup();
   world.setBlock(1, 1, 1, BlockType.OAK_WOOD);

@@ -30,7 +30,8 @@ No build step, no bundler and no runtime dependencies besides [Three.js](https:/
 - **First-person controller**: gravity, jumping and AABB collision against the world.
 - **Building**: voxel raycasting to break and place blocks, with an eight-slot hotbar (Grass, Dirt, Stone, Oak, Spruce, Acacia and Jungle Wood, and Oak Leaves). The name of the block under the crosshair appears above the hotbar.
 - **Character creation**: before entering a world you build a level 1 character with fifth edition rules: species (Human, Elf with Drow, High Elf or Wood Elf lineages, Dwarf, Orc), class and subclass (Wizard, Druid, Ranger, Fighter), background (Acolyte, Criminal, Sage, Soldier), ability scores by standard array, point buy or 4d6 rolls, plus the skill and origin feat choices granted by the species.
-- **Character in play**: a badge shows name, species and class, and `C` opens the full sheet (abilities, saving throws, hit points, armor class, skills and feats). Species speed sets walking speed, Strength adjusts jump height, and Orcs can trigger Adrenaline Rush to run twice as fast for a round.
+- **Character in play**: a badge shows name, species and class, and `C` opens the full sheet (abilities, saving throws, hit points, armor class, skills and feats). Species speed sets walking speed, Strength adjusts jump height, and Orcs can trigger Adrenaline Rush to run twice as fast for a round and gain temporary hit points.
+- **Health and survival**: a health bar tracks hit points. Falls deal 1d6 per 10 feet (halved into water), and running out of breath underwater adds Exhaustion, which slows you down and kills at level 6. At 0 hit points you fall unconscious and roll death saving throws; dying respawns you at the world start, remembering where you fell. Short and long rests (`Z` and `X`, standing still) spend Hit Dice, restore hit points and recharge abilities.
 - **Automatic saving**: modified chunks, seed, player position and character are stored in IndexedDB, with **Continue** and **New world** in the menu.
 
 ### Getting started
@@ -61,6 +62,7 @@ To start a new world from a specific seed, open `http://localhost:8000/?seed=123
 | `1`–`8` or mouse wheel | Choose block |
 | `C` | Open or close the character sheet |
 | `R` | Adrenaline Rush (Orc) |
+| `Z` / `X` | Short rest / long rest (stand still) |
 | `F2` | Show or hide the FPS and shortcuts panel |
 | `F3` | Toggle the debug panel (position, chunk, biome and climate) |
 | `Esc` | Pause and open the menu |
@@ -86,6 +88,7 @@ index.html, style.css, styles/   Page, HUD and menu
 game.js                          Composition root: builds and wires every module
 src/core/         Seeded random numbers and noise
 src/character/    Character rules: species, classes, backgrounds, abilities and sheet values
+src/survival/     Hit points, death saves, falling, breath, exhaustion and rests
 src/world/        Blocks, chunks, terrain and tree generation, chunk streaming
 src/physics/      Bounding boxes and voxel collision
 src/player/       Player state and movement rules
@@ -138,7 +141,8 @@ Sem etapa de build, sem bundler e sem dependências além do [Three.js](https://
 - **Controle em primeira pessoa**: gravidade, pulo e colisão AABB com o mundo.
 - **Construção**: raycasting voxel para quebrar e colocar blocos, com hotbar de oito espaços (Grass, Dirt, Stone, as madeiras Oak, Spruce, Acacia e Jungle, e Oak Leaves). O nome do bloco sob a mira aparece acima da hotbar.
 - **Criação de personagem**: antes de entrar no mundo você monta um personagem de nível 1 com as regras da quinta edição: espécie (Human, Elf com as linhagens Drow, High Elf ou Wood Elf, Dwarf, Orc), classe e subclasse (Wizard, Druid, Ranger, Fighter), antecedente (Acolyte, Criminal, Sage, Soldier), atributos por standard array, point buy ou rolagem 4d6, além das escolhas de perícia e talento de origem da espécie.
-- **Personagem em jogo**: um selo mostra nome, espécie e classe, e `C` abre a ficha completa (atributos, salvaguardas, PV, CA, perícias e talentos). O deslocamento da espécie define a velocidade, a Força ajusta a altura do pulo e o Orc pode ativar a Adrenaline Rush para correr em dobro por uma rodada.
+- **Personagem em jogo**: um selo mostra nome, espécie e classe, e `C` abre a ficha completa (atributos, salvaguardas, PV, CA, perícias e talentos). O deslocamento da espécie define a velocidade, a Força ajusta a altura do pulo e o Orc pode ativar a Adrenaline Rush para correr em dobro por uma rodada e ganhar PV temporários.
+- **Vida e sobrevivência**: uma barra mostra os PV. Quedas causam 1d6 a cada 10 pés (metade na água), e ficar sem fôlego debaixo d'água soma Exaustão, que deixa o personagem mais lento e mata no nível 6. Com 0 PV você cai inconsciente e rola testes contra a morte; ao morrer, renasce no início do mundo, e o local da morte fica guardado. Descansos curto e longo (`Z` e `X`, parado) gastam Dados de Vida, recuperam PV e recarregam habilidades.
 - **Salvamento automático**: chunks alterados, seed, posição do jogador e personagem ficam no IndexedDB, com **Continuar** e **Novo mundo** no menu.
 
 ### Como rodar
@@ -167,6 +171,7 @@ Para começar um mundo novo a partir de uma seed específica, abra `http://local
 | `1`–`8` ou roda do mouse | Escolher bloco |
 | `C` | Abrir ou fechar a ficha do personagem |
 | `R` | Adrenaline Rush (Orc) |
+| `Z` / `X` | Descanso curto / longo (parado) |
 | `F2` | Mostrar ou ocultar o painel de FPS e atalhos |
 | `F3` | Mostrar ou ocultar o painel de depuração (posição, chunk, bioma e clima) |
 | `Esc` | Pausar e abrir o menu |

@@ -76,9 +76,9 @@ test('talentos de origem do SRD incluem as três listas do Magic Initiate', () =
   ]);
 });
 
-test('traços de espécie: Dwarven Toughness e Adrenaline Rush', () => {
+test('traços de espécie: Dwarven Toughness, Adrenaline Rush e Relentless Endurance', () => {
   assert.equal(SPECIES[Species.DWARF].hitPointBonusPerLevel, 1);
   assert.equal(SPECIES[Species.HUMAN].hitPointBonusPerLevel, 0);
-  assert.deepEqual(SPECIES[Species.ORC].features, [SpeciesFeature.ADRENALINE_RUSH]);
+  assert.deepEqual(SPECIES[Species.ORC].features, [SpeciesFeature.ADRENALINE_RUSH, SpeciesFeature.RELENTLESS_ENDURANCE]);
   assert.deepEqual(SPECIES[Species.ELF].features, []);
 });

@@ -8,6 +8,8 @@ export const KeyBinding = Object.freeze({
   DEBUG: 'F3',
   CHARACTER_SHEET: 'KeyC',
   ADRENALINE_RUSH: 'KeyR',
+  SHORT_REST: 'KeyZ',
+  LONG_REST: 'KeyX',
 });
 
 export const IDLE_INTENT = Object.freeze({ forward: 0, strafe: 0, jump: false });
@@ -24,6 +26,10 @@ export function readMovementIntent(isPressed) {
     strafe: axisValue(isPressed, KeyBinding.RIGHT, KeyBinding.LEFT),
     jump: isPressed(KeyBinding.JUMP),
   };
+}
+
+export function isMoving(intent) {
+  return intent.forward !== 0 || intent.strafe !== 0 || intent.jump;
 }
 
 export function hotbarSlotFromKey(code, slotCount) {

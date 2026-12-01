@@ -1,11 +1,12 @@
 import { GameState } from './gameState.js';
 import { LockState } from '../input/pointerLock.js';
 import { MouseButton } from '../input/mouseInput.js';
-import { IDLE_INTENT, KeyBinding, hotbarSlotFromKey, readMovementIntent } from '../input/keyBindings.js';
+import { IDLE_INTENT, hotbarSlotFromKey, isMoving, readMovementIntent } from '../input/keyBindings.js';
 import { breakBlock, placeBlock } from '../interaction/blockInteraction.js';
 import { blockName } from '../world/blockTypes.js';
 import { MenuMode } from '../ui/startScreen.js';
 import { StorageMode } from '../persistence/openWorldStore.js';
+import { createKeyActions } from './keyActions.js';
 
 const MAX_FRAME_TIME = 0.05;
 const MOUSE_SENSITIVITY = 0.0022;
@@ -70,12 +71,7 @@ export class Game {
     this.mouse.onButton((button) => this.handleMouseButton(button));
     this.mouse.onScroll((direction) => this.hotbar.cycle(direction));
     this.keyboard.onKeyPressed((code) => this.handleKey(code));
-    this.keyActions = Object.freeze({
-      [KeyBinding.STATS_PANEL]: () => this.statsPanel.toggle(),
-      [KeyBinding.DEBUG]: () => this.debugOverlay.toggle(),
-      [KeyBinding.CHARACTER_SHEET]: () => this.characterSession.toggleSheet(),
-      [KeyBinding.ADRENALINE_RUSH]: () => this.characterSession.triggerRush(),
-    });
+    this.keyActions = createKeyActions(this);
   }
 
   bindHotbar() {
@@ -152,7 +148,7 @@ export class Game {
 
   handleMouseButton(button) {
     const target = this.targeting.current;
-    if (this.state !== GameState.PLAYING || target === null) return;
+    if (this.state !== GameState.PLAYING || target === null || !this.characterSession.canAct()) return;
     switch (button) {
       case MouseButton.PRIMARY:
         breakBlock(this.world, target.position);
@@ -175,18 +171,19 @@ export class Game {
   }
 
   currentIntent() {
-    if (this.state !== GameState.PLAYING) return IDLE_INTENT;
+    if (this.state !== GameState.PLAYING || !this.characterSession.canAct()) return IDLE_INTENT;
     return readMovementIntent((code) => this.keyboard.isPressed(code));
   }
 
   frame(elapsed) {
     const dt = Math.min(elapsed, MAX_FRAME_TIME);
+    const intent = this.currentIntent();
     if (this.state === GameState.PLAYING) {
-      this.characterSession.update(dt);
+      this.characterSession.update(dt, { moving: isMoving(intent) });
       this.autosave.update(dt);
       this.leafDecay.update(dt);
     }
-    this.player.update(dt, this.currentIntent());
+    this.player.update(dt, intent);
     this.streamer.update(this.player.position);
     this.refreshTarget();
     this.targetInfo.update(this.targeting.current);

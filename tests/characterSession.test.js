@@ -2,32 +2,41 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CharacterSession } from '../src/game/characterSession.js';
 import { Species } from '../src/character/species.js';
+import { RestKind } from '../src/survival/rest.js';
+import { Medium } from '../src/world/blockTypes.js';
 import { RANGER } from './characterFixtures.js';
 
 const ORC = { ...RANGER, species: Species.ORC, lineage: null, skillChoice: null };
 
-function setup() {
-  const calls = { statuses: [], settings: [], multipliers: [] };
+function setup({ saved = null } = {}) {
+  const calls = { statuses: [], settings: [], multipliers: [], vitals: [] };
   const hud = {
     setCharacter: (character) => { calls.character = character; },
     setAbilityStatus: (text) => calls.statuses.push(text),
+    setVitals: (view) => calls.vitals.push(view),
     toggleSheet: () => { calls.toggled = true; },
     closeSheet: () => { calls.closed = true; },
   };
   const player = {
+    position: { x: 0, y: 40, z: 0 },
+    grounded: true,
+    currentMedium: () => Medium.AIR,
+    headMedium: () => Medium.AIR,
     setSettings: (settings) => calls.settings.push(settings),
     setSpeedMultiplier: (value) => calls.multipliers.push(value),
   };
-  return { calls, session: new CharacterSession({ hud, player }) };
+  const session = new CharacterSession({ hud, player, roll: () => 3, respawn: async () => {}, savedSurvival: saved });
+  return { calls, session };
 }
 
-test('activate mostra o personagem e aplica o movimento dele ao jogador', () => {
+test('activate mostra o personagem, aplica o movimento e a vida dele', () => {
   const { calls, session } = setup();
   session.activate(RANGER);
   assert.equal(calls.character, RANGER);
   assert.equal(calls.settings.length, 1);
   assert.ok(calls.settings[0].walkSpeed > 4.6);
   assert.deepEqual(calls.statuses, [null]);
+  assert.equal(calls.vitals.at(-1).label, 'PV 12/12');
 });
 
 test('activate repetido com o mesmo personagem não reaplica nada', () => {
@@ -37,30 +46,60 @@ test('activate repetido com o mesmo personagem não reaplica nada', () => {
   assert.equal(calls.settings.length, 1);
 });
 
+test('a vida salva é restaurada ao ativar o personagem', () => {
+  const saved = { hitPoints: 5, temporaryHitPoints: 0, hitDiceSpent: 1, exhaustion: 1, relentlessUsed: false, lastDeath: { x: 1, y: 2, z: 3 } };
+  const { calls, session } = setup({ saved });
+  session.activate(RANGER);
+  assert.equal(calls.vitals.at(-1).label, 'PV 5/12');
+  assert.deepEqual(session.survivalSnapshot(), { ...saved });
+});
+
 test('sem Adrenaline Rush, a tecla de arrancada não faz nada', () => {
   const { calls, session } = setup();
   session.activate(RANGER);
   session.triggerRush();
-  session.update(0.1);
+  session.update(0.1, { moving: false });
   assert.deepEqual(calls.multipliers, [1]);
 });
 
-test('Orc usa Adrenaline Rush e o jogador corre em dobro', () => {
+test('Orc usa Adrenaline Rush: corre em dobro e ganha PV temporários', () => {
   const { calls, session } = setup();
   session.activate(ORC);
   assert.equal(calls.statuses.at(-1), 'R · Adrenaline Rush 2/2');
   session.triggerRush();
-  session.update(0.1);
+  session.update(0.1, { moving: false });
   assert.equal(calls.multipliers.at(-1), 2);
   assert.match(calls.statuses.at(-1), /ativa/);
+  assert.equal(calls.vitals.at(-1).label, 'PV 12/12 (+2)');
 });
 
-test('o status só é reenviado ao HUD quando o texto muda', () => {
+test('descansar recarrega a Adrenaline Rush', () => {
   const { calls, session } = setup();
   session.activate(ORC);
-  session.update(0.1);
-  session.update(0.1);
+  session.triggerRush();
+  for (let t = 0; t < 7; t += 0.5) session.update(0.5, { moving: false });
+  session.triggerRush();
+  for (let t = 0; t < 7; t += 0.5) session.update(0.5, { moving: false });
+  assert.match(calls.statuses.at(-1), /0\/2/);
+  assert.equal(session.startRest(RestKind.SHORT), true);
+  for (let t = 0; t < 30; t += 0.5) session.update(0.5, { moving: false });
+  assert.equal(calls.statuses.at(-1), 'R · Adrenaline Rush 2/2');
+});
+
+test('o HUD só recebe atualizações quando o texto muda', () => {
+  const { calls, session } = setup();
+  session.activate(ORC);
+  session.update(0.1, { moving: false });
+  session.update(0.1, { moving: false });
   assert.equal(calls.statuses.length, 1);
+  assert.equal(calls.vitals.length, 1);
+});
+
+test('canAct é verdadeiro sem personagem e enquanto consciente', () => {
+  const { session } = setup();
+  assert.equal(session.canAct(), true);
+  session.activate(RANGER);
+  assert.equal(session.canAct(), true);
 });
 
 test('toggleSheet e closeSheet delegam ao HUD', () => {

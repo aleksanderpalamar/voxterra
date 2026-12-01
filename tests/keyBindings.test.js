@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { KeyBinding, hotbarSlotFromKey, readMovementIntent } from '../src/input/keyBindings.js';
+import { IDLE_INTENT, KeyBinding, hotbarSlotFromKey, isMoving, readMovementIntent } from '../src/input/keyBindings.js';
 
 const pressed = (...codes) => (code) => codes.includes(code);
 
@@ -42,4 +42,15 @@ test('o painel de FPS e atalhos alterna com F2', () => {
 
 test('Adrenaline Rush usa a tecla R', () => {
   assert.equal(KeyBinding.ADRENALINE_RUSH, 'KeyR');
+});
+
+test('descanso curto usa Z e descanso longo usa X', () => {
+  assert.equal(KeyBinding.SHORT_REST, 'KeyZ');
+  assert.equal(KeyBinding.LONG_REST, 'KeyX');
+});
+
+test('isMoving detecta qualquer intenção de movimento ou pulo', () => {
+  assert.equal(isMoving(IDLE_INTENT), false);
+  assert.equal(isMoving({ forward: 0, strafe: -1, jump: false }), true);
+  assert.equal(isMoving({ forward: 0, strafe: 0, jump: true }), true);
 });

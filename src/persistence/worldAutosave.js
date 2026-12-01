@@ -9,6 +9,7 @@ export class WorldAutosave {
     this.player = player;
     this.seed = seed;
     this.character = character;
+    this.survivalSource = () => null;
     this.interval = interval;
     this.onError = onError;
     this.elapsed = 0;
@@ -21,6 +22,10 @@ export class WorldAutosave {
     this.character = character;
   }
 
+  setSurvivalSource(source) {
+    this.survivalSource = source;
+  }
+
   update(dt) {
     this.elapsed += dt;
     if (this.elapsed < this.interval) return Promise.resolve();
@@ -31,7 +36,7 @@ export class WorldAutosave {
   saveNow() {
     if (this.discarded) return Promise.resolve();
     const chunkSaves = this.world.loadedChunks().filter((chunk) => chunk.dirty).map((chunk) => this.saveChunk(chunk));
-    const metadata = createWorldMetadata(this.seed, this.player.snapshot(), this.character);
+    const metadata = createWorldMetadata(this.seed, this.player.snapshot(), this.character, this.survivalSource());
     return Promise.all([...chunkSaves, this.track(this.store.saveMetadata(metadata))]);
   }
 
