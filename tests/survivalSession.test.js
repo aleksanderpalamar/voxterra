@@ -78,7 +78,7 @@ test('descanso curto completo cura e avisa; mover-se interrompe', () => {
   dropFrom(session, player, 7);
   assert.equal(session.startRest(RestKind.SHORT), true);
   tick(session, 30);
-  assert.equal(vitals.hitPoints, 12 - 10 + 5 + 2);
+  assert.equal(vitals.hitPoints, 12 - 10 + Math.floor((5 + 2) / 2));
   assert.deepEqual(events.rests, [RestKind.SHORT]);
   session.startRest(RestKind.LONG);
   session.update(0.5, { moving: true });

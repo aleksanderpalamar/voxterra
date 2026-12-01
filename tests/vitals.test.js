@@ -101,15 +101,22 @@ test('estável acorda com 1 PV', () => {
   assert.equal(vitals.hitPoints, 1);
 });
 
-test('descanso curto gasta um Dado de Vida: dado + CON, mínimo 1', () => {
-  const vitals = createVitals({ rolls: [4], constitutionModifier: -1 });
+test('descanso curto gasta um Dado de Vida e cura metade de dado + CON, mínimo 1', () => {
+  const vitals = createVitals({ rolls: [9], constitutionModifier: 2 });
   vitals.takeDamage(10);
-  assert.equal(vitals.shortRest(), 3);
-  assert.equal(vitals.hitPoints, 5);
+  assert.equal(vitals.shortRest(), 5);
+  assert.equal(vitals.hitPoints, 7);
   assert.equal(vitals.shortRest(), 0);
   const weak = createVitals({ rolls: [1], constitutionModifier: -3 });
   weak.takeDamage(5);
   assert.equal(weak.shortRest(), 1);
+});
+
+test('descanso curto não enche a barra quando o dado máximo cobriria tudo', () => {
+  const vitals = createVitals({ rolls: [10], constitutionModifier: 2 });
+  vitals.takeDamage(11);
+  vitals.shortRest();
+  assert.equal(vitals.hitPoints, 1 + 6);
 });
 
 test('descanso longo recupera PV e Dados de Vida, perde PV temporários e tira 1 Exaustão', () => {

@@ -17,6 +17,7 @@ export const DamageOutcome = Object.freeze({
 const LETHAL_EXHAUSTION = 6;
 const PENALTY_PER_EXHAUSTION = 2;
 const MIN_HIT_DIE_HEALING = 1;
+const SHORT_REST_DIVISOR = 2;
 
 export class Vitals {
   constructor({ maxHitPoints, hitDie, hitDice, constitutionModifier, relentlessEndurance, roll }) {
@@ -151,7 +152,7 @@ export class Vitals {
   shortRest() {
     if (!this.canRest() || this.hitPoints >= this.maxHitPoints || this.hitDiceSpent >= this.hitDice) return 0;
     this.hitDiceSpent += 1;
-    const healing = Math.max(MIN_HIT_DIE_HEALING, this.roll(this.hitDie) + this.constitutionModifier);
+    const healing = Math.max(MIN_HIT_DIE_HEALING, Math.floor((this.roll(this.hitDie) + this.constitutionModifier) / SHORT_REST_DIVISOR));
     const before = this.hitPoints;
     this.hitPoints = Math.min(this.maxHitPoints, this.hitPoints + healing);
     return this.hitPoints - before;
