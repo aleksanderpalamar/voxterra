@@ -28,6 +28,7 @@ import { MenuMode, StartScreen } from './src/ui/startScreen.js';
 import { CharacterCreator } from './src/ui/characterCreator.js';
 import { CharacterCreatorView } from './src/ui/characterCreatorView.js';
 import { CharacterGate } from './src/game/characterGate.js';
+import { CharacterSession } from './src/game/characterSession.js';
 import { Game } from './src/game/game.js';
 import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
@@ -88,6 +89,18 @@ function createInput(canvas) {
   return { pointerLock, keyboard: new Keyboard(window), mouse: new MouseInput(document, isLocked) };
 }
 
+function createCharacterHud() {
+  return new CharacterHud({
+    badge: new CharacterBadgeView({
+      root: requireElement('character-badge'),
+      name: requireElement('character-badge-name'),
+      detail: requireElement('character-badge-detail'),
+      ability: requireElement('character-badge-ability'),
+    }),
+    sheet: new CharacterSheetView({ document, root: requireElement('character-sheet') }),
+  });
+}
+
 function createHud({ tiles, hotbar, inspector, world }) {
   const createIcon = createBlockIconFactory(document, tiles, TILE_SIZE);
   return {
@@ -99,14 +112,6 @@ function createHud({ tiles, hotbar, inspector, world }) {
       preference: createStoredFlag(localStorageOrUndefined(), STATS_PANEL_PREFERENCE, true),
     }),
     debugOverlay: new DebugOverlay(new DebugPanel(requireElement('debug-panel')), (x, z) => inspector.columnAt(x, z)),
-    characterHud: new CharacterHud({
-      badge: new CharacterBadgeView({
-        root: requireElement('character-badge'),
-        name: requireElement('character-badge-name'),
-        detail: requireElement('character-badge-detail'),
-      }),
-      sheet: new CharacterSheetView({ document, root: requireElement('character-sheet') }),
-    }),
     targetInfo: new TargetInfo(
       new TargetLabel(requireElement('target-block'), document, createIcon),
       ({ x, y, z }) => world.getBlock(x, y, z),
@@ -157,6 +162,7 @@ async function buildGame(context, startScreen) {
     startScreen,
     autosave,
     characterGate: new CharacterGate({ character, creator: createCharacterCreator(), startScreen, autosave }),
+    characterSession: new CharacterSession({ hud: createCharacterHud(), player }),
     leafDecay: new LeafDecay({ world }),
     storageMode,
     menuMode: saved === null ? MenuMode.NEW_WORLD : MenuMode.RESUME,

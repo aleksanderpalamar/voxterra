@@ -4,6 +4,7 @@ import { IncreaseMode, splitIncreases, spreadIncreases } from './abilityIncrease
 import { BACKGROUNDS, Background } from './backgrounds.js';
 import { CLASSES, CharacterClass } from './classes.js';
 import { SPECIES, Species } from './species.js';
+import { defaultSpeciesChoices } from './speciesChoices.js';
 
 const POINT_BUY_START = 8;
 
@@ -28,11 +29,12 @@ export function createDraft() {
     baseScores: scoresFromPool(STANDARD_ARRAY),
     abilityPool: null,
     abilityIncreases: splitIncreases(background.abilities[0], background.abilities[1]),
+    ...defaultSpeciesChoices(Species.HUMAN, background.id),
   };
 }
 
 export function withSpecies(draft, species) {
-  return { ...draft, species, lineage: firstLineage(species) };
+  return { ...draft, species, lineage: firstLineage(species), ...defaultSpeciesChoices(species, draft.background) };
 }
 
 export function withClass(draft, characterClass) {
@@ -41,7 +43,12 @@ export function withClass(draft, characterClass) {
 
 export function withBackground(draft, backgroundId) {
   const { abilities } = BACKGROUNDS[backgroundId];
-  return { ...draft, background: backgroundId, abilityIncreases: splitIncreases(abilities[0], abilities[1]) };
+  return {
+    ...draft,
+    background: backgroundId,
+    abilityIncreases: splitIncreases(abilities[0], abilities[1]),
+    ...defaultSpeciesChoices(draft.species, backgroundId, draft),
+  };
 }
 
 function startingScores(method, random) {

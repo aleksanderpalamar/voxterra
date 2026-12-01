@@ -1,5 +1,11 @@
-import { BACKGROUNDS } from './backgrounds.js';
-import { abilityProblems, classProblems, createCharacter, nameProblem, originProblems } from './character.js';
+import {
+  abilityProblems,
+  backgroundProblems,
+  classProblems,
+  createCharacter,
+  nameProblem,
+  originProblems,
+} from './character.js';
 
 export const CreatorStep = Object.freeze({
   SPECIES: 'species',
@@ -19,8 +25,7 @@ function firstOf(problems) {
 const STEP_PROBLEMS = Object.freeze({
   [CreatorStep.SPECIES]: (draft) => firstOf(originProblems(draft)),
   [CreatorStep.CLASS]: (draft) => firstOf(classProblems(draft)),
-  [CreatorStep.BACKGROUND]: (draft) =>
-    (BACKGROUNDS[draft.background] ? null : `Antecedente desconhecido: ${draft.background}.`),
+  [CreatorStep.BACKGROUND]: (draft) => firstOf(backgroundProblems(draft)),
   [CreatorStep.ABILITIES]: (draft) => firstOf(abilityProblems(draft)),
   [CreatorStep.NAME]: (draft) => nameProblem(draft.name),
   [CreatorStep.REVIEW]: (draft) => {

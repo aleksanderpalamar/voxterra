@@ -111,3 +111,18 @@ test('nadando contra um degrau o jogador consegue sair da água', () => {
   assert.ok(player.position.x > 11, `parou em x=${player.position.x}`);
   assert.ok(player.position.y >= 10 - 1e-3);
 });
+
+test('setSpeedMultiplier acelera a caminhada e setSettings troca os parâmetros', () => {
+  const normal = createPlayer();
+  const fast = createPlayer();
+  fast.setSpeedMultiplier(2);
+  const forward = { ...IDLE_INTENT, forward: 1 };
+  simulate(normal, forward, 30);
+  simulate(fast, forward, 30);
+  const distance = (player) => Math.abs(player.position.z - 8.5);
+  assert.ok(Math.abs(distance(fast) - 2 * distance(normal)) < 0.05);
+  const slow = createPlayer();
+  slow.setSettings({ ...slow.settings, walkSpeed: 1 });
+  simulate(slow, forward, 30);
+  assert.ok(distance(slow) < distance(normal) / 3);
+});

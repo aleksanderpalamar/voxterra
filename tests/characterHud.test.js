@@ -7,6 +7,10 @@ class FakeBadge {
   render(badge) {
     this.badge = badge;
   }
+
+  renderAbility(text) {
+    this.ability = text;
+  }
 }
 
 class FakeSheet {
@@ -62,4 +66,12 @@ test('toggleSheet não abre a ficha sem personagem', () => {
   const { sheet, hud } = setup();
   hud.toggleSheet();
   assert.equal(sheet.visible, false);
+});
+
+test('setAbilityStatus repassa o texto da habilidade ao selo', () => {
+  const { badge, hud } = setup();
+  hud.setAbilityStatus('R · Adrenaline Rush 2/2');
+  assert.equal(badge.ability, 'R · Adrenaline Rush 2/2');
+  hud.setAbilityStatus(null);
+  assert.equal(badge.ability, null);
 });

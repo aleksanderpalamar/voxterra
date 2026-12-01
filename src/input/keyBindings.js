@@ -7,6 +7,7 @@ export const KeyBinding = Object.freeze({
   STATS_PANEL: 'F2',
   DEBUG: 'F3',
   CHARACTER_SHEET: 'KeyC',
+  ADRENALINE_RUSH: 'KeyR',
 });
 
 export const IDLE_INTENT = Object.freeze({ forward: 0, strafe: 0, jump: false });

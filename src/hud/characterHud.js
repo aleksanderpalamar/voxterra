@@ -16,6 +16,10 @@ export class CharacterHud {
     this.sheet.render(describeCharacterSheet(character));
   }
 
+  setAbilityStatus(text) {
+    this.badge.renderAbility(text);
+  }
+
   toggleSheet() {
     if (this.character === null) return;
     this.setSheetVisible(!this.sheetVisible);

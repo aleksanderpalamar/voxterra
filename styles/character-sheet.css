@@ -9,6 +9,18 @@
   color: #f7f3e3;
 }
 
+.character-badge-ability {
+  margin-top: 4px;
+  color: #ffe98a;
+  font-family: var(--pixel-font);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.character-badge-ability[hidden] {
+  display: none;
+}
+
 .character-badge-detail {
   margin-top: 2px;
   color: var(--text-dim);

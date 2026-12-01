@@ -39,3 +39,7 @@ test('a ficha do personagem abre com C, sem conflitar com outros comandos', () =
 test('o painel de FPS e atalhos alterna com F2', () => {
   assert.equal(KeyBinding.STATS_PANEL, 'F2');
 });
+
+test('Adrenaline Rush usa a tecla R', () => {
+  assert.equal(KeyBinding.ADRENALINE_RUSH, 'KeyR');
+});

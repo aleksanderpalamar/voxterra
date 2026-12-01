@@ -26,6 +26,7 @@ test('cada etapa aponta o problema do seu próprio campo', () => {
   assert.match(stepProblem(CreatorStep.SPECIES, { ...withSpecies(draft, Species.ELF), lineage: null }), /linhagem/i);
   assert.match(stepProblem(CreatorStep.CLASS, { ...draft, subclass: 'hunter' }), /subclasse/i);
   assert.match(stepProblem(CreatorStep.BACKGROUND, { ...draft, background: 'noble' }), /antecedente/i);
+  assert.match(stepProblem(CreatorStep.BACKGROUND, { ...draft, featChoice: 'magic-initiate-cleric' }), /talento/i);
   assert.match(stepProblem(CreatorStep.ABILITIES, { ...draft, abilityIncreases: {} }), /\+2\/\+1/);
   assert.equal(stepProblem(CreatorStep.NAME, draft), null);
   assert.equal(stepProblem(CreatorStep.REVIEW, draft), null);

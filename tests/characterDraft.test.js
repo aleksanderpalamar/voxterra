@@ -17,7 +17,10 @@ import {
   withSpecies,
   withSplitIncrease,
 } from '../src/character/characterDraft.js';
+import { OriginFeat } from '../src/character/feats.js';
+import { Skill } from '../src/character/skills.js';
 import { ElfLineage, Species } from '../src/character/species.js';
+import { speciesChoiceProblem } from '../src/character/speciesChoices.js';
 
 const random = () => createRandom(7);
 
@@ -94,4 +97,27 @@ test('withSplitIncrease troca os papéis quando a habilidade já recebe o outro 
   assert.deepEqual(primary.abilityIncreases, { wisdom: 2, intelligence: 1 });
   const swapped = withSplitIncrease(primary, 'secondary', 'wisdom');
   assert.deepEqual(swapped.abilityIncreases, { intelligence: 2, wisdom: 1 });
+});
+
+test('o rascunho começa com escolhas de espécie válidas', () => {
+  const draft = createDraft();
+  assert.equal(draft.skillChoice, Skill.ACROBATICS);
+  assert.equal(draft.featChoice, OriginFeat.SKILLED);
+  assert.equal(speciesChoiceProblem(draft), null);
+});
+
+test('withSpecies troca as escolhas pelas da nova espécie, fora das perícias do Acolyte', () => {
+  const elf = withSpecies(createDraft(), Species.ELF);
+  assert.equal(elf.skillChoice, Skill.PERCEPTION);
+  assert.equal(elf.featChoice, null);
+  const dwarf = withSpecies(elf, Species.DWARF);
+  assert.equal(dwarf.skillChoice, null);
+});
+
+test('withBackground mantém a escolha da espécie quando continua válida e corrige quando conflita', () => {
+  const elf = { ...withSpecies(withBackground(createDraft(), Background.SOLDIER), Species.ELF), skillChoice: Skill.INSIGHT };
+  assert.equal(withBackground(elf, Background.SAGE).skillChoice, Skill.INSIGHT);
+  assert.equal(withBackground(elf, Background.ACOLYTE).skillChoice, Skill.PERCEPTION);
+  const human = { ...withBackground(createDraft(), Background.SOLDIER), featChoice: OriginFeat.ALERT };
+  assert.equal(withBackground(human, Background.CRIMINAL).featChoice, OriginFeat.SKILLED);
 });

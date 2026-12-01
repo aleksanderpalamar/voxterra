@@ -3,6 +3,7 @@ import { abilityIncreaseProblem, applyAbilityIncreases } from './abilityIncrease
 import { BACKGROUNDS } from './backgrounds.js';
 import { CLASSES, findSubclass } from './classes.js';
 import { SPECIES, resolveSpeciesTraits } from './species.js';
+import { speciesChoiceProblem } from './speciesChoices.js';
 
 export const MAX_NAME_LENGTH = 24;
 const STARTING_LEVEL = 1;
@@ -39,13 +40,22 @@ export function abilityProblems(draft) {
   return [base, increase].filter((problem) => problem !== null);
 }
 
+export function backgroundProblems(draft) {
+  if (!BACKGROUNDS[draft.background]) return [`Antecedente desconhecido: ${draft.background}.`];
+  if (resolveSpeciesTraits(draft.species, draft.lineage) === null) return [];
+  const problem = speciesChoiceProblem(draft);
+  return problem === null ? [] : [problem];
+}
+
 function draftProblems(draft) {
-  return [
+  const problems = [
     nameProblem(draft.name),
     ...originProblems(draft),
     ...classProblems(draft),
+    ...backgroundProblems(draft),
     ...abilityProblems(draft),
   ].filter((problem) => problem !== null);
+  return [...new Set(problems)];
 }
 
 export function createCharacter(draft) {
@@ -59,6 +69,8 @@ export function createCharacter(draft) {
     characterClass: draft.characterClass,
     subclass: draft.subclass,
     background: draft.background,
+    skillChoice: draft.skillChoice,
+    featChoice: draft.featChoice,
     abilityScores: Object.freeze(applyAbilityIncreases(draft.baseScores, draft.abilityIncreases)),
   });
   return { ok: true, character };

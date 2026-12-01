@@ -2,6 +2,8 @@ import { ABILITIES } from '../character/abilities.js';
 import { BACKGROUNDS } from '../character/backgrounds.js';
 import { deriveStats } from '../character/characterStats.js';
 import { CLASSES } from '../character/classes.js';
+import { ORIGIN_FEATS } from '../character/feats.js';
+import { SKILLS } from '../character/skills.js';
 import { SPECIES } from '../character/species.js';
 import { ABILITY_LABELS, formatDistance, formatModifier, originName } from '../ui/characterLabels.js';
 
@@ -51,6 +53,9 @@ export function describeCharacterSheet(character) {
     subtitle: `${originName(character.species, character.lineage)} — ${characterClass.name} (${subclass.name}) · Nível ${character.level} — ${background.name}`,
     abilities: describeAbilities(character, stats),
     combat: describeCombat(stats),
-    traits: [['Talento', background.feat], ['Perícias', background.skills.join(', ')]],
+    traits: [
+      ['Talentos', stats.feats.map((feat) => ORIGIN_FEATS[feat].name).join(', ')],
+      ['Perícias', stats.skills.map(({ skill, bonus }) => `${SKILLS[skill].name} ${formatModifier(bonus)}`).join(', ')],
+    ],
   };
 }

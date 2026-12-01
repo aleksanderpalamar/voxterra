@@ -38,7 +38,7 @@ export class Game {
     this.statsPanel = dependencies.statsPanel;
     this.debugOverlay = dependencies.debugOverlay;
     this.targetInfo = dependencies.targetInfo;
-    this.characterHud = dependencies.characterHud;
+    this.characterSession = dependencies.characterSession;
     this.autosave = dependencies.autosave;
     this.characterGate = dependencies.characterGate;
     this.leafDecay = dependencies.leafDecay;
@@ -70,10 +70,11 @@ export class Game {
     this.mouse.onButton((button) => this.handleMouseButton(button));
     this.mouse.onScroll((direction) => this.hotbar.cycle(direction));
     this.keyboard.onKeyPressed((code) => this.handleKey(code));
-    this.panelToggles = Object.freeze({
+    this.keyActions = Object.freeze({
       [KeyBinding.STATS_PANEL]: () => this.statsPanel.toggle(),
       [KeyBinding.DEBUG]: () => this.debugOverlay.toggle(),
-      [KeyBinding.CHARACTER_SHEET]: () => this.characterHud.toggleSheet(),
+      [KeyBinding.CHARACTER_SHEET]: () => this.characterSession.toggleSheet(),
+      [KeyBinding.ADRENALINE_RUSH]: () => this.characterSession.triggerRush(),
     });
   }
 
@@ -103,7 +104,7 @@ export class Game {
   enterPlaying() {
     this.state = GameState.PLAYING;
     this.menuMode = MenuMode.RESUME;
-    this.characterHud.setCharacter(this.characterGate.character);
+    this.characterSession.activate(this.characterGate.character);
     this.startScreen.hide();
   }
 
@@ -112,7 +113,7 @@ export class Game {
     this.state = GameState.MENU;
     this.keyboard.clear();
     this.targeting.clear();
-    this.characterHud.closeSheet();
+    this.characterSession.closeSheet();
     this.startScreen.setMode(this.menuMode);
     this.startScreen.setStatus(this.menuMessage());
     this.startScreen.show();
@@ -139,9 +140,9 @@ export class Game {
 
   handleKey(code) {
     if (this.state !== GameState.PLAYING) return;
-    const toggle = this.panelToggles[code];
-    if (toggle) {
-      toggle();
+    const action = this.keyActions[code];
+    if (action) {
+      action();
       return;
     }
     const slot = hotbarSlotFromKey(code, this.hotbar.size);
@@ -180,12 +181,13 @@ export class Game {
 
   frame(elapsed) {
     const dt = Math.min(elapsed, MAX_FRAME_TIME);
-    this.player.update(dt, this.currentIntent());
-    this.streamer.update(this.player.position);
     if (this.state === GameState.PLAYING) {
+      this.characterSession.update(dt);
       this.autosave.update(dt);
       this.leafDecay.update(dt);
     }
+    this.player.update(dt, this.currentIntent());
+    this.streamer.update(this.player.position);
     this.refreshTarget();
     this.targetInfo.update(this.targeting.current);
     this.view.update(dt, this.player, this.targeting.current);

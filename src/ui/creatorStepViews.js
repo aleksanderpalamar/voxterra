@@ -4,10 +4,13 @@ import { withBackground, withClass, withSpecies } from '../character/characterDr
 import { deriveStats } from '../character/characterStats.js';
 import { CLASSES } from '../character/classes.js';
 import { CreatorStep } from '../character/creatorFlow.js';
+import { ORIGIN_FEATS } from '../character/feats.js';
+import { SKILLS } from '../character/skills.js';
 import { SPECIES, resolveSpeciesTraits } from '../character/species.js';
+import { allowedFeats, allowedSkills } from '../character/speciesChoices.js';
 import { renderAbilityStep } from './abilityStepView.js';
 import { ABILITY_LABELS, abilityList, formatModifier, originName, speciesSummary } from './characterLabels.js';
-import { choiceGroup, element } from './elements.js';
+import { choiceGroup, element, selectField } from './elements.js';
 
 function speciesOption(species) {
   const lineage = Object.keys(species.lineages)[0] ?? null;
@@ -61,17 +64,51 @@ function renderClass(document, draft, handlers) {
   ];
 }
 
-function renderBackground(document, draft, handlers) {
+function backgroundDetail(background) {
+  const skills = background.skills.map((skill) => SKILLS[skill].name).join(', ');
+  return `Atributos ${abilityList(background.abilities)} · Talento ${ORIGIN_FEATS[background.feat].name} · Perícias ${skills}`;
+}
+
+function skillChoiceField(document, draft, handlers) {
+  const skills = allowedSkills(draft.species, draft.background);
+  if (skills.length === 0) return [];
+  return [element(document, 'label', { className: 'species-choice', text: `Perícia da espécie ${SPECIES[draft.species].name} ` }, [
+    selectField(document, {
+      label: 'Perícia da espécie',
+      focusKey: 'species-skill',
+      value: draft.skillChoice,
+      options: skills.map((skill) => ({ value: skill, label: SKILLS[skill].name })),
+      onChange: (value) => handlers.change((current) => ({ ...current, skillChoice: value })),
+    }),
+  ])];
+}
+
+function featChoiceGroup(document, draft, handlers) {
+  const feats = allowedFeats(draft.species, draft.background);
+  if (feats.length === 0) return [];
   return [choiceGroup(document, {
-    legend: 'Antecedente',
-    options: Object.values(BACKGROUNDS).map((background) => ({
-      id: background.id,
-      title: background.name,
-      detail: `Atributos ${abilityList(background.abilities)} · Talento ${background.feat} · Perícias ${background.skills.join(', ')}`,
-    })),
-    selected: draft.background,
-    onSelect: (id) => handlers.change((current) => withBackground(current, id)),
+    legend: 'Talento de origem da espécie (Versatile)',
+    options: feats.map((feat) => ({ id: feat, title: ORIGIN_FEATS[feat].name })),
+    selected: draft.featChoice,
+    onSelect: (id) => handlers.change((current) => ({ ...current, featChoice: id })),
   })];
+}
+
+function renderBackground(document, draft, handlers) {
+  return [
+    choiceGroup(document, {
+      legend: 'Antecedente',
+      options: Object.values(BACKGROUNDS).map((background) => ({
+        id: background.id,
+        title: background.name,
+        detail: backgroundDetail(background),
+      })),
+      selected: draft.background,
+      onSelect: (id) => handlers.change((current) => withBackground(current, id)),
+    }),
+    ...skillChoiceField(document, draft, handlers),
+    ...featChoiceGroup(document, draft, handlers),
+  ];
 }
 
 function renderName(document, draft, handlers) {
@@ -108,6 +145,8 @@ function renderReview(document, draft) {
     summaryRow(document, 'Atributos', abilities.join(' · ')),
     summaryRow(document, 'Combate', `PV ${stats.hitPoints} · CA ${stats.armorClass} · Iniciativa ${formatModifier(stats.initiative)} · Proficiência ${formatModifier(stats.proficiencyBonus)}`),
     summaryRow(document, 'Movimento', speciesSummary(stats)),
+    summaryRow(document, 'Perícias', stats.skills.map(({ skill, bonus }) => `${SKILLS[skill].name} ${formatModifier(bonus)}`).join(', ')),
+    summaryRow(document, 'Talentos', stats.feats.map((feat) => ORIGIN_FEATS[feat].name).join(', ')),
   ])];
 }
 

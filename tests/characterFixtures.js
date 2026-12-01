@@ -1,5 +1,6 @@
 import { Background } from '../src/character/backgrounds.js';
 import { CharacterClass } from '../src/character/classes.js';
+import { Skill } from '../src/character/skills.js';
 import { ElfLineage, Species } from '../src/character/species.js';
 
 export const RANGER = Object.freeze({
@@ -10,5 +11,7 @@ export const RANGER = Object.freeze({
   characterClass: CharacterClass.RANGER,
   subclass: 'hunter',
   background: Background.SOLDIER,
+  skillChoice: Skill.PERCEPTION,
+  featChoice: null,
   abilityScores: Object.freeze({ strength: 12, dexterity: 17, constitution: 14, intelligence: 8, wisdom: 14, charisma: 10 }),
 });

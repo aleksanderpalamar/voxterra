@@ -1,3 +1,6 @@
+import { OriginFeat } from './feats.js';
+import { SKILLS, Skill } from './skills.js';
+
 export const Species = Object.freeze({
   HUMAN: 'human',
   ELF: 'elf',
@@ -11,39 +14,63 @@ export const ElfLineage = Object.freeze({
   WOOD_ELF: 'wood-elf',
 });
 
+export const SpeciesFeature = Object.freeze({
+  ADRENALINE_RUSH: 'adrenaline-rush',
+});
+
 const BASE_SPEED = 30;
+const ALL_SKILLS = Object.freeze(Object.keys(SKILLS));
+const ALL_ORIGIN_FEATS = Object.freeze(Object.values(OriginFeat));
+
+function species(definition) {
+  return Object.freeze({
+    speed: BASE_SPEED,
+    darkvision: 0,
+    lineages: {},
+    hitPointBonusPerLevel: 0,
+    skillChoices: [],
+    featChoices: [],
+    features: [],
+    ...definition,
+  });
+}
 
 export const SPECIES = Object.freeze({
-  [Species.HUMAN]: { id: Species.HUMAN, name: 'Human', speed: BASE_SPEED, darkvision: 0, lineages: {} },
-  [Species.ELF]: {
+  [Species.HUMAN]: species({
+    id: Species.HUMAN,
+    name: 'Human',
+    skillChoices: ALL_SKILLS,
+    featChoices: ALL_ORIGIN_FEATS,
+  }),
+  [Species.ELF]: species({
     id: Species.ELF,
     name: 'Elf',
-    speed: BASE_SPEED,
     darkvision: 60,
+    skillChoices: [Skill.INSIGHT, Skill.PERCEPTION, Skill.SURVIVAL],
     lineages: {
       [ElfLineage.DROW]: { id: ElfLineage.DROW, name: 'Drow', darkvision: 120 },
       [ElfLineage.HIGH_ELF]: { id: ElfLineage.HIGH_ELF, name: 'High Elf' },
       [ElfLineage.WOOD_ELF]: { id: ElfLineage.WOOD_ELF, name: 'Wood Elf', speed: 35 },
     },
-  },
-  [Species.DWARF]: { id: Species.DWARF, name: 'Dwarf', speed: BASE_SPEED, darkvision: 120, lineages: {} },
-  [Species.ORC]: { id: Species.ORC, name: 'Orc', speed: BASE_SPEED, darkvision: 120, lineages: {} },
+  }),
+  [Species.DWARF]: species({ id: Species.DWARF, name: 'Dwarf', darkvision: 120, hitPointBonusPerLevel: 1 }),
+  [Species.ORC]: species({ id: Species.ORC, name: 'Orc', darkvision: 120, features: [SpeciesFeature.ADRENALINE_RUSH] }),
 });
 
-function hasLineages(species) {
-  return Object.keys(species.lineages).length > 0;
+function hasLineages(definition) {
+  return Object.keys(definition.lineages).length > 0;
 }
 
 export function resolveSpeciesTraits(speciesId, lineageId) {
-  const species = SPECIES[speciesId];
-  if (!species) return null;
-  if (!hasLineages(species)) {
-    return lineageId === null ? { speed: species.speed, darkvision: species.darkvision } : null;
+  const definition = SPECIES[speciesId];
+  if (!definition) return null;
+  if (!hasLineages(definition)) {
+    return lineageId === null ? { speed: definition.speed, darkvision: definition.darkvision } : null;
   }
-  const lineage = species.lineages[lineageId];
+  const lineage = definition.lineages[lineageId];
   if (!lineage) return null;
   return {
-    speed: lineage.speed ?? species.speed,
-    darkvision: lineage.darkvision ?? species.darkvision,
+    speed: lineage.speed ?? definition.speed,
+    darkvision: lineage.darkvision ?? definition.darkvision,
   };
 }

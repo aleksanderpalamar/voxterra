@@ -23,6 +23,15 @@ export class Player {
     this.mediumAt = mediumAt;
     this.dimensions = dimensions;
     this.settings = settings;
+    this.speedMultiplier = 1;
+  }
+
+  setSettings(settings) {
+    this.settings = settings;
+  }
+
+  setSpeedMultiplier(multiplier) {
+    this.speedMultiplier = multiplier;
   }
 
   look(deltaYaw, deltaPitch) {
@@ -46,7 +55,7 @@ export class Player {
 
   update(dt, intent) {
     const swimming = this.currentMedium() === Medium.WATER;
-    const speed = this.settings.walkSpeed * (swimming ? this.settings.swimSpeedFactor : 1);
+    const speed = this.settings.walkSpeed * this.speedMultiplier * (swimming ? this.settings.swimSpeedFactor : 1);
     const horizontal = horizontalVelocity(intent, this.yaw, speed);
     this.velocity.x = horizontal.x;
     this.velocity.z = horizontal.z;

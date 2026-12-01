@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deriveStats } from '../src/character/characterStats.js';
 import { CharacterClass } from '../src/character/classes.js';
+import { OriginFeat } from '../src/character/feats.js';
+import { Skill } from '../src/character/skills.js';
+import { Species } from '../src/character/species.js';
 import { RANGER } from './characterFixtures.js';
 
 test('deriveStats calcula modificadores, PV, CA e iniciativa do nível 1', () => {
@@ -37,4 +40,23 @@ test('deriveStats usa o dado de vida da classe nos PV iniciais', () => {
     abilityScores: { ...RANGER.abilityScores, constitution: 8 },
   };
   assert.equal(deriveStats(wizard).hitPoints, 6 - 1);
+});
+
+test('Dwarven Toughness soma 1 PV por nível', () => {
+  const dwarf = { ...RANGER, species: Species.DWARF, lineage: null, skillChoice: null };
+  assert.equal(deriveStats(dwarf).hitPoints, 10 + 2 + 1);
+});
+
+test('deriveStats lista perícias proficientes com bônus, do antecedente e da espécie', () => {
+  assert.deepEqual(deriveStats(RANGER).skills, [
+    { skill: Skill.ATHLETICS, bonus: 3 },
+    { skill: Skill.INTIMIDATION, bonus: 2 },
+    { skill: Skill.PERCEPTION, bonus: 4 },
+  ]);
+});
+
+test('deriveStats reúne o talento do antecedente e o da espécie', () => {
+  assert.deepEqual(deriveStats(RANGER).feats, [OriginFeat.SAVAGE_ATTACKER]);
+  const human = { ...RANGER, species: Species.HUMAN, lineage: null, skillChoice: Skill.STEALTH, featChoice: OriginFeat.ALERT };
+  assert.deepEqual(deriveStats(human).feats, [OriginFeat.SAVAGE_ATTACKER, OriginFeat.ALERT]);
 });

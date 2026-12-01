@@ -9,7 +9,7 @@ test('describeCharacterBadge mostra nome, linhagem, classe e nível', () => {
 });
 
 test('describeCharacterBadge usa a espécie quando não há linhagem', () => {
-  const dwarf = { ...RANGER, species: Species.DWARF, lineage: null };
+  const dwarf = { ...RANGER, species: Species.DWARF, lineage: null, skillChoice: null };
   assert.equal(describeCharacterBadge(dwarf).detail, 'Dwarf · Ranger 1');
 });
 
@@ -36,10 +36,10 @@ test('describeCharacterSheet resume combate, movimento e antecedente', () => {
     ['Deslocamento', '35 pés'],
     ['Visão no escuro', '60 pés'],
   ]);
-  assert.deepEqual(sheet.traits, [['Talento', 'Savage Attacker'], ['Perícias', 'Athletics, Intimidation']]);
+  assert.deepEqual(sheet.traits, [['Talentos', 'Savage Attacker'], ['Perícias', 'Athletics +3, Intimidation +2, Perception +4']]);
 });
 
 test('describeCharacterSheet indica ausência de visão no escuro', () => {
-  const human = { ...RANGER, species: Species.HUMAN, lineage: null };
+  const human = { ...RANGER, species: Species.HUMAN, lineage: null, skillChoice: 'stealth', featChoice: 'alert' };
   assert.deepEqual(describeCharacterSheet(human).combat.at(-1), ['Visão no escuro', '—']);
 });

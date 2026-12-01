@@ -4,6 +4,8 @@ import { AbilityMethod } from '../src/character/abilityGeneration.js';
 import { Background } from '../src/character/backgrounds.js';
 import { createCharacter } from '../src/character/character.js';
 import { CharacterClass } from '../src/character/classes.js';
+import { OriginFeat } from '../src/character/feats.js';
+import { Skill } from '../src/character/skills.js';
 import { ElfLineage, Species } from '../src/character/species.js';
 
 function draft(overrides = {}) {
@@ -14,6 +16,8 @@ function draft(overrides = {}) {
     characterClass: CharacterClass.RANGER,
     subclass: 'hunter',
     background: Background.SOLDIER,
+    skillChoice: Skill.PERCEPTION,
+    featChoice: null,
     abilityMethod: AbilityMethod.STANDARD_ARRAY,
     baseScores: { strength: 12, dexterity: 15, constitution: 13, intelligence: 8, wisdom: 14, charisma: 10 },
     abilityPool: null,
@@ -39,6 +43,8 @@ test('createCharacter monta a ficha de nível 1 com os atributos finais', () => 
     characterClass: CharacterClass.RANGER,
     subclass: 'hunter',
     background: Background.SOLDIER,
+    skillChoice: Skill.PERCEPTION,
+    featChoice: null,
     abilityScores: { strength: 12, dexterity: 17, constitution: 14, intelligence: 8, wisdom: 14, charisma: 10 },
   });
   assert.ok(Object.isFrozen(result.character));
@@ -77,4 +83,13 @@ test('createCharacter aceita 18 rolado com +2, chegando ao máximo de 20', () =>
   }));
   assert.equal(result.ok, true);
   assert.equal(result.character.abilityScores.dexterity, 20);
+});
+
+test('createCharacter valida as escolhas de perícia e talento da espécie', () => {
+  assert.match(problemsOf({ skillChoice: Skill.ARCANA }), /perícia/i);
+  const human = { species: Species.HUMAN, lineage: null, skillChoice: Skill.STEALTH };
+  assert.match(problemsOf({ ...human, featChoice: OriginFeat.SAVAGE_ATTACKER }), /talento/i);
+  const result = createCharacter(draft({ ...human, featChoice: OriginFeat.SKILLED }));
+  assert.equal(result.ok, true);
+  assert.equal(result.character.featChoice, OriginFeat.SKILLED);
 });

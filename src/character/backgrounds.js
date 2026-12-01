@@ -1,4 +1,6 @@
 import { Ability } from './abilities.js';
+import { OriginFeat } from './feats.js';
+import { Skill } from './skills.js';
 
 export const Background = Object.freeze({
   ACOLYTE: 'acolyte',
@@ -12,28 +14,28 @@ export const BACKGROUNDS = Object.freeze({
     id: Background.ACOLYTE,
     name: 'Acolyte',
     abilities: [Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA],
-    feat: 'Magic Initiate (Cleric)',
-    skills: ['Insight', 'Religion'],
+    feat: OriginFeat.MAGIC_INITIATE_CLERIC,
+    skills: [Skill.INSIGHT, Skill.RELIGION],
   },
   [Background.CRIMINAL]: {
     id: Background.CRIMINAL,
     name: 'Criminal',
     abilities: [Ability.DEXTERITY, Ability.CONSTITUTION, Ability.INTELLIGENCE],
-    feat: 'Alert',
-    skills: ['Sleight of Hand', 'Stealth'],
+    feat: OriginFeat.ALERT,
+    skills: [Skill.SLEIGHT_OF_HAND, Skill.STEALTH],
   },
   [Background.SAGE]: {
     id: Background.SAGE,
     name: 'Sage',
     abilities: [Ability.CONSTITUTION, Ability.INTELLIGENCE, Ability.WISDOM],
-    feat: 'Magic Initiate (Wizard)',
-    skills: ['Arcana', 'History'],
+    feat: OriginFeat.MAGIC_INITIATE_WIZARD,
+    skills: [Skill.ARCANA, Skill.HISTORY],
   },
   [Background.SOLDIER]: {
     id: Background.SOLDIER,
     name: 'Soldier',
     abilities: [Ability.STRENGTH, Ability.DEXTERITY, Ability.CONSTITUTION],
-    feat: 'Savage Attacker',
-    skills: ['Athletics', 'Intimidation'],
+    feat: OriginFeat.SAVAGE_ATTACKER,
+    skills: [Skill.ATHLETICS, Skill.INTIMIDATION],
   },
 });
