@@ -28,10 +28,10 @@ No build step, no bundler and no runtime dependencies besides [Three.js](https:/
 - **Voxel rendering**: face-culled chunk meshes, per-vertex ambient occlusion, see-through leaves and textures painted by code (no image assets).
 - **Atmosphere**: sunlight with stable shadows, sky gradient, drifting clouds and distance fog.
 - **First-person controller**: gravity, jumping and AABB collision against the world.
-- **Building**: voxel raycasting to break and place blocks, with an eight-slot hotbar (Grass, Dirt, Stone, Oak, Spruce, Acacia and Jungle Wood, and Oak Leaves). The name of the block under the crosshair appears above the hotbar.
+- **Building**: voxel raycasting to break and place blocks, with a nine-slot hotbar (Grass, Dirt, Stone, Oak, Spruce, Acacia and Jungle Wood, Oak Leaves and Campfire). The name of the block under the crosshair appears above the hotbar.
 - **Character creation**: before entering a world you build a level 1 character with fifth edition rules: species (Human, Elf with Drow, High Elf or Wood Elf lineages, Dwarf, Orc), class and subclass (Wizard, Druid, Ranger, Fighter), background (Acolyte, Criminal, Sage, Soldier), ability scores by standard array, point buy or 4d6 rolls, plus the skill and origin feat choices granted by the species.
 - **Character in play**: a badge shows name, species and class, and `C` opens the full sheet (abilities, saving throws, hit points, armor class, skills and feats). Species speed sets walking speed, Strength adjusts jump height, and Orcs can trigger Adrenaline Rush to run twice as fast for a round and gain temporary hit points.
-- **Health and survival**: a health bar tracks hit points. Falls deal 1d6 per 10 feet (halved into water), and running out of breath underwater adds Exhaustion, which slows you down and kills at level 6. At 0 hit points you fall unconscious and roll death saving throws; dying respawns you at the world start, remembering where you fell. Short and long rests (`Z` and `X`, standing still) recharge abilities: a short rest spends a Hit Die and heals half of its roll plus Constitution (house rule), and a long rest restores all hit points.
+- **Health and survival**: a health bar tracks hit points. Falls deal 1d6 per 10 feet (halved into water), and running out of breath underwater adds Exhaustion, which slows you down and kills at level 6. At 0 hit points you fall unconscious and roll death saving throws; dying respawns you at the world start, remembering where you fell. Short and long rests (`Z` and `X`, standing still) recharge abilities: a short rest spends a Hit Die and heals half of its roll plus Constitution (house rule), and a long rest restores all hit points but needs a camp: stand within 4 blocks of a campfire.
 - **Automatic saving**: modified chunks, seed, player position and character are stored in IndexedDB, with **Continue** and **New world** in the menu.
 
 ### Getting started
@@ -59,10 +59,10 @@ To start a new world from a specific seed, open `http://localhost:8000/?seed=123
 | Mouse | Look around |
 | Left click | Break block |
 | Right click | Place block |
-| `1`–`8` or mouse wheel | Choose block |
+| `1`–`9` or mouse wheel | Choose block |
 | `C` | Open or close the character sheet |
 | `R` | Adrenaline Rush (Orc) |
-| `Z` / `X` | Short rest / long rest (stand still) |
+| `Z` / `X` | Short rest / long rest (stand still; long rest near a campfire) |
 | `F2` | Show or hide the FPS and shortcuts panel |
 | `F3` | Toggle the debug panel (position, chunk, biome and climate) |
 | `Esc` | Pause and open the menu |
@@ -139,10 +139,10 @@ Sem etapa de build, sem bundler e sem dependências além do [Three.js](https://
 - **Renderização voxel**: malhas por chunk só com as faces visíveis, oclusão ambiente por vértice, folhas vazadas e texturas pintadas por código (sem imagens).
 - **Atmosfera**: luz do sol com sombras estáveis, céu em gradiente, nuvens em movimento e névoa na distância.
 - **Controle em primeira pessoa**: gravidade, pulo e colisão AABB com o mundo.
-- **Construção**: raycasting voxel para quebrar e colocar blocos, com hotbar de oito espaços (Grass, Dirt, Stone, as madeiras Oak, Spruce, Acacia e Jungle, e Oak Leaves). O nome do bloco sob a mira aparece acima da hotbar.
+- **Construção**: raycasting voxel para quebrar e colocar blocos, com hotbar de nove espaços (Grass, Dirt, Stone, as madeiras Oak, Spruce, Acacia e Jungle, Oak Leaves e Campfire). O nome do bloco sob a mira aparece acima da hotbar.
 - **Criação de personagem**: antes de entrar no mundo você monta um personagem de nível 1 com as regras da quinta edição: espécie (Human, Elf com as linhagens Drow, High Elf ou Wood Elf, Dwarf, Orc), classe e subclasse (Wizard, Druid, Ranger, Fighter), antecedente (Acolyte, Criminal, Sage, Soldier), atributos por standard array, point buy ou rolagem 4d6, além das escolhas de perícia e talento de origem da espécie.
 - **Personagem em jogo**: um selo mostra nome, espécie e classe, e `C` abre a ficha completa (atributos, salvaguardas, PV, CA, perícias e talentos). O deslocamento da espécie define a velocidade, a Força ajusta a altura do pulo e o Orc pode ativar a Adrenaline Rush para correr em dobro por uma rodada e ganhar PV temporários.
-- **Vida e sobrevivência**: uma barra mostra os PV. Quedas causam 1d6 a cada 10 pés (metade na água), e ficar sem fôlego debaixo d'água soma Exaustão, que deixa o personagem mais lento e mata no nível 6. Com 0 PV você cai inconsciente e rola testes contra a morte; ao morrer, renasce no início do mundo, e o local da morte fica guardado. Descansos curto e longo (`Z` e `X`, parado) recarregam habilidades: o curto gasta um Dado de Vida e cura metade do resultado mais Constituição (regra da casa), e o longo recupera todos os PV.
+- **Vida e sobrevivência**: uma barra mostra os PV. Quedas causam 1d6 a cada 10 pés (metade na água), e ficar sem fôlego debaixo d'água soma Exaustão, que deixa o personagem mais lento e mata no nível 6. Com 0 PV você cai inconsciente e rola testes contra a morte; ao morrer, renasce no início do mundo, e o local da morte fica guardado. Descansos curto e longo (`Z` e `X`, parado) recarregam habilidades: o curto gasta um Dado de Vida e cura metade do resultado mais Constituição (regra da casa), e o longo recupera todos os PV, mas exige um acampamento: fique a até 4 blocos de uma fogueira.
 - **Salvamento automático**: chunks alterados, seed, posição do jogador e personagem ficam no IndexedDB, com **Continuar** e **Novo mundo** no menu.
 
 ### Como rodar
@@ -168,10 +168,10 @@ Para começar um mundo novo a partir de uma seed específica, abra `http://local
 | Mouse | Olhar |
 | Clique esquerdo | Quebrar bloco |
 | Clique direito | Colocar bloco |
-| `1`–`8` ou roda do mouse | Escolher bloco |
+| `1`–`9` ou roda do mouse | Escolher bloco |
 | `C` | Abrir ou fechar a ficha do personagem |
 | `R` | Adrenaline Rush (Orc) |
-| `Z` / `X` | Descanso curto / longo (parado) |
+| `Z` / `X` | Descanso curto / longo (parado; o longo perto de uma fogueira) |
 | `F2` | Mostrar ou ocultar o painel de FPS e atalhos |
 | `F3` | Mostrar ou ocultar o painel de depuração (posição, chunk, bioma e clima) |
 | `Esc` | Pausar e abrir o menu |

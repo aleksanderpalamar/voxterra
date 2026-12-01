@@ -54,3 +54,9 @@ test('folhas de acácia e tropicais têm tiles próprios', () => {
   assert.equal(tileFor(BlockType.JUNGLE_LEAVES, FaceDirection.BOTTOM), Tile.JUNGLE_LEAVES);
   assert.equal(tileFor(BlockType.JUNGLE_LEAVES, FaceDirection.FRONT), Tile.JUNGLE_LEAVES);
 });
+
+test('a fogueira tem chamas no topo, lenha nos lados e cinzas embaixo', () => {
+  assert.equal(tileFor(BlockType.CAMPFIRE, FaceDirection.TOP), Tile.CAMPFIRE_TOP);
+  assert.equal(tileFor(BlockType.CAMPFIRE, FaceDirection.FRONT), Tile.CAMPFIRE_SIDE);
+  assert.equal(tileFor(BlockType.CAMPFIRE, FaceDirection.BOTTOM), Tile.CAMPFIRE_BOTTOM);
+});

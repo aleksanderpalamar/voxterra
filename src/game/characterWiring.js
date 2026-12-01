@@ -3,6 +3,7 @@ import { CharacterHud } from '../hud/characterHud.js';
 import { CharacterSheetView } from '../hud/characterSheetView.js';
 import { VitalsView } from '../hud/vitalsView.js';
 import { createRoll } from '../survival/dice.js';
+import { isNearCampfire } from '../survival/restSites.js';
 import { CharacterCreator } from '../ui/characterCreator.js';
 import { CharacterCreatorView } from '../ui/characterCreatorView.js';
 import { CharacterGate } from './characterGate.js';
@@ -45,13 +46,14 @@ function createCharacterCreator(document, requireElement, random) {
   return new CharacterCreator({ view, random });
 }
 
-export function createCharacterComponents({ document, requireElement, random, saved, menu, autosave, player, respawn }) {
+export function createCharacterComponents({ document, requireElement, random, saved, menu, autosave, world, player, respawn }) {
   const character = saved?.character ?? null;
   const characterSession = new CharacterSession({
     hud: createCharacterHud(document, requireElement),
     player,
     roll: createRoll(random),
     respawn,
+    isAtCamp: () => isNearCampfire((x, y, z) => world.getBlock(x, y, z), player.position),
     savedSurvival: saved?.survival ?? null,
   });
   autosave.setSurvivalSource(() => characterSession.survivalSnapshot());

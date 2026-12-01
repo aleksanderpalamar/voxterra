@@ -1,4 +1,4 @@
-import { RestKind } from '../survival/rest.js';
+import { RestKind, RestRefusal } from '../survival/rest.js';
 import { Condition, ShortRestBlocker } from '../survival/vitals.js';
 
 const REST_LABELS = Object.freeze({ [RestKind.SHORT]: 'Descanso curto', [RestKind.LONG]: 'Descanso longo' });
@@ -27,6 +27,10 @@ function restNote(rest, notice) {
   const base = `${REST_LABELS[rest.kind]} · ${Math.ceil(rest.remaining)} s (mover cancela)`;
   return notice === null ? base : `${base} · ${REST_NOTICES[notice]}`;
 }
+
+const NOTICES = Object.freeze({
+  [RestRefusal.NO_CAMP]: 'O descanso longo exige um acampamento: fique perto de uma fogueira',
+});
 
 function hitDiceNote(hitDiceLeft) {
   return hitDiceLeft === 0 ? 'Dado de Vida gasto · volta no descanso longo' : null;
@@ -58,6 +62,7 @@ export function describeVitals(status) {
       hitDiceNote(status.hitDiceLeft),
       breathNote(status.breath),
       restNote(status.rest, status.restNotice),
+      status.notice === null ? null : NOTICES[status.notice],
     ].filter((note) => note !== null),
     overlay: overlayFor(status),
   };

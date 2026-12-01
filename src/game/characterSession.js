@@ -15,11 +15,12 @@ function hasFeature(character, feature) {
 }
 
 export class CharacterSession {
-  constructor({ hud, player, roll, respawn, savedSurvival = null }) {
+  constructor({ hud, player, roll, respawn, isAtCamp, savedSurvival = null }) {
     this.hud = hud;
     this.player = player;
     this.roll = roll;
     this.respawn = respawn;
+    this.isAtCamp = isAtCamp;
     this.savedSurvival = savedSurvival;
     this.character = null;
     this.stats = null;
@@ -55,6 +56,7 @@ export class CharacterSession {
       player: this.player,
       roll: this.roll,
       respawn: this.respawn,
+      isAtCamp: this.isAtCamp,
       onRest: () => this.rush?.restore(),
     });
     if (this.savedSurvival !== null) {

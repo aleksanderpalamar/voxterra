@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { describeVitals } from '../src/hud/vitalsDisplay.js';
 import { RestKind } from '../src/survival/rest.js';
 import { Condition, ShortRestBlocker } from '../src/survival/vitals.js';
+import { RestRefusal } from '../src/survival/rest.js';
 
 const BASE = Object.freeze({
   hitPoints: 9, maxHitPoints: 12, temporaryHitPoints: 0, hitDiceSpent: 0, exhaustion: 0, relentlessUsed: false,
   condition: Condition.CONSCIOUS, deathSaves: { successes: 0, failures: 0 },
   breath: { remaining: 60, capacity: 60, submerged: false, suffocating: false },
-  rest: null, respawnIn: null, lastDeath: null, hitDiceLeft: 1, restNotice: null,
+  rest: null, respawnIn: null, lastDeath: null, hitDiceLeft: 1, restNotice: null, notice: null,
 });
 
 test('mostra a barra e o texto dos PV', () => {
@@ -52,4 +53,10 @@ test('avisa quando o Dado de Vida está gasto e quando o descanso curto não vai
   assert.deepEqual(noDice.notes, ['Dado de Vida gasto · volta no descanso longo', 'Descanso curto · 20 s (mover cancela) · não vai curar']);
   const full = describeVitals({ ...BASE, hitPoints: 12, rest: { kind: RestKind.SHORT, remaining: 20 }, restNotice: ShortRestBlocker.FULL_HEALTH });
   assert.deepEqual(full.notes, ['Descanso curto · 20 s (mover cancela) · PV já estão cheios']);
+});
+
+test('recusa do descanso longo fora do acampamento vira aviso', () => {
+  assert.deepEqual(describeVitals({ ...BASE, notice: RestRefusal.NO_CAMP }).notes, [
+    'O descanso longo exige um acampamento: fique perto de uma fogueira',
+  ]);
 });

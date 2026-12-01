@@ -1,23 +1,27 @@
 import { exhaustionSpeedFactor } from '../survival/exhaustion.js';
 import { FallTracker } from '../survival/fallTracker.js';
-import { RestEvent, RestKind, RestTracker } from '../survival/rest.js';
+import { RestEvent, RestKind, RestRefusal, RestTracker } from '../survival/rest.js';
 import { Condition } from '../survival/vitals.js';
 import { Medium } from '../world/blockTypes.js';
 
 export const DEATH_SAVE_INTERVAL = 6;
 export const STABLE_WAKE_UNIT = 30;
 export const RESPAWN_DELAY = 4;
+export const NOTICE_SECONDS = 4;
 
 const STABLE_WAKE_DIE = 4;
 const FALL_DIE = 6;
 
 export class SurvivalSession {
-  constructor({ vitals, breath, player, roll, respawn, onRest = () => {}, fall = new FallTracker(), rest = new RestTracker() }) {
+  constructor({ vitals, breath, player, roll, respawn, isAtCamp, onRest = () => {}, fall = new FallTracker(), rest = new RestTracker() }) {
     this.vitals = vitals;
     this.breath = breath;
     this.player = player;
     this.roll = roll;
     this.respawn = respawn;
+    this.isAtCamp = isAtCamp;
+    this.notice = null;
+    this.noticeTimer = 0;
     this.onRest = onRest;
     this.fall = fall;
     this.rest = rest;
@@ -37,9 +41,24 @@ export class SurvivalSession {
   }
 
   startRest(kind) {
+    if (kind === RestKind.LONG && !this.isAtCamp()) {
+      this.showNotice(RestRefusal.NO_CAMP);
+      return false;
+    }
     if (!this.vitals.canRest() || !this.rest.start(kind)) return false;
+    this.notice = null;
     this.restNotice = kind === RestKind.SHORT ? this.vitals.shortRestBlocker() : null;
     return true;
+  }
+
+  showNotice(notice) {
+    this.notice = notice;
+    this.noticeTimer = NOTICE_SECONDS;
+  }
+
+  updateNotice(dt) {
+    this.noticeTimer = Math.max(0, this.noticeTimer - dt);
+    if (this.noticeTimer === 0) this.notice = null;
   }
 
   applyDamage(amount) {
@@ -51,6 +70,7 @@ export class SurvivalSession {
 
   update(dt, { moving }) {
     this.syncCondition();
+    this.updateNotice(dt);
     if (this.vitals.condition === Condition.DEAD) {
       this.updateDeath(dt);
       return;
@@ -139,6 +159,7 @@ export class SurvivalSession {
       rest: this.rest.status(),
       restNotice: this.rest.active === null ? null : this.restNotice,
       hitDiceLeft: this.vitals.hitDiceLeft,
+      notice: this.notice,
       respawnIn: this.vitals.condition === Condition.DEAD ? Math.max(0, this.timer) : null,
       lastDeath: this.lastDeath,
     };

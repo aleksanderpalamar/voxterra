@@ -144,6 +144,7 @@ async function buildGame(context, startScreen) {
       saved,
       menu,
       autosave,
+      world,
       player,
       respawn: createRespawner({ world, streamer, inspector, player }),
     }),

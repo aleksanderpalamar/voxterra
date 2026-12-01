@@ -20,6 +20,7 @@ import {
   spruceLeavesPainter,
 } from './plantPainters.js';
 import { Wood, barkPainter, ringsPainter } from './woodPainters.js';
+import { campfireBottomPainter, campfireSidePainter, campfireTopPainter } from './campfirePainters.js';
 
 export { TILE_SIZE } from './paintKit.js';
 
@@ -48,6 +49,9 @@ const TILE_PAINTERS = Object.freeze({
   [Tile.JUNGLE_WOOD_TOP]: ringsPainter(Wood.JUNGLE),
   [Tile.ACACIA_LEAVES]: acaciaLeavesPainter,
   [Tile.JUNGLE_LEAVES]: jungleLeavesPainter,
+  [Tile.CAMPFIRE_TOP]: campfireTopPainter,
+  [Tile.CAMPFIRE_SIDE]: campfireSidePainter,
+  [Tile.CAMPFIRE_BOTTOM]: campfireBottomPainter,
 });
 
 export function paintTile(tile, seed = DEFAULT_TEXTURE_SEED) {

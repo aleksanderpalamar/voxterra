@@ -8,7 +8,7 @@ import { RANGER } from './characterFixtures.js';
 
 const ORC = { ...RANGER, species: Species.ORC, lineage: null, skillChoice: null };
 
-function setup({ saved = null } = {}) {
+function setup({ saved = null, atCamp = false } = {}) {
   const calls = { statuses: [], settings: [], multipliers: [], vitals: [] };
   const hud = {
     setCharacter: (character) => { calls.character = character; },
@@ -25,7 +25,7 @@ function setup({ saved = null } = {}) {
     setSettings: (settings) => calls.settings.push(settings),
     setSpeedMultiplier: (value) => calls.multipliers.push(value),
   };
-  const session = new CharacterSession({ hud, player, roll: () => 3, respawn: async () => {}, savedSurvival: saved });
+  const session = new CharacterSession({ hud, player, roll: () => 3, respawn: async () => {}, isAtCamp: () => atCamp, savedSurvival: saved });
   return { calls, session };
 }
 
@@ -108,4 +108,14 @@ test('toggleSheet e closeSheet delegam ao HUD', () => {
   session.closeSheet();
   assert.equal(calls.toggled, true);
   assert.equal(calls.closed, true);
+});
+
+test('descanso longo fora do acampamento é recusado com aviso; perto da fogueira começa', () => {
+  const away = setup();
+  away.session.activate(RANGER);
+  assert.equal(away.session.startRest(RestKind.LONG), false);
+  assert.deepEqual(away.calls.vitals.at(-1).notes, ['O descanso longo exige um acampamento: fique perto de uma fogueira']);
+  const camp = setup({ atCamp: true });
+  camp.session.activate(RANGER);
+  assert.equal(camp.session.startRest(RestKind.LONG), true);
 });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { BreathTracker } from '../src/survival/breath.js';
 import { RestKind } from '../src/survival/rest.js';
 import { Condition, ShortRestBlocker } from '../src/survival/vitals.js';
+import { RestRefusal } from '../src/survival/rest.js';
 import { DEATH_SAVE_INTERVAL, RESPAWN_DELAY, STABLE_WAKE_UNIT, SurvivalSession } from '../src/game/survivalSession.js';
 import { Medium } from '../src/world/blockTypes.js';
 import { createVitals, scriptedDice } from './survivalFixtures.js';
@@ -18,7 +19,7 @@ function fakePlayer() {
   };
 }
 
-function setup({ rolls = [], vitalsRolls = [], capacity = 30 } = {}) {
+function setup({ rolls = [], vitalsRolls = [], capacity = 30, atCamp = true } = {}) {
   const player = fakePlayer();
   const vitals = createVitals({ rolls: vitalsRolls });
   const events = { rests: [], respawns: 0 };
@@ -29,6 +30,7 @@ function setup({ rolls = [], vitalsRolls = [], capacity = 30 } = {}) {
     roll: scriptedDice(rolls),
     respawn: async () => { events.respawns += 1; },
     onRest: (kind) => events.rests.push(kind),
+    isAtCamp: () => atCamp,
   });
   return { player, vitals, events, session };
 }
@@ -141,4 +143,29 @@ test('descanso curto sem Dado de Vida avisa que não vai curar, mas acontece', (
   assert.equal(vitals.hitPoints, before);
   assert.deepEqual(events.rests, [RestKind.SHORT, RestKind.SHORT]);
   assert.equal(session.status().restNotice, null);
+});
+
+test('descanso longo só começa num acampamento e avisa quando recusado', () => {
+  const { session } = setup({ atCamp: false });
+  assert.equal(session.startRest(RestKind.LONG), false);
+  assert.equal(session.status().notice, RestRefusal.NO_CAMP);
+  assert.equal(session.status().rest, null);
+  assert.equal(session.startRest(RestKind.SHORT), true);
+});
+
+test('o aviso de recusa some sozinho depois de alguns segundos', () => {
+  const { session } = setup({ atCamp: false });
+  session.startRest(RestKind.LONG);
+  tick(session, 5);
+  assert.equal(session.status().notice, null);
+});
+
+test('começar um descanso apaga o aviso de recusa anterior', () => {
+  let atCamp = false;
+  const { session } = setup();
+  session.isAtCamp = () => atCamp;
+  session.startRest(RestKind.LONG);
+  atCamp = true;
+  assert.equal(session.startRest(RestKind.LONG), true);
+  assert.equal(session.status().notice, null);
 });

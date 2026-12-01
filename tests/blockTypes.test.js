@@ -93,7 +93,7 @@ test('cada espécie tem folhas próprias, vazadas e com nome', () => {
   assert.equal(blockName(BlockType.OAK_WOOD), 'Oak Wood');
 });
 
-test('a hotbar oferece as quatro madeiras além de terra, pedra e folhas', () => {
+test('a hotbar oferece as quatro madeiras além de terra, pedra, folhas e fogueira', () => {
   assert.deepEqual(PLACEABLE_BLOCKS, [
     BlockType.GRASS,
     BlockType.DIRT,
@@ -103,5 +103,12 @@ test('a hotbar oferece as quatro madeiras além de terra, pedra e folhas', () =>
     BlockType.ACACIA_WOOD,
     BlockType.JUNGLE_WOOD,
     BlockType.PERSISTENT_LEAVES,
+    BlockType.CAMPFIRE,
   ]);
+});
+
+test('a fogueira é um bloco sólido e opaco chamado Campfire', () => {
+  assert.equal(blockName(BlockType.CAMPFIRE), 'Campfire');
+  assert.equal(isSolidBlock(BlockType.CAMPFIRE), true);
+  assert.equal(isOpaqueBlock(BlockType.CAMPFIRE), true);
 });

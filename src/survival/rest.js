@@ -9,6 +9,10 @@ export const RestEvent = Object.freeze({
   INTERRUPTED: 'interrupted',
 });
 
+export const RestRefusal = Object.freeze({
+  NO_CAMP: 'no-camp',
+});
+
 export const REST_DURATIONS = Object.freeze({
   [RestKind.SHORT]: 30,
   [RestKind.LONG]: 120,
