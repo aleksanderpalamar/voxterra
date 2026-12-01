@@ -4,6 +4,7 @@ import { BACKGROUNDS } from './backgrounds.js';
 import { CLASSES, findSubclass } from './classes.js';
 import { SPECIES, resolveSpeciesTraits } from './species.js';
 import { speciesChoiceProblem } from './speciesChoices.js';
+import { appearanceProblem } from '../appearance/appearance.js';
 
 export const MAX_NAME_LENGTH = 24;
 const STARTING_LEVEL = 1;
@@ -47,6 +48,12 @@ export function backgroundProblems(draft) {
   return problem === null ? [] : [problem];
 }
 
+export function appearanceProblems(draft) {
+  if (originProblems(draft).length > 0) return [];
+  const problem = appearanceProblem(draft);
+  return problem === null ? [] : [problem];
+}
+
 function draftProblems(draft) {
   const problems = [
     nameProblem(draft.name),
@@ -54,6 +61,7 @@ function draftProblems(draft) {
     ...classProblems(draft),
     ...backgroundProblems(draft),
     ...abilityProblems(draft),
+    ...appearanceProblems(draft),
   ].filter((problem) => problem !== null);
   return [...new Set(problems)];
 }
@@ -71,6 +79,7 @@ export function createCharacter(draft) {
     background: draft.background,
     skillChoice: draft.skillChoice,
     featChoice: draft.featChoice,
+    appearance: Object.freeze({ ...draft.appearance }),
     abilityScores: Object.freeze(applyAbilityIncreases(draft.baseScores, draft.abilityIncreases)),
   });
   return { ok: true, character };

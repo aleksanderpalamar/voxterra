@@ -1,0 +1,100 @@
+.appearance-step {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.appearance-preview {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 210px;
+  border: 2px solid var(--panel-border);
+  border-radius: 8px;
+  background: linear-gradient(#5d8fd6, #a9d3f5 70%, #6aa84f 70%);
+}
+
+.preview-figure {
+  position: relative;
+  width: 64px;
+  height: 172px;
+  margin-bottom: 14px;
+  transform-origin: bottom center;
+}
+
+.preview-part {
+  position: absolute;
+  display: block;
+}
+
+.preview-legs { left: 16px; bottom: 0; width: 32px; height: 62px; }
+.preview-torso { left: 16px; bottom: 62px; width: 32px; height: 62px; }
+.preview-belt { left: 16px; bottom: 62px; width: 32px; height: 7px; }
+.preview-arm { bottom: 66px; width: 15px; height: 58px; filter: brightness(0.85); }
+.preview-arm-left { left: 1px; }
+.preview-arm-right { right: 1px; }
+.preview-head { left: 11px; bottom: 124px; width: 42px; height: 42px; }
+.preview-hair { left: 11px; bottom: 156px; width: 42px; height: 12px; }
+.preview-eyes { left: 19px; bottom: 142px; width: 26px; height: 5px; background: #2a2a35; }
+.preview-ear { bottom: 140px; width: 8px; height: 14px; }
+.preview-ear-left { left: 4px; }
+.preview-ear-right { right: 4px; }
+.preview-tusk { bottom: 126px; width: 5px; height: 8px; background: #f2ead8; }
+.preview-tusk-left { left: 21px; }
+.preview-tusk-right { right: 21px; }
+.preview-beard { left: 13px; bottom: 112px; width: 38px; height: 22px; }
+
+.appearance-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+}
+
+.swatch-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.swatch-card:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.swatch-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: rgba(124, 201, 90, 0.16);
+}
+
+.swatch-card:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.swatch-color {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgba(0, 0, 0, 0.45);
+  border-radius: 4px;
+}
+
+@media (max-width: 560px) {
+  .appearance-step {
+    grid-template-columns: 1fr;
+  }
+}

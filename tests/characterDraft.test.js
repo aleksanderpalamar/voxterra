@@ -16,7 +16,11 @@ import {
   withPointBuyScore,
   withSpecies,
   withSplitIncrease,
+  withHairColor,
+  withLineage,
+  withSkinTone,
 } from '../src/character/characterDraft.js';
+import { defaultAppearance } from '../src/appearance/appearance.js';
 import { OriginFeat } from '../src/character/feats.js';
 import { Skill } from '../src/character/skills.js';
 import { ElfLineage, Species } from '../src/character/species.js';
@@ -43,6 +47,21 @@ test('withSpecies escolhe a primeira linhagem quando a espécie exige uma', () =
   const elf = withSpecies(createDraft(), Species.ELF);
   assert.equal(elf.lineage, ElfLineage.DROW);
   assert.equal(withSpecies(elf, Species.DWARF).lineage, null);
+});
+
+test('a aparência acompanha a espécie e a linhagem escolhidas', () => {
+  const draft = createDraft();
+  assert.deepEqual(draft.appearance, defaultAppearance(Species.HUMAN, null));
+  const elf = withSpecies({ ...draft, appearance: { skinTone: 'tan', hairColor: 'red' } }, Species.ELF);
+  assert.deepEqual(elf.appearance, defaultAppearance(Species.ELF, ElfLineage.DROW));
+  const wood = withLineage(elf, ElfLineage.WOOD_ELF);
+  assert.equal(wood.lineage, ElfLineage.WOOD_ELF);
+  assert.deepEqual(wood.appearance, defaultAppearance(Species.ELF, ElfLineage.WOOD_ELF));
+});
+
+test('withSkinTone e withHairColor trocam só a cor escolhida', () => {
+  const draft = withHairColor(withSkinTone(createDraft(), 'deep'), 'blond');
+  assert.deepEqual(draft.appearance, { skinTone: 'deep', hairColor: 'blond' });
 });
 
 test('withClass troca a subclasse para uma da nova classe', () => {

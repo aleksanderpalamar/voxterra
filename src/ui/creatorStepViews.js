@@ -1,6 +1,6 @@
 import { BACKGROUNDS } from '../character/backgrounds.js';
 import { MAX_NAME_LENGTH, createCharacter } from '../character/character.js';
-import { withBackground, withClass, withSpecies } from '../character/characterDraft.js';
+import { withBackground, withClass, withLineage, withSpecies } from '../character/characterDraft.js';
 import { deriveStats } from '../character/characterStats.js';
 import { CLASSES } from '../character/classes.js';
 import { CreatorStep } from '../character/creatorFlow.js';
@@ -9,8 +9,10 @@ import { SKILLS } from '../character/skills.js';
 import { SPECIES, resolveSpeciesTraits } from '../character/species.js';
 import { allowedFeats, allowedSkills } from '../character/speciesChoices.js';
 import { renderAbilityStep } from './abilityStepView.js';
+import { renderAppearanceStep } from './appearanceStepView.js';
 import { ABILITY_LABELS, abilityList, formatModifier, originName, speciesSummary } from './characterLabels.js';
 import { choiceGroup, element, selectField } from './elements.js';
+import { findOption, paletteFor } from '../appearance/palettes.js';
 
 function speciesOption(species) {
   const lineage = Object.keys(species.lineages)[0] ?? null;
@@ -34,7 +36,7 @@ function renderSpecies(document, draft, handlers) {
       detail: speciesSummary(resolveSpeciesTraits(draft.species, lineage.id)),
     })),
     selected: draft.lineage,
-    onSelect: (id) => handlers.change((current) => ({ ...current, lineage: id })),
+    onSelect: (id) => handlers.change((current) => withLineage(current, id)),
   })];
 }
 
@@ -128,6 +130,13 @@ function summaryRow(document, label, value) {
   ]);
 }
 
+function appearanceSummary({ species, lineage, appearance }) {
+  const palette = paletteFor(species, lineage);
+  const skin = findOption(palette.skin, appearance.skinTone).name;
+  const hair = findOption(palette.hair, appearance.hairColor).name;
+  return `Pele ${skin} · Cabelo ${hair}`;
+}
+
 function renderReview(document, draft) {
   const result = createCharacter(draft);
   if (!result.ok) return [element(document, 'p', { text: result.problems.join(' ') })];
@@ -142,6 +151,7 @@ function renderReview(document, draft) {
     summaryRow(document, 'Espécie', originName(character.species, character.lineage)),
     summaryRow(document, 'Classe', `${characterClass.name} · ${subclass.name} · nível ${character.level}`),
     summaryRow(document, 'Antecedente', BACKGROUNDS[character.background].name),
+    summaryRow(document, 'Aparência', appearanceSummary(character)),
     summaryRow(document, 'Atributos', abilities.join(' · ')),
     summaryRow(document, 'Combate', `PV ${stats.hitPoints} · CA ${stats.armorClass} · Iniciativa ${formatModifier(stats.initiative)} · Proficiência ${formatModifier(stats.proficiencyBonus)}`),
     summaryRow(document, 'Movimento', speciesSummary(stats)),
@@ -155,6 +165,7 @@ export const STEP_RENDERERS = Object.freeze({
   [CreatorStep.CLASS]: renderClass,
   [CreatorStep.BACKGROUND]: renderBackground,
   [CreatorStep.ABILITIES]: renderAbilityStep,
+  [CreatorStep.APPEARANCE]: renderAppearanceStep,
   [CreatorStep.NAME]: renderName,
   [CreatorStep.REVIEW]: renderReview,
 });

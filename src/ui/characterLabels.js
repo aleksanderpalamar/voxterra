@@ -18,6 +18,7 @@ export const STEP_TITLES = Object.freeze({
   [CreatorStep.CLASS]: 'Escolha sua classe',
   [CreatorStep.BACKGROUND]: 'Escolha seu antecedente',
   [CreatorStep.ABILITIES]: 'Defina seus atributos',
+  [CreatorStep.APPEARANCE]: 'Escolha sua aparência',
   [CreatorStep.NAME]: 'Dê um nome ao personagem',
   [CreatorStep.REVIEW]: 'Revise sua ficha',
 });

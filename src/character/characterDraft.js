@@ -5,6 +5,7 @@ import { BACKGROUNDS, Background } from './backgrounds.js';
 import { CLASSES, CharacterClass } from './classes.js';
 import { SPECIES, Species } from './species.js';
 import { defaultSpeciesChoices } from './speciesChoices.js';
+import { defaultAppearance } from '../appearance/appearance.js';
 
 const POINT_BUY_START = 8;
 
@@ -29,12 +30,32 @@ export function createDraft() {
     baseScores: scoresFromPool(STANDARD_ARRAY),
     abilityPool: null,
     abilityIncreases: splitIncreases(background.abilities[0], background.abilities[1]),
+    appearance: defaultAppearance(Species.HUMAN, null),
     ...defaultSpeciesChoices(Species.HUMAN, background.id),
   };
 }
 
 export function withSpecies(draft, species) {
-  return { ...draft, species, lineage: firstLineage(species), ...defaultSpeciesChoices(species, draft.background) };
+  const lineage = firstLineage(species);
+  return {
+    ...draft,
+    species,
+    lineage,
+    appearance: defaultAppearance(species, lineage),
+    ...defaultSpeciesChoices(species, draft.background),
+  };
+}
+
+export function withLineage(draft, lineage) {
+  return { ...draft, lineage, appearance: defaultAppearance(draft.species, lineage) };
+}
+
+export function withSkinTone(draft, skinTone) {
+  return { ...draft, appearance: { ...draft.appearance, skinTone } };
+}
+
+export function withHairColor(draft, hairColor) {
+  return { ...draft, appearance: { ...draft.appearance, hairColor } };
 }
 
 export function withClass(draft, characterClass) {

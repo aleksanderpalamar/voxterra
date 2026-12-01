@@ -13,5 +13,6 @@ export const RANGER = Object.freeze({
   background: Background.SOLDIER,
   skillChoice: Skill.PERCEPTION,
   featChoice: null,
+  appearance: Object.freeze({ skinTone: 'oak', hairColor: 'auburn' }),
   abilityScores: Object.freeze({ strength: 12, dexterity: 17, constitution: 14, intelligence: 8, wisdom: 14, charisma: 10 }),
 });

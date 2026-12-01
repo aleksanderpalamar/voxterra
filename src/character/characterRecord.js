@@ -4,6 +4,7 @@ import { nameProblem } from './character.js';
 import { findSubclass } from './classes.js';
 import { resolveSpeciesTraits } from './species.js';
 import { speciesChoiceProblem } from './speciesChoices.js';
+import { appearanceProblem, defaultAppearance } from '../appearance/appearance.js';
 
 const SUPPORTED_LEVEL = 1;
 const MIN_SCORE = 3;
@@ -25,11 +26,17 @@ function isValidRecord(raw) {
     && findSubclass(raw.characterClass, raw.subclass) !== null
     && BACKGROUNDS[raw.background] !== undefined
     && speciesChoiceProblem(raw) === null
+    && appearanceProblem(raw) === null
     && scoresInRange(raw.abilityScores);
 }
 
 function withChoiceDefaults(raw) {
-  return { ...raw, skillChoice: raw.skillChoice ?? null, featChoice: raw.featChoice ?? null };
+  return {
+    ...raw,
+    skillChoice: raw.skillChoice ?? null,
+    featChoice: raw.featChoice ?? null,
+    appearance: raw.appearance ?? defaultAppearance(raw.species, raw.lineage),
+  };
 }
 
 export function parseCharacter(input) {
@@ -46,6 +53,7 @@ export function parseCharacter(input) {
     background: raw.background,
     skillChoice: raw.skillChoice,
     featChoice: raw.featChoice,
+    appearance: Object.freeze({ skinTone: raw.appearance.skinTone, hairColor: raw.appearance.hairColor }),
     abilityScores: Object.freeze(Object.fromEntries(ABILITIES.map((ability) => [ability, raw.abilityScores[ability]]))),
   });
 }

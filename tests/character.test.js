@@ -18,6 +18,7 @@ function draft(overrides = {}) {
     background: Background.SOLDIER,
     skillChoice: Skill.PERCEPTION,
     featChoice: null,
+    appearance: { skinTone: 'oak', hairColor: 'auburn' },
     abilityMethod: AbilityMethod.STANDARD_ARRAY,
     baseScores: { strength: 12, dexterity: 15, constitution: 13, intelligence: 8, wisdom: 14, charisma: 10 },
     abilityPool: null,
@@ -45,6 +46,7 @@ test('createCharacter monta a ficha de nível 1 com os atributos finais', () => 
     background: Background.SOLDIER,
     skillChoice: Skill.PERCEPTION,
     featChoice: null,
+    appearance: { skinTone: 'oak', hairColor: 'auburn' },
     abilityScores: { strength: 12, dexterity: 17, constitution: 14, intelligence: 8, wisdom: 14, charisma: 10 },
   });
   assert.ok(Object.isFrozen(result.character));
@@ -87,9 +89,14 @@ test('createCharacter aceita 18 rolado com +2, chegando ao máximo de 20', () =>
 
 test('createCharacter valida as escolhas de perícia e talento da espécie', () => {
   assert.match(problemsOf({ skillChoice: Skill.ARCANA }), /perícia/i);
-  const human = { species: Species.HUMAN, lineage: null, skillChoice: Skill.STEALTH };
+  const human = { species: Species.HUMAN, lineage: null, skillChoice: Skill.STEALTH, appearance: { skinTone: 'tan', hairColor: 'red' } };
   assert.match(problemsOf({ ...human, featChoice: OriginFeat.SAVAGE_ATTACKER }), /talento/i);
   const result = createCharacter(draft({ ...human, featChoice: OriginFeat.SKILLED }));
   assert.equal(result.ok, true);
   assert.equal(result.character.featChoice, OriginFeat.SKILLED);
+});
+
+test('createCharacter exige uma aparência da paleta da linhagem', () => {
+  assert.match(problemsOf({ appearance: { skinTone: 'slate', hairColor: 'auburn' } }), /pele/i);
+  assert.match(problemsOf({ appearance: undefined }), /aparência/i);
 });

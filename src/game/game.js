@@ -4,6 +4,7 @@ import { MouseButton } from '../input/mouseInput.js';
 import { IDLE_INTENT, IN_WORLD_CAPTURED_KEYS, KeyBinding, hotbarSlotFromKey, isMoving, readMovementIntent } from '../input/keyBindings.js';
 import { createKeyActions } from './keyActions.js';
 import { MAX_PHYSICS_STEP } from '../player/movement.js';
+import { appearanceOf } from '../appearance/appearance.js';
 
 const MOUSE_SENSITIVITY = 0.0022;
 
@@ -96,6 +97,7 @@ export class Game {
     this.keyboard.setCapturedKeys(IN_WORLD_CAPTURED_KEYS);
     this.menu.markResumable();
     this.characterSession.activate(this.characterGate.character);
+    this.avatar.dress(appearanceOf(this.characterGate.character));
     this.menu.hide();
   }
 
