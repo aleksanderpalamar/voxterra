@@ -34,6 +34,7 @@ download_release() {
   (cd "$work" && grep ' voxterra.tar.gz$' SHA256SUMS | sha256sum --check --strict --quiet)
   mkdir "$work/site"
   tar -xzf "$work/voxterra.tar.gz" -C "$work/site" --no-same-owner
+  chmod 0755 "$work/site"
   if [[ "$(head -n 1 "$work/site/VERSION")" != "$version" ]]; then
     echo "O pacote não corresponde à versão $version." >&2
     return 1

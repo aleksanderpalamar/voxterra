@@ -40,6 +40,12 @@ test('bundle gera o mesmo pacote para o mesmo commit', () => withTempDir((dir) =
   assert.equal(sums('a'), sums('b'));
 }));
 
+test('bundle publica a raiz do pacote legível pelo servidor web', () => withTempDir((dir) => {
+  assert.equal(bundle('1.2.3', dir).status, 0);
+  const root = run('tar', ['-tvzf', join(dir, 'voxterra.tar.gz')]).stdout.split('\n')[0];
+  assert.match(root, /^drwxr-xr-x .* \.\/$/);
+}));
+
 test('bundle recusa versão fora do SemVer', () => withTempDir((dir) => {
   const result = bundle('v1.2', dir);
   assert.notEqual(result.status, 0);

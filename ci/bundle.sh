@@ -15,6 +15,7 @@ if [[ ! "$version" =~ $VERSION_PATTERN ]]; then
 fi
 
 staging="$(mktemp -d)"
+chmod 0755 "$staging"
 trap 'rm -rf "$staging"' EXIT
 
 git -C "$root" archive --format=tar HEAD -- "${RUNTIME_PATHS[@]}" | tar -xf - -C "$staging"

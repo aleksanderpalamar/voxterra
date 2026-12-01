@@ -1,19 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, readlinkSync, readdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readlinkSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { run, withTempDir } from './shell.js';
 
 const script = fileURLToPath(new URL('../../deploy/voxterra-update.sh', import.meta.url));
 
-function publish(dir, version, { tamper = false } = {}) {
+function publish(dir, version, { tamper = false, rootMode = 0o755 } = {}) {
   const site = join(dir, 'site', version);
   const assets = join(dir, 'releases', 'download', `v${version}`);
   mkdirSync(site, { recursive: true });
   mkdirSync(assets, { recursive: true });
   writeFileSync(join(site, 'index.html'), `<p>${version}</p>`);
   writeFileSync(join(site, 'VERSION'), `${version}\n`);
+  chmodSync(site, rootMode);
   run('tar', ['-czf', join(assets, 'voxterra.tar.gz'), '-C', site, '.']);
   run('bash', ['-c', 'sha256sum voxterra.tar.gz > SHA256SUMS'], { cwd: assets });
   if (tamper) writeFileSync(join(assets, 'voxterra.tar.gz'), 'adulterado');
@@ -88,4 +89,11 @@ test('mantém apenas as últimas releases configuradas', () => withTempDir((dir)
   const kept = readdirSync(join(dir, 'root', 'releases')).sort();
   assert.deepEqual(kept, ['1.10.0', '1.2.0']);
   assert.equal(activePage(dir), '<p>1.10.0</p>');
+}));
+
+test('deixa a release instalada legível pelo nginx mesmo com raiz restrita no pacote', () => withTempDir((dir) => {
+  publish(dir, '1.0.0', { rootMode: 0o700 });
+  assert.equal(update(dir).status, 0);
+  const mode = statSync(join(dir, 'root', 'releases', '1.0.0')).mode & 0o777;
+  assert.equal(mode, 0o755);
 }));
