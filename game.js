@@ -20,6 +20,9 @@ import { DebugPanel } from './src/hud/debugPanel.js';
 import { DebugOverlay } from './src/hud/debugOverlay.js';
 import { TargetInfo } from './src/hud/targetInfo.js';
 import { TargetLabel } from './src/hud/targetLabel.js';
+import { CharacterHud } from './src/hud/characterHud.js';
+import { CharacterBadgeView } from './src/hud/characterBadgeView.js';
+import { CharacterSheetView } from './src/hud/characterSheetView.js';
 import { MenuMode, StartScreen } from './src/ui/startScreen.js';
 import { CharacterCreator } from './src/ui/characterCreator.js';
 import { CharacterCreatorView } from './src/ui/characterCreatorView.js';
@@ -81,6 +84,14 @@ function createHud({ tiles, hotbar, inspector, world }) {
     hotbarView: new HotbarView(requireElement('hotbar'), document, hotbar.items, createIcon),
     fpsCounter: new FpsCounter(),
     debugOverlay: new DebugOverlay(new DebugPanel(requireElement('debug-panel')), (x, z) => inspector.columnAt(x, z)),
+    characterHud: new CharacterHud({
+      badge: new CharacterBadgeView({
+        root: requireElement('character-badge'),
+        name: requireElement('character-badge-name'),
+        detail: requireElement('character-badge-detail'),
+      }),
+      sheet: new CharacterSheetView({ document, root: requireElement('character-sheet') }),
+    }),
     targetInfo: new TargetInfo(
       new TargetLabel(requireElement('target-block'), document, createIcon),
       ({ x, y, z }) => world.getBlock(x, y, z),

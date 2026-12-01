@@ -29,3 +29,9 @@ test('teclas numéricas selecionam slots válidos da hotbar', () => {
 test('F3 é a tecla do painel de depuração', () => {
   assert.equal(KeyBinding.DEBUG, 'F3');
 });
+
+test('a ficha do personagem abre com C, sem conflitar com outros comandos', () => {
+  assert.equal(KeyBinding.CHARACTER_SHEET, 'KeyC');
+  const codes = Object.values(KeyBinding);
+  assert.equal(new Set(codes).size, codes.length);
+});

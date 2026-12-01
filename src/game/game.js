@@ -37,6 +37,7 @@ export class Game {
     this.fpsCounter = dependencies.fpsCounter;
     this.debugOverlay = dependencies.debugOverlay;
     this.targetInfo = dependencies.targetInfo;
+    this.characterHud = dependencies.characterHud;
     this.autosave = dependencies.autosave;
     this.characterGate = dependencies.characterGate;
     this.leafDecay = dependencies.leafDecay;
@@ -68,6 +69,10 @@ export class Game {
     this.mouse.onButton((button) => this.handleMouseButton(button));
     this.mouse.onScroll((direction) => this.hotbar.cycle(direction));
     this.keyboard.onKeyPressed((code) => this.handleKey(code));
+    this.panelToggles = Object.freeze({
+      [KeyBinding.DEBUG]: () => this.debugOverlay.toggle(),
+      [KeyBinding.CHARACTER_SHEET]: () => this.characterHud.toggleSheet(),
+    });
   }
 
   bindHotbar() {
@@ -96,6 +101,7 @@ export class Game {
   enterPlaying() {
     this.state = GameState.PLAYING;
     this.menuMode = MenuMode.RESUME;
+    this.characterHud.setCharacter(this.characterGate.character);
     this.startScreen.hide();
   }
 
@@ -104,6 +110,7 @@ export class Game {
     this.state = GameState.MENU;
     this.keyboard.clear();
     this.targeting.clear();
+    this.characterHud.closeSheet();
     this.startScreen.setMode(this.menuMode);
     this.startScreen.setStatus(this.menuMessage());
     this.startScreen.show();
@@ -130,8 +137,9 @@ export class Game {
 
   handleKey(code) {
     if (this.state !== GameState.PLAYING) return;
-    if (code === KeyBinding.DEBUG) {
-      this.debugOverlay.toggle();
+    const toggle = this.panelToggles[code];
+    if (toggle) {
+      toggle();
       return;
     }
     const slot = hotbarSlotFromKey(code, this.hotbar.size);

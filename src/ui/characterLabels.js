@@ -2,6 +2,7 @@ import { Ability } from '../character/abilities.js';
 import { AbilityMethod } from '../character/abilityGeneration.js';
 import { IncreaseMode } from '../character/abilityIncrease.js';
 import { CreatorStep } from '../character/creatorFlow.js';
+import { SPECIES } from '../character/species.js';
 
 export const ABILITY_LABELS = Object.freeze({
   [Ability.STRENGTH]: { short: 'FOR', name: 'Força' },
@@ -49,4 +50,10 @@ export function formatDistance(feet) {
 export function speciesSummary({ speed, darkvision }) {
   const vision = darkvision > 0 ? `Visão no escuro ${formatDistance(darkvision)}` : 'Sem visão no escuro';
   return `Deslocamento ${formatDistance(speed)} · ${vision}`;
+}
+
+export function originName(speciesId, lineageId) {
+  const species = SPECIES[speciesId];
+  const lineage = species.lineages[lineageId];
+  return lineage ? `${species.name} · ${lineage.name}` : species.name;
 }

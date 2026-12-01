@@ -1,0 +1,55 @@
+.ability-info {
+  margin: 0 0 12px;
+  color: #ffe98a;
+  font-size: 14px;
+}
+
+.reroll-button {
+  display: inline-block;
+  width: auto;
+  margin: 0 0 0 8px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+.ability-table {
+  width: 100%;
+  margin-bottom: 16px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ability-table th,
+.ability-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--panel-border);
+  text-align: center;
+}
+
+.ability-table th[scope="row"] {
+  text-align: left;
+}
+
+.ability-final {
+  font-family: var(--pixel-font);
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.increase-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.increase-field {
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+@media (max-width: 560px) {
+  .ability-table th,
+  .ability-table td {
+    padding: 6px 4px;
+  }
+}

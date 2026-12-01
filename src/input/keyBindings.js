@@ -5,6 +5,7 @@ export const KeyBinding = Object.freeze({
   RIGHT: 'KeyD',
   JUMP: 'Space',
   DEBUG: 'F3',
+  CHARACTER_SHEET: 'KeyC',
 });
 
 export const IDLE_INTENT = Object.freeze({ forward: 0, strafe: 0, jump: false });

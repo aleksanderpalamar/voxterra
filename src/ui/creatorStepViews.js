@@ -6,7 +6,7 @@ import { CLASSES } from '../character/classes.js';
 import { CreatorStep } from '../character/creatorFlow.js';
 import { SPECIES, resolveSpeciesTraits } from '../character/species.js';
 import { renderAbilityStep } from './abilityStepView.js';
-import { ABILITY_LABELS, abilityList, formatModifier, speciesSummary } from './characterLabels.js';
+import { ABILITY_LABELS, abilityList, formatModifier, originName, speciesSummary } from './characterLabels.js';
 import { choiceGroup, element } from './elements.js';
 
 function speciesOption(species) {
@@ -96,15 +96,13 @@ function renderReview(document, draft) {
   if (!result.ok) return [element(document, 'p', { text: result.problems.join(' ') })];
   const { character } = result;
   const stats = deriveStats(character);
-  const species = SPECIES[character.species];
-  const lineage = species.lineages[character.lineage];
   const characterClass = CLASSES[character.characterClass];
   const subclass = characterClass.subclasses.find(({ id }) => id === character.subclass);
   const abilities = Object.entries(ABILITY_LABELS).map(([ability, label]) =>
     `${label.short} ${character.abilityScores[ability]} (${formatModifier(stats.modifiers[ability])})`);
   return [element(document, 'dl', { className: 'creator-summary' }, [
     summaryRow(document, 'Nome', character.name),
-    summaryRow(document, 'Espécie', lineage ? `${species.name} · ${lineage.name}` : species.name),
+    summaryRow(document, 'Espécie', originName(character.species, character.lineage)),
     summaryRow(document, 'Classe', `${characterClass.name} · ${subclass.name} · nível ${character.level}`),
     summaryRow(document, 'Antecedente', BACKGROUNDS[character.background].name),
     summaryRow(document, 'Atributos', abilities.join(' · ')),
