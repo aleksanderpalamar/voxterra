@@ -10,6 +10,8 @@ export const KeyBinding = Object.freeze({
   ADRENALINE_RUSH: 'KeyR',
   SHORT_REST: 'KeyZ',
   LONG_REST: 'KeyX',
+  INVENTORY: 'KeyI',
+  ESCAPE: 'Escape',
 });
 
 export const IDLE_INTENT = Object.freeze({ forward: 0, strafe: 0, jump: false });

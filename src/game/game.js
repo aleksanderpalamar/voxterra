@@ -1,7 +1,7 @@
 import { GameState } from './gameState.js';
 import { LockState } from '../input/pointerLock.js';
 import { MouseButton } from '../input/mouseInput.js';
-import { IDLE_INTENT, hotbarSlotFromKey, isMoving, readMovementIntent } from '../input/keyBindings.js';
+import { IDLE_INTENT, KeyBinding, hotbarSlotFromKey, isMoving, readMovementIntent } from '../input/keyBindings.js';
 import { describeHotbar } from '../hud/hotbarDisplay.js';
 import { createKeyActions } from './keyActions.js';
 
@@ -14,6 +14,7 @@ export class Game {
     this.player = dependencies.player;
     this.targeting = dependencies.targeting;
     this.inventory = dependencies.inventory;
+    this.inventoryScreen = dependencies.inventoryScreen;
     this.keyboard = dependencies.keyboard;
     this.mouse = dependencies.mouse;
     this.pointerLock = dependencies.pointerLock;
@@ -52,7 +53,7 @@ export class Game {
     this.mouse.onButton((button) => this.handleMouseButton(button));
     this.mouse.onScroll((direction) => this.inventory.hotbar.cycle(direction));
     this.keyboard.onKeyPressed((code) => this.handleKey(code));
-    this.keyActions = createKeyActions(this);
+    this.keyActions = createKeyActions({ ...this, openInventory: () => this.openInventory() });
   }
 
   bindHotbar() {
@@ -72,7 +73,35 @@ export class Game {
       this.enterPlaying();
       return;
     }
+    if (this.state === GameState.INVENTORY) return;
     this.enterMenu();
+  }
+
+  openInventory() {
+    if (!this.characterSession.canAct()) return;
+    this.state = GameState.INVENTORY;
+    this.keyboard.clear();
+    this.inventoryScreen.open();
+    this.pointerLock.release();
+  }
+
+  closeInventory(destination) {
+    this.inventoryScreen.close();
+    if (destination === GameState.MENU) {
+      this.enterMenu();
+      return;
+    }
+    this.state = GameState.MENU;
+    this.pointerLock.request();
+  }
+
+  handleInventoryKey(code) {
+    if (code === KeyBinding.INVENTORY || code === KeyBinding.ESCAPE) {
+      this.closeInventory(code === KeyBinding.ESCAPE ? GameState.MENU : GameState.PLAYING);
+      return;
+    }
+    const slot = hotbarSlotFromKey(code, this.inventory.hotbar.size);
+    if (slot !== null) this.inventoryScreen.assignShortcut(slot);
   }
 
   enterPlaying() {
@@ -82,8 +111,12 @@ export class Game {
     this.menu.hide();
   }
 
+  isInWorld() {
+    return this.state === GameState.PLAYING || this.state === GameState.INVENTORY;
+  }
+
   enterMenu() {
-    if (this.state === GameState.PLAYING) this.autosave.saveNow();
+    if (this.isInWorld()) this.autosave.saveNow();
     this.state = GameState.MENU;
     this.keyboard.clear();
     this.targeting.clear();
@@ -92,6 +125,10 @@ export class Game {
   }
 
   handleKey(code) {
+    if (this.state === GameState.INVENTORY) {
+      this.handleInventoryKey(code);
+      return;
+    }
     if (this.state !== GameState.PLAYING) return;
     const action = this.keyActions[code];
     if (action) {
@@ -135,7 +172,7 @@ export class Game {
   frame(elapsed) {
     const dt = Math.min(elapsed, MAX_FRAME_TIME);
     const intent = this.currentIntent();
-    if (this.state === GameState.PLAYING) {
+    if (this.isInWorld()) {
       this.characterSession.update(dt, { moving: isMoving(intent) });
       this.autosave.update(dt);
       this.leafDecay.update(dt);

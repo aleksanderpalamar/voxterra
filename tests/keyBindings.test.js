@@ -54,3 +54,7 @@ test('isMoving detecta qualquer intenção de movimento ou pulo', () => {
   assert.equal(isMoving({ forward: 0, strafe: -1, jump: false }), true);
   assert.equal(isMoving({ forward: 0, strafe: 0, jump: true }), true);
 });
+
+test('o inventário abre com I', () => {
+  assert.equal(KeyBinding.INVENTORY, 'KeyI');
+});

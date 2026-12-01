@@ -12,9 +12,6 @@ import { RenderContext } from './src/render/renderContext.js';
 import { TILE_SIZE, paintAllTiles } from './src/render/tilePainters.js';
 import { createBlockIconFactory } from './src/hud/blockIcons.js';
 import { createItemIconFactory } from './src/hud/itemIcons.js';
-import { NoticeView } from './src/hud/noticeView.js';
-import { inventoryNoticeText } from './src/hud/hotbarDisplay.js';
-import { InventorySession } from './src/game/inventorySession.js';
 import { HotbarView } from './src/hud/hotbarView.js';
 import { HudView } from './src/hud/hudView.js';
 import { FpsCounter } from './src/hud/fpsCounter.js';
@@ -27,6 +24,7 @@ import { MenuMode, StartScreen } from './src/ui/startScreen.js';
 import { Game } from './src/game/game.js';
 import { MainMenu } from './src/game/mainMenu.js';
 import { createCharacterComponents } from './src/game/characterWiring.js';
+import { createInventoryComponents } from './src/game/inventoryWiring.js';
 import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createRespawner, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
 import { createExecutor } from './src/workers/createExecutor.js';
@@ -126,8 +124,13 @@ async function buildGame(context, startScreen) {
   const autosave = new WorldAutosave({ world, store, player, seed, character: saved?.character ?? null, onError: reportError });
   if (saved === null) await autosave.saveNow();
   saveOnPageExit(window, document, autosave);
-  const notices = new NoticeView({ element: requireElement('action-notice'), window });
-  const inventory = new InventorySession({ world, onNotice: (notice) => notices.show(inventoryNoticeText(notice)) });
+  const { inventory, inventoryScreen } = createInventoryComponents({
+    document,
+    window,
+    requireElement,
+    world,
+    createIcon: createItemIconFactory(document, tiles, TILE_SIZE),
+  });
   const menu = new MainMenu({
     startScreen,
     autosave,
@@ -141,6 +144,7 @@ async function buildGame(context, startScreen) {
     world,
     player,
     inventory,
+    inventoryScreen,
     view,
     streamer,
     menu,

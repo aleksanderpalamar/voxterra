@@ -21,6 +21,10 @@ export class PointerLock {
     Promise.resolve(this.element.requestPointerLock()).catch(() => this.notifyError());
   }
 
+  release() {
+    if (this.state === LockState.LOCKED) this.document.exitPointerLock();
+  }
+
   onChange(listener) {
     this.changeListeners.push(listener);
   }

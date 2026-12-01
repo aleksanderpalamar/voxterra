@@ -1,7 +1,7 @@
 import { KeyBinding } from '../input/keyBindings.js';
 import { RestKind } from '../survival/rest.js';
 
-export function createKeyActions({ statsPanel, debugOverlay, characterSession }) {
+export function createKeyActions({ statsPanel, debugOverlay, characterSession, openInventory }) {
   return Object.freeze({
     [KeyBinding.STATS_PANEL]: () => statsPanel.toggle(),
     [KeyBinding.DEBUG]: () => debugOverlay.toggle(),
@@ -9,5 +9,6 @@ export function createKeyActions({ statsPanel, debugOverlay, characterSession })
     [KeyBinding.ADRENALINE_RUSH]: () => characterSession.triggerRush(),
     [KeyBinding.SHORT_REST]: () => characterSession.startRest(RestKind.SHORT),
     [KeyBinding.LONG_REST]: () => characterSession.startRest(RestKind.LONG),
+    [KeyBinding.INVENTORY]: () => openInventory(),
   });
 }

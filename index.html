@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="styles/character-abilities.css">
   <link rel="stylesheet" href="styles/character-sheet.css">
   <link rel="stylesheet" href="styles/vitals.css">
+  <link rel="stylesheet" href="styles/inventory.css">
   <script type="importmap">
     {
       "imports": {
@@ -53,7 +54,7 @@
           <span><kbd>Mouse</kbd> olhar</span>
           <span><kbd>Esq.</kbd> quebrar · <kbd>Dir.</kbd> colocar</span>
           <span><kbd>1</kbd>–<kbd>5</kbd> / roda: atalho</span>
-          <span><kbd>C</kbd> ficha do personagem</span>
+          <span><kbd>I</kbd> inventário · <kbd>C</kbd> ficha</span>
           <span><kbd>R</kbd> Adrenaline Rush (Orc)</span>
           <span><kbd>Z</kbd> descanso curto · <kbd>X</kbd> longo (fogueira)</span>
           <span><kbd>F2</kbd> ocultar este painel</span>
@@ -87,12 +88,23 @@
         <li><kbd>Clique esq.</kbd> quebrar bloco</li>
         <li><kbd>Clique dir.</kbd> colocar bloco</li>
         <li><kbd>1</kbd>–<kbd>5</kbd> escolher atalho</li>
+        <li><kbd>I</kbd> inventário</li>
         <li><kbd>C</kbd> ficha do personagem</li>
         <li><kbd>R</kbd> Adrenaline Rush (Orc)</li>
         <li><kbd>Z</kbd> / <kbd>X</kbd> descanso curto / longo (fogueira)</li>
         <li><kbd>F2</kbd> mostrar/ocultar FPS</li>
         <li><kbd>Esc</kbd> voltar ao menu</li>
       </ul>
+    </div>
+  </div>
+
+  <div id="inventory-screen" class="overlay inventory-overlay" hidden>
+    <div class="menu-panel inventory-panel" role="dialog" aria-modal="true" aria-labelledby="inventory-title">
+      <h2 id="inventory-title" class="creator-title">Inventário</h2>
+      <p class="inventory-summary"><span id="inventory-bag"></span> · <span id="inventory-load"></span></p>
+      <div id="inventory-slots" class="inventory-slots"></div>
+      <p class="inventory-help">Clique num item e escolha um atalho (ou aperte 1–5) · <kbd>I</kbd> volta ao jogo · <kbd>Esc</kbd> menu</p>
+      <div id="inventory-shortcuts" class="inventory-shortcuts"></div>
     </div>
   </div>
 
