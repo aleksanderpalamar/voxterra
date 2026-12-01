@@ -1,7 +1,7 @@
 import { KeyBinding } from '../input/keyBindings.js';
 import { RestKind } from '../survival/rest.js';
 
-export function createKeyActions({ statsPanel, debugOverlay, characterSession, inventory, openInventory }) {
+export function createKeyActions({ statsPanel, debugOverlay, characterSession, inventory, cameraRig, openInventory }) {
   return Object.freeze({
     [KeyBinding.STATS_PANEL]: () => statsPanel.toggle(),
     [KeyBinding.DEBUG]: () => debugOverlay.toggle(),
@@ -10,6 +10,7 @@ export function createKeyActions({ statsPanel, debugOverlay, characterSession, i
     [KeyBinding.SHORT_REST]: () => characterSession.startRest(RestKind.SHORT),
     [KeyBinding.LONG_REST]: () => characterSession.startRest(RestKind.LONG),
     [KeyBinding.INVENTORY]: () => openInventory(),
+    [KeyBinding.CAMERA]: () => cameraRig.cycle(),
     [KeyBinding.PICK_UP]: () => {
       if (characterSession.canAct()) inventory.pickUpAimed();
     },

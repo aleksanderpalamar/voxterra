@@ -42,3 +42,17 @@ test('Keyboard ignora teclas digitadas em campos de texto', () => {
   assert.equal(keyboard.isPressed('Space'), false);
   assert.deepEqual(pressed, []);
 });
+
+test('Keyboard só bloqueia o padrão das teclas capturadas enquanto estiverem capturadas', () => {
+  const target = new FakeTarget();
+  const keyboard = new Keyboard(target);
+  const before = keyEvent('F5');
+  target.dispatch('keydown', before);
+  keyboard.setCapturedKeys(['F5']);
+  const during = keyEvent('F5');
+  target.dispatch('keydown', during);
+  keyboard.setCapturedKeys([]);
+  const after = keyEvent('F5');
+  target.dispatch('keydown', after);
+  assert.deepEqual([before.prevented, during.prevented, after.prevented], [false, true, false]);
+});

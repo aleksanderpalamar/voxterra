@@ -9,6 +9,7 @@ export class Keyboard {
   constructor(target) {
     this.pressed = new Set();
     this.listeners = [];
+    this.capturedKeys = new Set();
     target.addEventListener('keydown', (event) => this.handleKeyDown(event));
     target.addEventListener('keyup', (event) => this.pressed.delete(event.code));
     target.addEventListener('blur', () => this.clear());
@@ -16,10 +17,18 @@ export class Keyboard {
 
   handleKeyDown(event) {
     if (isTextField(event.target)) return;
-    if (BLOCKED_DEFAULT_KEYS.has(event.code)) event.preventDefault();
+    if (this.blocksDefault(event.code)) event.preventDefault();
     this.pressed.add(event.code);
     if (event.repeat) return;
     this.listeners.forEach((listener) => listener(event.code));
+  }
+
+  blocksDefault(code) {
+    return BLOCKED_DEFAULT_KEYS.has(code) || this.capturedKeys.has(code);
+  }
+
+  setCapturedKeys(codes) {
+    this.capturedKeys = new Set(codes);
   }
 
   isPressed(code) {

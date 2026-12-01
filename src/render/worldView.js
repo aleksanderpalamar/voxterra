@@ -49,13 +49,12 @@ export class WorldView {
     this.meshes.invalidateBlock(x, z);
   }
 
-  update(dt, viewer, target) {
+  update(dt, viewpoint, position, target) {
     const { camera } = this.context;
-    const eye = viewer.eyePosition();
+    const eye = viewpoint.position;
     camera.position.set(eye.x, eye.y, eye.z);
-    camera.rotation.set(viewer.pitch, viewer.yaw, 0);
+    camera.rotation.set(viewpoint.pitch, viewpoint.yaw, 0);
     this.atmosphere.apply(mediumAt(this.source.getBlock, eye.x, eye.y, eye.z));
-    const { position } = viewer;
     this.meshes.update(chunkCoordinate(position.x), chunkCoordinate(position.z));
     this.lighting.follow(position);
     this.sky.follow(camera.position);

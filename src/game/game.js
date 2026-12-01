@@ -1,7 +1,7 @@
 import { GameState } from './gameState.js';
 import { LockState } from '../input/pointerLock.js';
 import { MouseButton } from '../input/mouseInput.js';
-import { IDLE_INTENT, KeyBinding, hotbarSlotFromKey, isMoving, readMovementIntent } from '../input/keyBindings.js';
+import { IDLE_INTENT, IN_WORLD_CAPTURED_KEYS, KeyBinding, hotbarSlotFromKey, isMoving, readMovementIntent } from '../input/keyBindings.js';
 import { createKeyActions } from './keyActions.js';
 import { MAX_PHYSICS_STEP } from '../player/movement.js';
 
@@ -18,6 +18,8 @@ export class Game {
     this.mouse = dependencies.mouse;
     this.pointerLock = dependencies.pointerLock;
     this.view = dependencies.view;
+    this.cameraRig = dependencies.cameraRig;
+    this.avatar = dependencies.avatar;
     this.streamer = dependencies.streamer;
     this.hud = dependencies.hud;
     this.menu = dependencies.menu;
@@ -91,6 +93,7 @@ export class Game {
 
   enterPlaying() {
     this.state = GameState.PLAYING;
+    this.keyboard.setCapturedKeys(IN_WORLD_CAPTURED_KEYS);
     this.menu.markResumable();
     this.characterSession.activate(this.characterGate.character);
     this.menu.hide();
@@ -104,6 +107,7 @@ export class Game {
     if (this.isInWorld()) this.autosave.saveNow();
     this.state = GameState.MENU;
     this.keyboard.clear();
+    this.keyboard.setCapturedKeys([]);
     this.targeting.clear();
     this.characterSession.closeSheet();
     this.menu.show();
@@ -170,7 +174,8 @@ export class Game {
     this.streamer.update(this.player.position);
     this.refreshTarget();
     this.targetInfo.update(this.targeting.current);
-    this.view.update(dt, this.player, this.targeting.current);
+    this.avatar.update(this.player, this.cameraRig.mode);
+    this.view.update(dt, this.cameraRig.viewpoint(this.player), this.player.position, this.targeting.current);
     this.view.render();
     this.debugOverlay.update(this.player.position);
     this.reportFps(elapsed);

@@ -12,8 +12,11 @@ export const KeyBinding = Object.freeze({
   LONG_REST: 'KeyX',
   INVENTORY: 'KeyI',
   PICK_UP: 'KeyF',
+  CAMERA: 'F5',
   ESCAPE: 'Escape',
 });
+
+export const IN_WORLD_CAPTURED_KEYS = Object.freeze([KeyBinding.CAMERA]);
 
 export const IDLE_INTENT = Object.freeze({ forward: 0, strafe: 0, jump: false });
 

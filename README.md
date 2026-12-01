@@ -68,6 +68,7 @@ To start a new world from a specific seed, open `http://localhost:8000/?seed=123
 | `Z` / `X` | Short rest / long rest (stand still; long rest near a campfire) |
 | `F2` | Show or hide the FPS and shortcuts panel |
 | `F3` | Toggle the debug panel (position, chunk, biome and climate) |
+| `F5` | Cycle the camera: first person, third person from behind, third person from the front |
 | `Esc` | Pause and open the menu |
 
 ### Saving
@@ -181,6 +182,7 @@ Para começar um mundo novo a partir de uma seed específica, abra `http://local
 | `Z` / `X` | Descanso curto / longo (parado; o longo perto de uma fogueira) |
 | `F2` | Mostrar ou ocultar o painel de FPS e atalhos |
 | `F3` | Mostrar ou ocultar o painel de depuração (posição, chunk, bioma e clima) |
+| `F5` | Alternar a câmera: primeira pessoa, terceira pessoa por trás e terceira pessoa de frente |
 | `Esc` | Pausar e abrir o menu |
 
 ### Salvamento

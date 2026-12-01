@@ -1,5 +1,6 @@
 import { bodyBox } from '../physics/aabb.js';
 import { Medium } from '../world/blockTypes.js';
+import { lookDirection } from './orientation.js';
 import { MOVEMENT_SETTINGS, horizontalVelocity, swimVerticalVelocity, verticalVelocity } from './movement.js';
 
 export const PLAYER_DIMENSIONS = Object.freeze({
@@ -87,12 +88,7 @@ export class Player {
   }
 
   lookDirection() {
-    const cosPitch = Math.cos(this.pitch);
-    return {
-      x: -Math.sin(this.yaw) * cosPitch,
-      y: Math.sin(this.pitch),
-      z: -Math.cos(this.yaw) * cosPitch,
-    };
+    return lookDirection(this.yaw, this.pitch);
   }
 
   bounds() {
