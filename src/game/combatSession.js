@@ -1,3 +1,4 @@
+import { SwingStyle } from '../animation/actionSwing.js';
 import { Gear, SUBCLASS_GEAR } from '../appearance/classOutfits.js';
 import { deriveStats } from '../character/characterStats.js';
 import { CLASSES } from '../character/classes.js';
@@ -25,7 +26,8 @@ function handsFor(character) {
 }
 
 export class CombatSession {
-  constructor({ world, inventory, roll, onReport = () => {}, onSpellStatus = () => {}, heal = () => 0, isHurt = () => true, clock = new ActionClock() }) {
+  constructor({ world, inventory, roll, onReport = () => {}, onSpellStatus = () => {}, onSwing = () => {}, heal = () => 0, isHurt = () => true, clock = new ActionClock() }) {
+    this.onSwing = onSwing;
     this.world = world;
     this.inventory = inventory;
     this.onReport = onReport;
@@ -37,7 +39,7 @@ export class CombatSession {
     this.archery = new Archery({ inventory, droppedItems: inventory.droppedItems, targets: this.targets, projectiles: this.projectiles, roll, onReport });
     this.bonusClock = new ActionClock();
     const clocks = { action: clock, bonus: this.bonusClock };
-    this.casting = new CastingSession({ targets: this.targets, projectiles: this.projectiles, roll, clocks, heal, isHurt, onReport, onStatus: onSpellStatus });
+    this.casting = new CastingSession({ targets: this.targets, projectiles: this.projectiles, roll, clocks, heal, isHurt, onReport, onStatus: onSpellStatus, onCast: () => onSwing(SwingStyle.CAST) });
     this.impactHandlers = { [PayloadKind.ARROW]: this.archery, [PayloadKind.SPELL]: this.casting };
   }
 
@@ -71,7 +73,10 @@ export class CombatSession {
   }
 
   strike(weapon, target, body) {
-    if (target === null || !this.targets.isDummy(target.position)) return;
+    if (target === null || !this.targets.isDummy(target.position)) {
+      if (this.clock.ready) this.onSwing(SwingStyle.SLASH);
+      return;
+    }
     const { position } = target;
     if (!withinReach(body, blockBox(position.x, position.y, position.z), weapon.reachFeet)) {
       this.onReport({ kind: CombatReport.OUT_OF_REACH, weapon });
@@ -82,6 +87,7 @@ export class CombatSession {
       return;
     }
     if (!this.clock.spend()) return;
+    this.onSwing(SwingStyle.SLASH);
     const profile = attackProfile({ ...this.attacker, weapon });
     this.onReport({ kind: CombatReport.ATTACK, weapon, ...this.targets.attack(profile, position) });
   }
@@ -91,7 +97,9 @@ export class CombatSession {
       this.onReport({ kind: CombatReport.NO_AMMO, weapon });
       return;
     }
-    if (this.clock.spend()) this.archery.fire(weapon, this.attacker, viewer);
+    if (!this.clock.spend()) return;
+    this.onSwing(SwingStyle.DRAW);
+    this.archery.fire(weapon, this.attacker, viewer);
   }
 
   cast(viewer) {

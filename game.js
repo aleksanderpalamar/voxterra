@@ -133,7 +133,7 @@ async function buildGame(context, startScreen) {
     inventory,
     respawn: createRespawner({ world, streamer, inspector, player }),
   });
-  const { combat } = createCombatComponents({ window, requireElement, world, inventory, characterSession: characterComponents.characterSession, random: Math.random });
+  const { combat } = createCombatComponents({ window, requireElement, world, inventory, characterSession: characterComponents.characterSession, onSwing: (style) => characterView.swing(style), random: Math.random });
   const projectilesView = new ProjectilesView(context.scene);
   const areaFlashesView = new AreaFlashesView(context.scene);
   const game = new Game({

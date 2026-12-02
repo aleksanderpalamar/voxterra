@@ -65,11 +65,12 @@ export class FirstPersonArm {
     return muzzleOf(this.meshes);
   }
 
-  update(visible, pose) {
+  update(visible, pose, swing) {
     this.shoulder.visible = visible;
     if (!visible) return;
     const [x, y, z] = SHOULDER.position;
-    this.shoulder.position.set(x + Math.sin(pose.bob * Math.PI) * BOB_SWAY, y - pose.bob * BOB_DROP, z);
-    this.shoulder.rotation.fromArray(SHOULDER.rotation);
+    this.shoulder.position.set(x + Math.sin(pose.bob * Math.PI) * BOB_SWAY, y - pose.bob * BOB_DROP, z + swing.viewPush);
+    const [pitch, yaw, roll] = SHOULDER.rotation;
+    this.shoulder.rotation.set(pitch + swing.viewPitch, yaw + swing.viewYaw, roll);
   }
 }

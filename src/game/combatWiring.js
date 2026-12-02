@@ -4,7 +4,7 @@ import { SpellStatusView, describeSpellStatus } from '../hud/spellStatus.js';
 import { createRoll } from '../survival/dice.js';
 import { CombatSession } from './combatSession.js';
 
-export function createCombatComponents({ window, requireElement, world, inventory, characterSession, random }) {
+export function createCombatComponents({ window, requireElement, world, inventory, characterSession, onSwing, random }) {
   const reportView = new CombatReportView({ element: requireElement('combat-report'), window });
   const spellView = new SpellStatusView(requireElement('spell-status'));
   const combat = new CombatSession({
@@ -15,6 +15,7 @@ export function createCombatComponents({ window, requireElement, world, inventor
     isHurt: () => characterSession.isHurt(),
     onReport: (report) => reportView.show(describeReport(report)),
     onSpellStatus: (status) => spellView.show(describeSpellStatus(status)),
+    onSwing,
   });
   characterSession.onDamaged((amount) => combat.casterDamaged(amount));
   characterSession.onRested((kind) => combat.rested(kind));

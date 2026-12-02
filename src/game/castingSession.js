@@ -25,8 +25,8 @@ export const ArcaneRecovery = Object.freeze({ NONE: 'none', AVAILABLE: 'availabl
 const DUMMY_STRENGTH_SAVE = 0;
 
 export class CastingSession {
-  constructor({ targets, projectiles, roll, clocks, heal = () => 0, isHurt = () => true, onReport = () => {}, onStatus = () => {} }) {
-    Object.assign(this, { targets, projectiles, roll, clocks, heal, isHurt, onReport, onStatus });
+  constructor({ targets, projectiles, roll, clocks, heal = () => 0, isHurt = () => true, onReport = () => {}, onStatus = () => {}, onCast = () => {} }) {
+    Object.assign(this, { targets, projectiles, roll, clocks, heal, isHurt, onReport, onStatus, onCast });
     this.flashes = new AreaFlashes();
     this.spellIds = [];
     this.options = [];
@@ -98,6 +98,7 @@ export class CastingSession {
   resolve(spell, clock, ctx) {
     const outcome = SPELL_HANDLERS[spell.resolution](ctx, spell);
     if (outcome === CastOutcome.NOT_CAST) return;
+    this.onCast();
     if (outcome === CastOutcome.PRIMED) this.primed = spell;
     if (outcome === CastOutcome.CAST) {
       clock.spend();

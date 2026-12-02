@@ -24,9 +24,10 @@ function setup({ arrows = 20, rolls = [], dummyX = 10, wall = false, held = Item
     spend(item) { if (item === Item.ARROWS) this.arrows -= 1; },
     droppedItems: { drop: (item, count, position) => drops.push({ item, count, position }) },
   };
-  const combat = new CombatSession({ world, inventory, roll: (side) => { sides.push(side); return queue.shift(); }, onReport: (report) => reports.push(report) });
+  const swings = [];
+  const combat = new CombatSession({ world, inventory, roll: (side) => { sides.push(side); return queue.shift(); }, onReport: (report) => reports.push(report), onSwing: (style) => swings.push(style) });
   combat.arm(character);
-  return { combat, inventory, reports, drops, sides };
+  return { combat, inventory, reports, drops, sides, swings };
 }
 
 const VIEWER = Object.freeze({ eyePosition: () => ({ x: 0.5, y: 0.5, z: 0.5 }), lookDirection: () => ({ x: 1, y: 0, z: 0 }), bounds: () => ({ minX: 0.2, minY: 0, minZ: 0.2, maxX: 0.8, maxY: 1.8, maxZ: 0.8 }) });
@@ -36,8 +37,9 @@ function fly(combat, seconds) {
 }
 
 test('o arco gasta uma flecha e o acerto usa DES 17 (+3) + proficiência 2 contra a CA do boneco', () => {
-  const { combat, inventory, reports, drops } = setup({ rolls: [8, 6, 1] });
+  const { combat, inventory, reports, drops, swings } = setup({ rolls: [8, 6, 1] });
   assert.equal(combat.useHeld(VIEWER, null), ActionResult.HANDLED);
+  assert.deepEqual(swings, ['draw']);
   assert.equal(inventory.arrows, 19);
   assert.equal(combat.projectiles.list.length, 1);
   fly(combat, 1);

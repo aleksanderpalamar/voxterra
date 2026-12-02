@@ -4,6 +4,7 @@ import { CharacterClass } from '../src/character/classes.js';
 import { CombatReport } from '../src/combat/combatReport.js';
 import { AttackOutcome } from '../src/combat/rolls.js';
 import { ActionResult, CombatSession } from '../src/game/combatSession.js';
+import { SwingStyle } from '../src/animation/actionSwing.js';
 import { Item } from '../src/inventory/items.js';
 import { BlockType } from '../src/world/blockTypes.js';
 import { RANGER } from './characterFixtures.js';
@@ -28,9 +29,10 @@ function setup({ character = FIGHTER, held = Item.LONGSWORD, rolls = [] } = {}) 
   const reports = [];
   const world = { getBlock: (x, y, z) => (x === 1 && y === 0 && z === 0 ? BlockType.TRAINING_DUMMY : BlockType.STONE) };
   const inventory = { held, heldItem() { return this.held; }, droppedItems: { drop() {} }, count: () => 0, spend() {} };
-  const combat = new CombatSession({ world, inventory, roll: (side) => { sides.push(side); return queue.shift(); }, onReport: (report) => reports.push(report) });
+  const swings = [];
+  const combat = new CombatSession({ world, inventory, roll: (side) => { sides.push(side); return queue.shift(); }, onReport: (report) => reports.push(report), onSwing: (style) => swings.push(style) });
   combat.arm(character);
-  return { combat, inventory, reports, sides };
+  return { combat, inventory, reports, sides, swings };
 }
 
 test('com a espada na mão, o clique no boneco ataca: FOR 12 (+1) + proficiência 2 contra CA 12', () => {
@@ -96,4 +98,24 @@ test('o boneco derrubado não apanha mais até se recuperar', () => {
   assert.equal(reports[1].kind, CombatReport.DUMMY_DOWN);
   combat.update(60);
   assert.equal(combat.targets.dummies.status(DUMMY.position).hitPoints, 20);
+});
+
+test('golpear anima o corte: no boneco, no ar quando a ação está pronta, e nunca fora do alcance', () => {
+  const { combat, swings } = setup({ rolls: [10, 5] });
+  swing(combat);
+  assert.deepEqual(swings, [SwingStyle.SLASH]);
+  swing(combat, null);
+  assert.equal(swings.length, 1, 'durante a recarga o braço não repete o golpe');
+  combat.update(1.5);
+  swing(combat, null);
+  assert.deepEqual(swings, [SwingStyle.SLASH, SwingStyle.SLASH]);
+  const far = setup();
+  swing(far.combat, DUMMY, FAR);
+  assert.deepEqual(far.swings, []);
+});
+
+test('o cajado anima a conjuração', () => {
+  const { combat, swings } = setup({ character: WIZARD, held: Item.ARCANE_STAFF });
+  swing(combat);
+  assert.deepEqual(swings, [SwingStyle.CAST]);
 });
