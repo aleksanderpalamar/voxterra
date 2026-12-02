@@ -3,14 +3,17 @@ import { deriveStats } from '../character/characterStats.js';
 import { CLASSES } from '../character/classes.js';
 import { ActionClock } from '../combat/actionClock.js';
 import { CombatReport } from '../combat/combatReport.js';
+import { Projectiles } from '../combat/projectiles.js';
 import { withinReach } from '../combat/reach.js';
-import { DummyState, TrainingDummies } from '../combat/trainingDummy.js';
-import { Hands, attackProfile, performAttack } from '../combat/weaponAttack.js';
+import { DummyState } from '../combat/trainingDummy.js';
+import { Hands, attackProfile } from '../combat/weaponAttack.js';
 import { WeaponKind, weaponOfItem } from '../combat/weapons.js';
 import { blockBox } from '../physics/aabb.js';
-import { BlockType } from '../world/blockTypes.js';
+import { isSolidBlock } from '../world/blockTypes.js';
+import { Archery, PayloadKind } from './archery.js';
+import { DummyTargets } from './dummyTargets.js';
 
-export const StrikeResult = Object.freeze({
+export const ActionResult = Object.freeze({
   NONE: 'none',
   HANDLED: 'handled',
 });
@@ -20,14 +23,16 @@ function handsFor(character) {
 }
 
 export class CombatSession {
-  constructor({ world, inventory, roll, onReport = () => {}, dummies = new TrainingDummies(), clock = new ActionClock() }) {
+  constructor({ world, inventory, roll, onReport = () => {}, clock = new ActionClock() }) {
     this.world = world;
     this.inventory = inventory;
-    this.roll = roll;
     this.onReport = onReport;
-    this.dummies = dummies;
     this.clock = clock;
     this.attacker = null;
+    this.targets = new DummyTargets({ world, roll });
+    this.projectiles = new Projectiles();
+    this.archery = new Archery({ inventory, droppedItems: inventory.droppedItems, targets: this.targets, projectiles: this.projectiles, roll, onReport });
+    this.impactHandlers = { [PayloadKind.ARROW]: this.archery };
   }
 
   arm(character) {
@@ -35,15 +40,15 @@ export class CombatSession {
     this.attacker = { stats: deriveStats(character), training: CLASSES[character.characterClass].weaponTraining, hands: handsFor(character) };
   }
 
-  isDummy({ x, y, z }) {
-    return this.world.getBlock(x, y, z) === BlockType.TRAINING_DUMMY;
+  heldWeapon() {
+    return this.attacker === null ? null : weaponOfItem(this.inventory.heldItem());
   }
 
   strike(target, body) {
-    const weapon = weaponOfItem(this.inventory.heldItem());
-    if (weapon === null || this.attacker === null || !this.isDummy(target.position)) return StrikeResult.NONE;
+    const weapon = this.heldWeapon();
+    if (weapon === null || !this.targets.isDummy(target.position)) return ActionResult.NONE;
     this.resolveStrike(weapon, target.position, body);
-    return StrikeResult.HANDLED;
+    return ActionResult.HANDLED;
   }
 
   resolveStrike(weapon, position, body) {
@@ -55,27 +60,34 @@ export class CombatSession {
       this.onReport({ kind: CombatReport.OUT_OF_REACH, weapon });
       return;
     }
-    if (this.dummies.status(position).state === DummyState.DOWNED) {
+    if (this.targets.status(position).state === DummyState.DOWNED) {
       this.onReport({ kind: CombatReport.DUMMY_DOWN });
       return;
     }
     if (!this.clock.spend()) return;
-    this.attack(weapon, position);
+    const profile = attackProfile({ ...this.attacker, weapon });
+    this.onReport({ kind: CombatReport.ATTACK, weapon, ...this.targets.attack(profile, position) });
   }
 
-  attack(weapon, position) {
-    const profile = attackProfile({ ...this.attacker, weapon });
-    const result = performAttack(profile, this.dummies.status(position).armorClass, this.roll);
-    const target = this.dummies.hit(position, result.damage);
-    this.onReport({ kind: CombatReport.ATTACK, weapon, result, target });
+  shoot(viewer) {
+    const weapon = this.heldWeapon();
+    if (weapon === null || weapon.kind !== WeaponKind.RANGED) return ActionResult.NONE;
+    if (!this.archery.hasArrows()) {
+      this.onReport({ kind: CombatReport.NO_AMMO, weapon });
+      return ActionResult.HANDLED;
+    }
+    if (this.clock.spend()) this.archery.fire(weapon, this.attacker, viewer);
+    return ActionResult.HANDLED;
   }
 
   release(position) {
-    if (!this.isDummy(position)) this.dummies.forget(position);
+    this.targets.release(position);
   }
 
   update(dt) {
     this.clock.update(dt);
-    this.dummies.update(dt);
+    this.targets.update(dt);
+    const isSolidAt = (x, y, z) => isSolidBlock(this.world.getBlock(x, y, z));
+    this.projectiles.update(dt, isSolidAt, (impact) => this.impactHandlers[impact.projectile.payload.kind].impact(impact));
   }
 }

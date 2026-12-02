@@ -32,6 +32,7 @@ export function performAttack(profile, armorClass, roll, mode = RollMode.NORMAL)
   const outcome = attackOutcome(d20, total, armorClass);
   return Object.freeze({
     d20,
+    mode,
     total,
     armorClass,
     outcome,

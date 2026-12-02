@@ -10,7 +10,7 @@ test('pesos seguem a tabela aprovada, em libras', () => {
     [Item.STONE]: 6, [Item.ICE]: 3, [Item.CACTUS]: 2,
     [Item.OAK_WOOD]: 3, [Item.SPRUCE_WOOD]: 3, [Item.ACACIA_WOOD]: 3, [Item.JUNGLE_WOOD]: 3,
     [Item.OAK_LEAVES]: 0.5, [Item.CAMPFIRE]: 5, [Item.TRAINING_DUMMY]: 10, [Item.BAG]: 5,
-    [Item.ARCANE_STAFF]: 4, [Item.DRUIDIC_STAFF]: 4, [Item.LONGBOW]: 2, [Item.LONGSWORD]: 3,
+    [Item.ARCANE_STAFF]: 4, [Item.DRUIDIC_STAFF]: 4, [Item.LONGBOW]: 2, [Item.LONGSWORD]: 3, [Item.ARROWS]: 0.05,
   });
 });
 
@@ -25,6 +25,12 @@ test('as armas de classe não empilham e não colocam bloco', () => {
     assert.equal(ITEMS[item].maxStack, 1, item);
     assert.equal(ITEMS[item].block, null, item);
   }
+});
+
+test('flechas empilham 20 por espaço e 20 pesam 1 lb, como no SRD', () => {
+  assert.equal(ITEMS[Item.ARROWS].maxStack, 20);
+  assert.ok(Math.abs(ITEMS[Item.ARROWS].weight * 20 - 1) < 1e-9);
+  assert.equal(ITEMS[Item.ARROWS].block, null);
 });
 
 test('cada item de bloco coloca o bloco correspondente; a bolsa não coloca nada', () => {

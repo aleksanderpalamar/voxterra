@@ -21,6 +21,7 @@ import { createCombatComponents } from './src/game/combatWiring.js';
 import { StashMarkers } from './src/render/stashMarkers.js';
 import { DroppedItemsView } from './src/render/droppedItemsView.js';
 import { CharacterView } from './src/render/characterView.js';
+import { ProjectilesView } from './src/render/projectilesView.js';
 import { createHeldItemFactory } from './src/render/heldItemMesh.js';
 import { CameraRig } from './src/camera/cameraRig.js';
 import { startGameLoop } from './src/game/gameLoop.js';
@@ -110,6 +111,8 @@ async function buildGame(context, startScreen) {
   });
   inventory.onChange(() => characterView.equip(inventory.equipment()));
   inventory.onChange(() => stashMarkers.sync(inventory.stashes));
+  const { combat } = createCombatComponents({ window, requireElement, world, inventory, random: Math.random });
+  const projectilesView = new ProjectilesView(context.scene);
   const menu = new MainMenu({
     startScreen,
     autosave,
@@ -142,7 +145,7 @@ async function buildGame(context, startScreen) {
       inventory,
       respawn: createRespawner({ world, streamer, inspector, player }),
     }),
-    ...createCombatComponents({ window, requireElement, world, inventory, random: Math.random }),
+    combat,
     leafDecay: new LeafDecay({ world }),
     targeting: new BlockTargeting(createTargetQuery(world)),
     ...createInput(context.canvas),
@@ -152,6 +155,7 @@ async function buildGame(context, startScreen) {
   startGameLoop(window, (elapsed) => {
     game.frame(elapsed);
     droppedItemsView.update(elapsed, inventory.droppedItems.list);
+    projectilesView.update(combat.projectiles.list);
   });
 }
 

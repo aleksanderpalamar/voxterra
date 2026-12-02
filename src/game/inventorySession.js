@@ -98,6 +98,14 @@ export class InventorySession {
       return;
     }
     if (placeBlock(this.world, hit, block, occupiedBox) !== PlacementResult.PLACED) return;
+    this.spend(item);
+  }
+
+  count(item) {
+    return this.inventory.count(item);
+  }
+
+  spend(item) {
     this.inventory.remove(item, 1);
     this.forgetMissingShortcuts();
     this.notifyChange();

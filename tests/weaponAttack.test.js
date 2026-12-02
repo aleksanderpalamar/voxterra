@@ -63,7 +63,7 @@ test('arma versátil com as duas mãos usa o dado maior', () => {
 test('performAttack rola o d20, compara com a CA e rola o dano', () => {
   const profile = attackProfile({ stats: STATS, training: [WeaponCategory.MARTIAL], weapon: LONGSWORD, hands: Hands.ONE });
   assert.deepEqual(performAttack(profile, 12, rolls(8, 6)), {
-    d20: 8, total: 13, armorClass: 12, outcome: AttackOutcome.HIT, damage: 9, damageType: DamageType.SLASHING,
+    d20: 8, mode: 'normal', total: 13, armorClass: 12, outcome: AttackOutcome.HIT, damage: 9, damageType: DamageType.SLASHING,
   });
   assert.equal(performAttack(profile, 12, rolls(5)).outcome, AttackOutcome.MISS);
   assert.equal(performAttack(profile, 12, rolls(5)).damage, 0);

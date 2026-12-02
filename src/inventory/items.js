@@ -22,6 +22,7 @@ export const Item = Object.freeze({
   DRUIDIC_STAFF: 'druidic-staff',
   LONGBOW: 'longbow',
   LONGSWORD: 'longsword',
+  ARROWS: 'arrows',
 });
 
 function blockItem(id, name, weight, block) {
@@ -31,6 +32,8 @@ function blockItem(id, name, weight, block) {
 function gearItem(id, name, weight) {
   return Object.freeze({ id, name, weight, maxStack: 1, block: null });
 }
+
+export const ARROW_STACK = 20;
 
 export const ITEMS = Object.freeze({
   [Item.GRASS]: blockItem(Item.GRASS, 'Grass', 4, BlockType.GRASS),
@@ -52,6 +55,7 @@ export const ITEMS = Object.freeze({
   [Item.DRUIDIC_STAFF]: gearItem(Item.DRUIDIC_STAFF, 'Druidic Staff', 4),
   [Item.LONGBOW]: gearItem(Item.LONGBOW, 'Longbow', 2),
   [Item.LONGSWORD]: gearItem(Item.LONGSWORD, 'Longsword', 3),
+  [Item.ARROWS]: Object.freeze({ id: Item.ARROWS, name: 'Arrows', weight: 0.05, maxStack: ARROW_STACK, block: null }),
 });
 
 const BLOCK_DROPS = new Map(

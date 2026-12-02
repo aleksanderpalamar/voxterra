@@ -1,11 +1,10 @@
 import { GameState } from './gameState.js';
 import { LockState } from '../input/pointerLock.js';
-import { MouseButton } from '../input/mouseInput.js';
 import { IDLE_INTENT, IN_WORLD_CAPTURED_KEYS, KeyBinding, hotbarSlotFromKey, isMoving, readMovementIntent } from '../input/keyBindings.js';
 import { createKeyActions } from './keyActions.js';
 import { MAX_PHYSICS_STEP } from '../player/movement.js';
 import { appearanceOf } from '../appearance/appearance.js';
-import { StrikeResult } from './combatSession.js';
+import { PointerActions } from './pointerActions.js';
 
 const MOUSE_SENSITIVITY = 0.0022;
 
@@ -56,6 +55,7 @@ export class Game {
     this.mouse.onScroll((direction) => this.inventory.hotbar.cycle(direction));
     this.keyboard.onKeyPressed((code) => this.handleKey(code));
     this.keyActions = createKeyActions({ ...this, openInventory: () => this.openInventory() });
+    this.pointerActions = new PointerActions(this);
   }
 
   handleLockChange(lockState) {
@@ -135,20 +135,8 @@ export class Game {
   }
 
   handleMouseButton(button) {
-    const target = this.targeting.current;
-    if (this.state !== GameState.PLAYING || target === null || !this.characterSession.canAct()) return;
-    switch (button) {
-      case MouseButton.PRIMARY:
-        if (this.combat.strike(target, this.player.bounds()) === StrikeResult.HANDLED) break;
-        this.inventory.breakAt(target.position);
-        this.combat.release(target.position);
-        break;
-      case MouseButton.SECONDARY:
-        this.inventory.placeAt(target, this.player.bounds());
-        break;
-      default:
-        return;
-    }
+    if (this.state !== GameState.PLAYING || !this.characterSession.canAct()) return;
+    this.pointerActions.press(button);
     this.refreshTarget();
   }
 
