@@ -72,6 +72,14 @@ export class SocietyAtlas {
     return candidates.reduce((best, settlement) => (distance(settlement) < distance(best) ? settlement : best));
   }
 
+  factionById(id) {
+    const [, regionX, regionZ] = String(id).split(':');
+    const x = Number(regionX);
+    const z = Number(regionZ);
+    if (!Number.isInteger(x) || !Number.isInteger(z)) return null;
+    return this.region(x, z).factions.find((faction) => faction.id === id) ?? null;
+  }
+
   neighbourFactions(regionX, regionZ) {
     const nearby = [{ regionX, regionZ }, ...neighbourRegions(regionX, regionZ)];
     return nearby.flatMap((entry) => this.region(entry.regionX, entry.regionZ).factions);

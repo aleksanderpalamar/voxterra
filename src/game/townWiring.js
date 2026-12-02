@@ -2,6 +2,8 @@ import { SocialActions } from '../social/socialActions.js';
 import { SocialMemory } from '../social/socialMemory.js';
 import { TradeDesk } from '../trade/tradeDesk.js';
 import { ConversationView } from '../ui/conversationView.js';
+import { FactionsView } from '../ui/factionsView.js';
+import { Statecraft } from '../society/statecraft.js';
 import { PLAYER_SUBJECT, TownSession, isLodgedAt } from './townSession.js';
 
 export function createSocialMemory({ saved, autosave }) {
@@ -15,9 +17,11 @@ export function lodgingShelter(town) {
 }
 
 export function createTownSession({ memory, clock, builder, characterSession, inventory, player, document, requireElement, createIcon, roll }) {
+  const social = new SocialActions({ memory, roll, subject: PLAYER_SUBJECT });
   return new TownSession({
     memory,
-    social: new SocialActions({ memory, roll, subject: PLAYER_SUBJECT }),
+    social,
+    statecraft: new Statecraft({ diplomacy: memory.diplomacy, seed: builder.atlas.seed, atlas: builder.atlas, social }),
     desk: new TradeDesk({ goods: inventory, serviceUses: memory.serviceUses }),
     clock,
     characterSession,
@@ -26,5 +30,6 @@ export function createTownSession({ memory, clock, builder, characterSession, in
     builder,
     roll,
     view: new ConversationView({ document, root: requireElement('conversation-screen'), panel: requireElement('conversation-panel'), createIcon }),
+    factionsView: new FactionsView({ document, root: requireElement('factions-screen'), panel: requireElement('factions-panel') }),
   });
 }

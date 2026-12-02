@@ -1,4 +1,5 @@
 import { ConversationOverlay } from './conversationOverlay.js';
+import { FactionsOverlay } from './factionsOverlay.js';
 import { purseValue } from '../trade/coins.js';
 import { insideBounds } from '../trade/lodging.js';
 
@@ -12,9 +13,12 @@ export function isLodgedAt({ memory, clock, builder }, position) {
 }
 
 export class TownSession {
-  constructor({ memory, social, desk, clock, characterSession, inventory, player, builder, view, roll }) {
+  constructor({ memory, social, statecraft, desk, clock, characterSession, inventory, player, builder, view, factionsView, roll }) {
     this.memory = memory;
     this.social = social;
+    this.statecraft = statecraft;
+    this.subject = PLAYER_SUBJECT;
+    this.factionsView = factionsView;
     this.desk = desk;
     this.clock = clock;
     this.characterSession = characterSession;
@@ -31,7 +35,16 @@ export class TownSession {
     const settlement = this.atlas.settlement(agent.settlementId);
     if (settlement === null) return null;
     this.memory.prune(this.now(), this.day());
+    this.refreshDiplomacy();
     return new ConversationOverlay({ agent, settlement, town: this, view: this.view });
+  }
+
+  factionsPanel() {
+    return new FactionsOverlay({ town: this, view: this.factionsView });
+  }
+
+  refreshDiplomacy() {
+    this.statecraft.update(this.playerPosition(), this.day());
   }
 
   now() {

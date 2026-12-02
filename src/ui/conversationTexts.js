@@ -24,6 +24,13 @@ export const DISCOUNT_TEXT = Object.freeze({
   [EncounterOutcome.LOCKED_OUT]: 'Já recusou hoje. Tente de novo amanhã.',
 });
 
+export const STATECRAFT_TEXT = Object.freeze({
+  [InfluenceOutcome.COMPLIED]: 'aceitou.',
+  [InfluenceOutcome.FAILED]: 'recusou. Só dá para tentar de novo daqui a 24 horas.',
+  [InfluenceOutcome.REFUSED]: 'recusou sem discutir.',
+  [EncounterOutcome.LOCKED_OUT]: 'já recusou hoje. Tente de novo amanhã.',
+});
+
 export const INSIGHT_TEXT = Object.freeze({
   [InsightOutcome.CONCEALED]: 'Você não consegue ler as intenções. Tente de novo amanhã.',
   [InsightOutcome.LOCKED_OUT]: 'Você já tentou hoje. Tente de novo amanhã.',

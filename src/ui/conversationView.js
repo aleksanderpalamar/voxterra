@@ -64,7 +64,16 @@ export class ConversationView {
     discount.append(element(this.document, 'span', 'conversation-label', 'Pedir desconto:'));
     Object.values(InfluenceApproach).forEach((approach) => discount.append(this.button(APPROACH_TEXT[approach], () => this.handlers.discount(approach), !model.discounted)));
     section.append(row, discount);
+    if (model.statecraft !== null) section.append(this.statecraftRow(model.statecraft));
     return section;
+  }
+
+  statecraftRow({ mediation, intrigue }) {
+    const row = element(this.document, 'div', 'conversation-row');
+    row.append(element(this.document, 'span', 'conversation-label', 'Diplomacia:'));
+    row.append(this.button(mediation === null ? 'Mediar (sem conflito)' : `Mediar com ${mediation}`, () => this.handlers.mediate(), mediation !== null));
+    row.append(this.button(intrigue === null ? 'Intriga (ninguém)' : `Intriga contra ${intrigue}`, () => this.handlers.intrigue(), intrigue !== null));
+    return row;
   }
 
   listSection(title, entries, action) {

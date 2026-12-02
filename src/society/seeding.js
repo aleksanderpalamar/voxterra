@@ -8,6 +8,7 @@ export const Salt = Object.freeze({
   NPC: 0x09c0,
   BOND: 0xb0d5,
   LAYOUT: 0x1a70,
+  DIPLOMACY: 0xd1b1,
 });
 
 export function seededRandom(seed, salt, ...keys) {

@@ -15,6 +15,7 @@ export const KeyBinding = Object.freeze({
   CAMERA: 'F5',
   NEXT_SPELL: 'KeyQ',
   TALK: 'KeyE',
+  FACTIONS: 'KeyP',
   ESCAPE: 'Escape',
 });
 

@@ -39,7 +39,7 @@ function servicesFor(npc, terms, purse) {
   });
 }
 
-export function describeConversation({ npc, settlement, terms, purse, carried, log }) {
+export function describeConversation({ npc, settlement, terms, purse, carried, log, statecraft = null }) {
   const culture = CULTURES[settlement.culture];
   return Object.freeze({
     name: `${npc.name.given} ${npc.name.family}`,
@@ -52,5 +52,6 @@ export function describeConversation({ npc, settlement, terms, purse, carried, l
     sellables: sellablesFor(npc, terms, carried),
     services: servicesFor(npc, terms, purse),
     log: Object.freeze([...log]),
+    statecraft,
   });
 }

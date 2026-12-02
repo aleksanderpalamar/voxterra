@@ -6,11 +6,14 @@ import { TradeOutcome } from '../trade/tradeDesk.js';
 import { compassOf } from '../hud/debugOverlay.js';
 import { describeConversation, tradeBatch } from '../ui/conversationModel.js';
 import { describePersonality } from '../ui/personalityText.js';
-import { APPROACH_TEXT, DISCOUNT_TEXT, INSIGHT_TEXT, TRADE_TEXT, checkText, contestText } from '../ui/conversationTexts.js';
+import { APPROACH_TEXT, DISCOUNT_TEXT, INSIGHT_TEXT, STATECRAFT_TEXT, TRADE_TEXT, checkText, contestText } from '../ui/conversationTexts.js';
 import { ITEMS } from '../inventory/items.js';
 import { formatCoins } from '../hud/coinText.js';
 import { neighbourNews } from '../npc/news.js';
 import { ScreenExit } from './screenOverlay.js';
+import { Intervention } from '../society/statecraft.js';
+import { Profession } from '../society/professions.js';
+import { STATE_TEXT } from '../ui/diplomacyTexts.js';
 
 const MAX_LOG = 6;
 
@@ -35,6 +38,8 @@ export class ConversationOverlay {
       buy: (item) => this.buy(item),
       sell: (item) => this.sell(item),
       hire: (service) => this.hire(service),
+      mediate: () => this.intervene(Intervention.MEDIATION),
+      intrigue: () => this.intervene(Intervention.INTRIGUE),
       leave: () => this.exit(ScreenExit.TO_GAME),
     });
     this.render();
@@ -59,8 +64,23 @@ export class ConversationOverlay {
   render() {
     const terms = this.town.terms(this.npc);
     this.view.render(describeConversation({
-      npc: this.npc, settlement: this.settlement, terms, purse: this.town.purse(), carried: this.town.carried(), log: this.log,
+      npc: this.npc, settlement: this.settlement, terms, purse: this.town.purse(), carried: this.town.carried(), log: this.log, statecraft: this.statecraftTargets(),
     }));
+  }
+
+  statecraftTargets() {
+    if (this.npc.profession !== Profession.LEADER) return null;
+    const factionId = this.npc.affiliation.factionId;
+    const name = (target) => target?.faction.name ?? null;
+    return { mediation: name(this.town.statecraft.mediationTarget(factionId)), intrigue: name(this.town.statecraft.intrigueTarget(factionId)) };
+  }
+
+  intervene(intervention) {
+    const outcome = this.town.statecraft.intervene(intervention, this.npc, this.town.stats(), this.town.now(), this.town.day());
+    if (outcome === null) return;
+    const label = intervention === Intervention.MEDIATION ? `Mediar com ${outcome.target.name}` : `Intriga contra ${outcome.target.name}`;
+    const change = outcome.change === null ? '' : ` Relação: ${STATE_TEXT[outcome.change.to]} (${outcome.change.score}).`;
+    this.say(`${label}: ${STATECRAFT_TEXT[outcome.result.outcome]}${change}${checkText(outcome.result.check)}`);
   }
 
   askNews() {
@@ -71,7 +91,14 @@ export class ConversationOverlay {
     }
     const { settlement, dx, dz, distance } = news;
     this.town.social.askNews(this.npc, this.town.stats(), this.town.now());
-    this.say(`“${settlement.name}, do povo ${CULTURES[settlement.culture].name}, fica a uns ${distance} m ao ${compassOf(dx, dz)}.”`);
+    this.say(`“${settlement.name}, do povo ${CULTURES[settlement.culture].name}, fica a uns ${distance} m ao ${compassOf(dx, dz)}.${this.relationNews(settlement)}”`);
+  }
+
+  relationNews(settlement) {
+    const ours = this.npc.affiliation.factionId;
+    const { relations } = this.town.memory.diplomacy;
+    if (ours === settlement.factionId || !relations.has(ours, settlement.factionId)) return '';
+    return ` Entre nós e eles: ${STATE_TEXT[relations.between(ours, settlement.factionId).state].toLowerCase()}.`;
   }
 
   askDiscount(approach) {

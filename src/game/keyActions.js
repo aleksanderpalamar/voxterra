@@ -28,6 +28,7 @@ export function createKeyActions(game) {
     [KeyBinding.CAMERA]: () => cameraRig.cycle(),
     [KeyBinding.NEXT_SPELL]: () => combat.nextSpell(),
     [KeyBinding.TALK]: () => talk(game),
+    [KeyBinding.FACTIONS]: () => game.openScreen(game.town.factionsPanel()),
     [KeyBinding.PICK_UP]: () => {
       if (characterSession.canAct()) inventory.pickUpAimed();
     },

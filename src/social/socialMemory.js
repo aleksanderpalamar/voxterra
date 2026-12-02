@@ -3,18 +3,20 @@ import { InfluenceLockouts } from './influenceLockouts.js';
 import { ReputationLedger } from './reputationLedger.js';
 import { ServiceUses } from '../trade/serviceUses.js';
 import { Lodging } from '../trade/lodging.js';
+import { WorldDiplomacy } from '../society/worldDiplomacy.js';
 
 function isRecord(value) {
   return typeof value === 'object' && value !== null;
 }
 
 export class SocialMemory {
-  constructor({ ledger = new ReputationLedger(), lockouts = new InfluenceLockouts(), favors = new Favors(), serviceUses = new ServiceUses(), lodging = new Lodging() } = {}) {
+  constructor({ ledger = new ReputationLedger(), lockouts = new InfluenceLockouts(), favors = new Favors(), serviceUses = new ServiceUses(), lodging = new Lodging(), diplomacy = new WorldDiplomacy() } = {}) {
     this.ledger = ledger;
     this.lockouts = lockouts;
     this.favors = favors;
     this.serviceUses = serviceUses;
     this.lodging = lodging;
+    this.diplomacy = diplomacy;
   }
 
   prune(now, day) {
@@ -30,6 +32,7 @@ export class SocialMemory {
       favors: this.favors.toJSON(),
       serviceUses: this.serviceUses.toJSON(),
       lodging: this.lodging.toJSON(),
+      diplomacy: this.diplomacy.toJSON(),
     };
   }
 
@@ -41,6 +44,7 @@ export class SocialMemory {
       favors: Favors.fromJSON(data.favors),
       serviceUses: ServiceUses.fromJSON(data.serviceUses),
       lodging: Lodging.fromJSON(data.lodging),
+      diplomacy: WorldDiplomacy.fromJSON(data.diplomacy),
     });
   }
 }

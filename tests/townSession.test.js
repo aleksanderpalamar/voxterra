@@ -89,3 +89,30 @@ test('a hospedagem libera o descanso longo dentro do povoado por 24 horas', () =
   clock.advance(25 * 60);
   assert.equal(shelter(inside), false);
 });
+
+test('o líder oferece mediação e intriga; mediar com sucesso muda a relação e entra na crônica', () => {
+  const { town, agent, view, memory } = setup(Profession.LEADER);
+  town.social.encounters.roll = () => 20;
+  town.conversationWith(agent).open(() => {});
+  const targets = view.models.at(-1).statecraft;
+  assert.notEqual(targets.mediation, null);
+  const before = memory.diplomacy.chronicle.length;
+  view.handlers.mediate();
+  assert.match(view.models.at(-1).log.at(-1), new RegExp(`Mediar com ${targets.mediation}: aceitou`));
+  assert.equal(memory.diplomacy.chronicle.length, before + 1);
+});
+
+test('o painel de facções lista facções, relações e crônica; P volta ao jogo', () => {
+  const { town } = setup(Profession.MERCHANT);
+  town.player.position = { x: settlement.position.x, y: 40, z: settlement.position.z };
+  const rendered = [];
+  town.factionsView = { show() {}, hide() {}, render: (model) => rendered.push(model) };
+  const panel = town.factionsPanel();
+  panel.open();
+  const model = rendered.at(-1);
+  assert.ok(model.factions.length > 0);
+  assert.ok(model.relations.length > 0);
+  assert.match(model.factions[0].detail, /sede/);
+  assert.equal(panel.key(KeyBinding.FACTIONS), ScreenExit.TO_GAME);
+  assert.equal(panel.key(KeyBinding.ESCAPE), ScreenExit.TO_MENU);
+});
