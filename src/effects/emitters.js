@@ -4,7 +4,6 @@ const CONE_SPREAD = 0.45;
 const CONE_SPEED = 9;
 const WAVE_SECONDS = 0.4;
 const BODY_RADIUS = 0.55;
-const BODY_HEIGHT = 1.8;
 const TAU = Math.PI * 2;
 const BOLT_GLOW = Object.freeze({ life: [0.06, 0.1], size: [0.14, 0.22], endSize: 0.06, gravity: 0, drag: 0 });
 const GLOW_PER_SEGMENT = 5;
@@ -85,12 +84,12 @@ export function waveParticle(styleId, origin, direction, size, random) {
   };
 }
 
-export function columnParticle(styleId, feet, random) {
+export function columnParticle(styleId, feet, height, random) {
   const angle = random() * TAU;
   const { trail } = EFFECT_STYLES[styleId];
   return {
     ...base(styleId, random, trail),
-    position: { x: feet.x + Math.cos(angle) * BODY_RADIUS, y: feet.y + random() * BODY_HEIGHT, z: feet.z + Math.sin(angle) * BODY_RADIUS },
+    position: { x: feet.x + Math.cos(angle) * BODY_RADIUS, y: feet.y + random() * height, z: feet.z + Math.sin(angle) * BODY_RADIUS },
     velocity: { x: 0, y: trail.rise, z: 0 },
   };
 }

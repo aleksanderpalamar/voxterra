@@ -137,7 +137,7 @@ test('as espécies novas ganham seus traços e o porte pequeno vira escala menor
     assert.equal(new Set(blueprint.parts.map(({ id }) => id)).size, blueprint.parts.length, species);
   }
   const look = (size) => appearanceOf({ species: Species.TIEFLING, lineage: FiendishLegacy.INFERNAL, characterClass: CharacterClass.WIZARD, subclass: 'evoker', appearance: defaultAppearance(Species.TIEFLING, FiendishLegacy.INFERNAL), size });
-  assert.ok(look('small').build.height < 0.7 && look('medium').build.height === 1);
+  assert.ok(look('small').build.height < 0.55 && look('medium').build.height === 1);
   const halfling = appearanceOf({ species: Species.HALFLING, lineage: null, characterClass: CharacterClass.FIGHTER, subclass: 'champion', appearance: defaultAppearance(Species.HALFLING, null), size: 'small' });
-  assert.equal(halfling.build.height, 0.6, 'o Halfling já é pequeno e não encolhe de novo');
+  assert.ok(Math.abs(halfling.build.height * 1.8 - 0.884) < 0.001, 'o Halfling mede 2,9 pés');
 });

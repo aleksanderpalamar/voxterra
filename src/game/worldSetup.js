@@ -4,7 +4,7 @@ import { findLandCenter, findSpawnPoint } from '../world/worldGenerator.js';
 import { createCollisionQuery, createRenderSource } from '../world/worldQueries.js';
 import { mediumAt } from '../world/fluids.js';
 import { VoxelCollider } from '../physics/voxelCollider.js';
-import { PLAYER_DIMENSIONS, Player } from '../player/player.js';
+import { Player } from '../player/player.js';
 import { WorldView } from '../render/worldView.js';
 import { createTileUvLookup } from '../render/blockTiles.js';
 import { TILE_SIZE } from '../render/tilePainters.js';
@@ -47,7 +47,7 @@ export function startingPoint(saved, inspector) {
 }
 
 export function createPlayer(world, saved, start) {
-  const collider = new VoxelCollider(createCollisionQuery(world), PLAYER_DIMENSIONS);
+  const collider = new VoxelCollider(createCollisionQuery(world));
   const mediumAtPoint = (x, y, z) => mediumAt((bx, by, bz) => world.getBlock(bx, by, bz), x, y, z);
   const spawn = saved === null ? findSpawnPoint(world, start.x, start.z) : saved.player;
   const player = new Player({ spawn, collider, mediumAt: mediumAtPoint });

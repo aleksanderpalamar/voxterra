@@ -132,7 +132,8 @@ function castHealing(ctx, spell) {
   const healed = ctx.heal(rollDice(ctx.roll, spell.healing) + ctx.caster.modifier);
   ctx.report({ kind: CombatReport.HEAL, spell, healed });
   const { x, y, z } = ctx.viewer.position;
-  ctx.visual({ kind: VisualKind.HEAL, spell: spell.id, at: { x, y, z } });
+  const { minY, maxY } = ctx.viewer.bounds();
+  ctx.visual({ kind: VisualKind.HEAL, spell: spell.id, at: { x, y, z }, height: maxY - minY });
   return CastOutcome.CAST;
 }
 

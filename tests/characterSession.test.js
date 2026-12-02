@@ -9,7 +9,7 @@ import { RANGER } from './characterFixtures.js';
 const ORC = { ...RANGER, species: Species.ORC, lineage: null, skillChoice: null };
 
 function setup({ saved = null, atCamp = false, savedInventory = null, loadFactor = 1 } = {}) {
-  const calls = { statuses: [], settings: [], multipliers: [], vitals: [], eyes: [] };
+  const calls = { statuses: [], settings: [], multipliers: [], vitals: [], eyes: [], bodies: [] };
   const hud = {
     setCharacter: (character) => { calls.character = character; },
     setAbilityStatus: (text) => calls.statuses.push(text),
@@ -24,7 +24,7 @@ function setup({ saved = null, atCamp = false, savedInventory = null, loadFactor
     currentMedium: () => Medium.AIR,
     headMedium: () => Medium.AIR,
     setSettings: (settings) => calls.settings.push(settings),
-    setEyeHeight: (height) => calls.eyes.push(height),
+    setBody: (body) => { calls.eyes.push(body.eyeHeight); calls.bodies.push(body); },
     setSpeedMultiplier: (value) => calls.multipliers.push(value),
   };
   const inventory = {
@@ -187,4 +187,17 @@ test('a altura dos olhos em primeira pessoa acompanha o porte da espécie', () =
   assert.ok(heights.halfling < 1, 'o halfling enxerga quase na altura de um bloco');
   assert.ok(heights.dwarf < heights.human && heights.dwarf > heights.halfling);
   assert.ok(heights.tiefling < 1.1);
+});
+
+test('ao ativar uma ficha salva, o jogador recebe o corpo inteiro da espécie e do tamanho', async () => {
+  const { parseCharacter } = await import('../src/character/characterRecord.js');
+  const { size: _size, ...legacy } = { ...RANGER, species: 'human', lineage: null, skillChoice: 'stealth', featChoice: 'alert', appearance: { skinTone: 'fair', hairColor: 'black' } };
+  const { session, calls } = setup();
+  const restored = parseCharacter(legacy);
+  assert.equal(restored.size, 'medium');
+  session.activate(restored);
+  assert.equal(calls.bodies[0].height, 1.8, 'fichas antigas sem tamanho continuam Médias');
+  const gnome = setup();
+  gnome.session.activate({ ...RANGER, species: 'gnome', lineage: 'rock-gnome', size: 'small', skillChoice: null, spellAbility: 'intelligence' });
+  assert.ok(gnome.calls.bodies[0].height < 1 && gnome.calls.bodies[0].width < 0.6);
 });

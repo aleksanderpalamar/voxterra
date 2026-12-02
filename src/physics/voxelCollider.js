@@ -22,22 +22,21 @@ function stepCount(velocity, dt) {
 }
 
 export class VoxelCollider {
-  constructor(isSolid, dimensions) {
+  constructor(isSolid) {
     this.isSolid = isSolid;
-    this.dimensions = dimensions;
   }
 
-  collides(position) {
-    return anyCellInBox(bodyBox(position, this.dimensions), this.isSolid);
+  collides(position, body) {
+    return anyCellInBox(bodyBox(position, body), this.isSolid);
   }
 
-  move(position, velocity, dt) {
+  move(position, velocity, dt, body) {
     const steps = stepCount(velocity, dt);
     const stepDt = dt / steps;
     const report = { grounded: false, blockedHorizontally: false };
     for (let step = 0; step < steps; step++) {
       for (const axis of AXIS_ORDER) {
-        const contact = this.moveAxis(position, velocity, axis, velocity[axis] * stepDt);
+        const contact = this.moveAxis(position, velocity, axis, velocity[axis] * stepDt, body);
         if (contact === Contact.NONE) continue;
         if (axis === 'y') report.grounded ||= contact === Contact.NEGATIVE;
         else report.blockedHorizontally = true;
@@ -46,17 +45,17 @@ export class VoxelCollider {
     return report;
   }
 
-  moveAxis(position, velocity, axis, delta) {
+  moveAxis(position, velocity, axis, delta, body) {
     if (delta === 0) return Contact.NONE;
     position[axis] += delta;
-    if (!this.collides(position)) return Contact.NONE;
-    position[axis] = this.resolvedCoordinate(position, axis, delta);
+    if (!this.collides(position, body)) return Contact.NONE;
+    position[axis] = this.resolvedCoordinate(position, axis, delta, body);
     velocity[axis] = 0;
     return delta < 0 ? Contact.NEGATIVE : Contact.POSITIVE;
   }
 
-  resolvedCoordinate(position, axis, delta) {
-    const box = bodyBox(position, this.dimensions);
+  resolvedCoordinate(position, axis, delta, body) {
+    const box = bodyBox(position, body);
     const bounds = AXIS_BOUNDS[axis];
     if (delta > 0) {
       const extent = box[bounds.max] - position[axis];

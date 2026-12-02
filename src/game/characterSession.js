@@ -7,8 +7,7 @@ import { formatStashHint } from '../hud/stashHint.js';
 import { describeVitals } from '../hud/vitalsDisplay.js';
 import { AdrenalineRush } from '../player/adrenalineRush.js';
 import { movementSettingsFor } from '../player/characterMovement.js';
-import { eyeHeightFor } from '../player/eyeHeight.js';
-import { buildOf } from '../appearance/appearance.js';
+import { physiqueOf } from '../character/physique.js';
 import { BreathTracker, breathCapacity } from '../survival/breath.js';
 import { Vitals } from '../survival/vitals.js';
 import { withLuck } from '../combat/rolls.js';
@@ -46,7 +45,7 @@ export class CharacterSession {
     this.savedInventory = null;
     this.hud.setCharacter(character);
     this.player.setSettings(movementSettingsFor(character));
-    this.player.setEyeHeight(eyeHeightFor(buildOf(character.species, character.size).height));
+    this.player.setBody(physiqueOf(character.species, character.size));
     this.publish();
   }
 

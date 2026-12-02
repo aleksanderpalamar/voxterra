@@ -9,7 +9,7 @@ import { mediumAt } from '../src/world/fluids.js';
 import { BlockType } from '../src/world/blockTypes.js';
 
 function createPlayerIn(world, spawn) {
-  const collider = new VoxelCollider(createCollisionQuery(world), PLAYER_DIMENSIONS);
+  const collider = new VoxelCollider(createCollisionQuery(world));
   const mediumAtPoint = (x, y, z) => mediumAt((bx, by, bz) => world.getBlock(bx, by, bz), x, y, z);
   return new Player({ spawn, collider, mediumAt: mediumAtPoint });
 }
@@ -154,13 +154,4 @@ test('com o pulo mínimo (FOR 3) e a 20 FPS, o personagem ainda sobe um degrau d
   simulate(player, IDLE_INTENT, 10);
   for (let frame = 0; frame < 120; frame++) player.update(0.05, { forward: 1, strafe: 0, jump: true });
   assert.ok(player.position.y >= 6, `ficou em y=${player.position.y.toFixed(2)}`);
-});
-
-test('setEyeHeight muda a altura dos olhos sem mudar o corpo', async () => {
-  const { Player, PLAYER_DIMENSIONS } = await import('../src/player/player.js');
-  const player = new Player({ spawn: { x: 0, y: 10, z: 0 }, collider: { isSolid: () => false }, mediumAt: () => 'air' });
-  player.setEyeHeight(0.97);
-  assert.ok(Math.abs(player.eyePosition().y - 10.97) < 1e-9);
-  assert.equal(player.dimensions.height, PLAYER_DIMENSIONS.height);
-  assert.equal(PLAYER_DIMENSIONS.eyeHeight, 1.62);
 });

@@ -25,6 +25,7 @@ const STREAMS = Object.freeze({
   [VisualKind.ENSNARE]: Object.freeze({ seconds: 1, rate: 70 }),
 });
 const SPHERE_SCALE = 1.3;
+const BLOCK_HEIGHT = 1;
 const LINE_SPREAD = 0.07;
 
 function blockCenter({ x, y, z }) {
@@ -54,7 +55,7 @@ export class EffectDirector {
       [VisualKind.CONE]: ({ origin, direction, size }, style) => this.stream(VisualKind.CONE, () => coneParticle(style, origin, direction, size, this.random)),
       [VisualKind.LINE]: ({ origin, direction, size }, style) => this.stream(VisualKind.LINE, () => coneParticle(style, origin, direction, size, this.random, LINE_SPREAD)),
       [VisualKind.WAVE]: ({ origin, direction, size }, style) => this.stream(VisualKind.WAVE, () => waveParticle(style, origin, direction, size, this.random)),
-      [VisualKind.HEAL]: ({ at }, style) => this.stream(VisualKind.HEAL, () => columnParticle(style, at, this.random)),
+      [VisualKind.HEAL]: ({ at, height }, style) => this.stream(VisualKind.HEAL, () => columnParticle(style, at, height, this.random)),
       [VisualKind.MARK]: ({ target }, style) => this.markTarget(style, blockCenter(target)),
       [VisualKind.ENSNARE]: ({ target }, style) => this.ensnare(style, blockCenter(target)),
       [VisualKind.LIGHTNING]: ({ from, to }, style) => this.bolt(style, from, to),
@@ -63,7 +64,7 @@ export class EffectDirector {
 
   markTarget(style, center) {
     this.spawnAll(burstParticles(style, center, this.random));
-    this.stream(VisualKind.MARK, () => columnParticle(style, { x: center.x, y: center.y - 0.5, z: center.z }, this.random));
+    this.stream(VisualKind.MARK, () => columnParticle(style, { x: center.x, y: center.y - 0.5, z: center.z }, BLOCK_HEIGHT, this.random));
   }
 
   ensnare(style, center) {

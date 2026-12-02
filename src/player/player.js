@@ -1,13 +1,13 @@
+import { REFERENCE_BODY, bodyOf } from '../character/physique.js';
 import { bodyBox } from '../physics/aabb.js';
 import { Medium } from '../world/blockTypes.js';
 import { lookDirection } from './orientation.js';
 import { MOVEMENT_SETTINGS, horizontalVelocity, swimVerticalVelocity, verticalVelocity } from './movement.js';
 
-export const PLAYER_DIMENSIONS = Object.freeze({
-  width: 0.6,
-  height: 1.8,
-  eyeHeight: 1.62,
-});
+export const PLAYER_DIMENSIONS = bodyOf({ height: 1, width: 1 });
+
+const UNSTUCK_STEP = 0.05;
+const UNSTUCK_LIMIT = REFERENCE_BODY.height * 2;
 
 const PITCH_LIMIT = Math.PI / 2 - 0.001;
 const MEDIUM_SAMPLE_HEIGHT = 0.4;
@@ -31,8 +31,11 @@ export class Player {
     this.settings = settings;
   }
 
-  setEyeHeight(eyeHeight) {
-    this.dimensions = Object.freeze({ ...this.dimensions, eyeHeight });
+  setBody(dimensions) {
+    this.dimensions = dimensions;
+    for (let lift = 0; lift <= UNSTUCK_LIMIT && this.collider.collides(this.position, dimensions); lift += UNSTUCK_STEP) {
+      this.position.y += UNSTUCK_STEP;
+    }
   }
 
   setSpeedMultiplier(multiplier) {
@@ -78,7 +81,7 @@ export class Player {
     this.velocity.y = swimming
       ? swimVerticalVelocity(this.velocity.y, intent, this.blockedHorizontally, dt, this.settings)
       : verticalVelocity(this.velocity.y, intent, this.grounded, dt, this.settings);
-    const report = this.collider.move(this.position, this.velocity, dt);
+    const report = this.collider.move(this.position, this.velocity, dt, this.dimensions);
     this.grounded = report.grounded;
     this.blockedHorizontally = report.blockedHorizontally;
   }
