@@ -24,6 +24,11 @@ export const Item = Object.freeze({
   LONGSWORD: 'longsword',
   BATTLEAXE: 'battleaxe',
   ARROWS: 'arrows',
+  PLANKS: 'planks',
+  COBBLESTONE: 'cobblestone',
+  THATCH: 'thatch',
+  MUD_BRICK: 'mud-brick',
+  HIDE: 'hide',
 });
 
 function blockItem(id, name, weight, block) {
@@ -51,6 +56,11 @@ export const ITEMS = Object.freeze({
   [Item.OAK_LEAVES]: blockItem(Item.OAK_LEAVES, 'Oak Leaves', 0.5, BlockType.PERSISTENT_LEAVES),
   [Item.CAMPFIRE]: blockItem(Item.CAMPFIRE, 'Campfire', 5, BlockType.CAMPFIRE),
   [Item.TRAINING_DUMMY]: blockItem(Item.TRAINING_DUMMY, 'Training Dummy', 10, BlockType.TRAINING_DUMMY),
+  [Item.PLANKS]: blockItem(Item.PLANKS, 'Planks', 2, BlockType.PLANKS),
+  [Item.COBBLESTONE]: blockItem(Item.COBBLESTONE, 'Cobblestone', 6, BlockType.COBBLESTONE),
+  [Item.THATCH]: blockItem(Item.THATCH, 'Thatch', 1, BlockType.THATCH),
+  [Item.MUD_BRICK]: blockItem(Item.MUD_BRICK, 'Mud Brick', 5, BlockType.MUD_BRICK),
+  [Item.HIDE]: blockItem(Item.HIDE, 'Hide', 1, BlockType.HIDE),
   [Item.BAG]: gearItem(Item.BAG, 'Backpack', 5),
   [Item.ARCANE_STAFF]: gearItem(Item.ARCANE_STAFF, 'Arcane Staff', 4),
   [Item.DRUIDIC_STAFF]: gearItem(Item.DRUIDIC_STAFF, 'Druidic Staff', 4),

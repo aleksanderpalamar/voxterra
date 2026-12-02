@@ -9,6 +9,7 @@ import { ClimateSampler } from './climate.js';
 import { Biome, mayBeBeach, resolveBiome } from './biomes.js';
 import { surfaceLayers, waterSurfaceBlock } from './surfaceRules.js';
 import { createNoiseField } from './noiseField.js';
+import { SettlementBuilder } from '../settlement/settlementBuilder.js';
 
 const CEILING_MARGIN = 10;
 const SURFACE_VARIATION = Object.freeze({
@@ -32,6 +33,7 @@ export class ChunkGenerator {
     this.shaper = new TerrainShaper(seed, height - CEILING_MARGIN);
     this.climate = new ClimateSampler(seed);
     this.variationAt = createNoiseField(seed, SURFACE_VARIATION);
+    this.settlements = new SettlementBuilder(seed, this, height);
   }
 
   surfaceHeightAt(x, z) {
@@ -57,6 +59,7 @@ export class ChunkGenerator {
   floraSiteAt(x, z, jitter) {
     const column = this.columnAt(x, z);
     if (column.surfaceY < SEA_LEVEL) return null;
+    if (this.settlements.isCleared(x, z, MAX_CROWN_REACH + 1)) return null;
     return { groundY: column.surfaceY, groundBlock: column.surface.top, biome: this.floraBiome(column, jitter) };
   }
 
@@ -71,6 +74,7 @@ export class ChunkGenerator {
     const chunk = new Chunk(chunkX, chunkZ, this.height);
     this.fillTerrain(chunk);
     this.plantFlora(chunk);
+    this.settlements.stamp(chunk, CHUNK_SIZE);
     return chunk;
   }
 

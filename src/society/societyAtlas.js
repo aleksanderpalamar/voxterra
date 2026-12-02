@@ -63,6 +63,15 @@ export class SocietyAtlas {
     return bondsOf(this.seed, settlement, index);
   }
 
+  nearestSettlement(x, z) {
+    const { regionX, regionZ } = regionOf(x, z);
+    const nearby = [{ regionX, regionZ }, ...neighbourRegions(regionX, regionZ)];
+    const candidates = nearby.flatMap((entry) => this.region(entry.regionX, entry.regionZ).settlements);
+    if (candidates.length === 0) return null;
+    const distance = (settlement) => Math.hypot(settlement.position.x - x, settlement.position.z - z);
+    return candidates.reduce((best, settlement) => (distance(settlement) < distance(best) ? settlement : best));
+  }
+
   neighbourFactions(regionX, regionZ) {
     const nearby = [{ regionX, regionZ }, ...neighbourRegions(regionX, regionZ)];
     return nearby.flatMap((entry) => this.region(entry.regionX, entry.regionZ).factions);

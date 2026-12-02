@@ -12,7 +12,21 @@ function timeLines(time) {
   return [`Hora: ${formatClock(time.hour)} · dia ${time.day}`];
 }
 
-export function formatDebugLines(position, column, time = null) {
+const COMPASS = Object.freeze(['L', 'SE', 'S', 'SO', 'O', 'NO', 'N', 'NE']);
+
+export function compassOf(dx, dz) {
+  const octant = Math.round(Math.atan2(dz, dx) / (Math.PI / 4));
+  return COMPASS[(octant + 8) % 8];
+}
+
+function settlementLines(position, settlement) {
+  if (settlement === null) return [];
+  const dx = settlement.position.x - position.x;
+  const dz = settlement.position.z - position.z;
+  return [`Povoado: ${settlement.name} (${settlement.cultureName}) · ${Math.round(Math.hypot(dx, dz))} m ${compassOf(dx, dz)}`];
+}
+
+export function formatDebugLines(position, column, time = null, settlement = null) {
   const { x, y, z } = position;
   return [
     `XYZ: ${formatValue(x, 1)} / ${formatValue(y, 1)} / ${formatValue(z, 1)}`,
@@ -22,14 +36,16 @@ export function formatDebugLines(position, column, time = null) {
     `Temperatura: ${formatValue(column.climate.temperature, 2)}`,
     `Umidade: ${formatValue(column.climate.humidity, 2)}`,
     ...timeLines(time),
+    ...settlementLines(position, settlement),
   ];
 }
 
 export class DebugOverlay {
-  constructor(panel, describeColumn, describeTime = () => null) {
+  constructor(panel, describeColumn, describeTime = () => null, findSettlement = () => null) {
     this.panel = panel;
     this.describeColumn = describeColumn;
     this.describeTime = describeTime;
+    this.findSettlement = findSettlement;
     this.visible = false;
     this.panel.setVisible(false);
   }
@@ -42,6 +58,7 @@ export class DebugOverlay {
   update(position) {
     if (!this.visible) return;
     const column = this.describeColumn(Math.floor(position.x), Math.floor(position.z));
-    this.panel.render(formatDebugLines(position, column, this.describeTime()));
+    const settlement = this.findSettlement(position.x, position.z);
+    this.panel.render(formatDebugLines(position, column, this.describeTime(), settlement));
   }
 }

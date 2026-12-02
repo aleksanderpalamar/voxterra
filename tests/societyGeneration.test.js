@@ -113,3 +113,13 @@ test('seeds diferentes geram sociedades diferentes', () => {
   const b = JSON.stringify(new SocietyAtlas(2, inspector).region(0, 0));
   assert.notEqual(a, b);
 });
+
+test('o atlas encontra o povoado mais próximo nas regiões vizinhas', () => {
+  const atlas = new SocietyAtlas(SEED, uniformLand(Biome.PLAINS));
+  const nearest = atlas.nearestSettlement(10, 10);
+  assert.ok(nearest !== null);
+  const all = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([x, z]) => atlas.region(x, z).settlements);
+  const best = Math.min(...all.map((s) => Math.hypot(s.position.x - 10, s.position.z - 10)));
+  assert.equal(Math.hypot(nearest.position.x - 10, nearest.position.z - 10), best);
+  assert.equal(new SocietyAtlas(SEED, uniformLand(Biome.OCEAN, 0)).nearestSettlement(0, 0), null);
+});

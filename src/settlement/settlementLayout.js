@@ -1,0 +1,125 @@
+import { Biome } from '../world/biomes.js';
+import { SEA_LEVEL } from '../world/terrainShape.js';
+import { HOUSEHOLD_SIZE } from '../society/npcIdentity.js';
+import { PRIEST_POPULATION } from '../society/professions.js';
+import { Salt, seededRandom } from '../society/seeding.js';
+import { ARCHITECTURE_STYLES, BuildingKind } from './architectureStyles.js';
+import { Side, buildingTop } from './buildingShape.js';
+import { entranceCells, pathCells } from './settlementPaths.js';
+
+export const LOT_SPACING = 10;
+export const MAX_RINGS = 3;
+export const WELL_SIZE = 3;
+const HEADROOM = 2;
+
+function ringSlots(ring) {
+  const slots = [];
+  for (let i = -ring; i <= ring; i += 1) {
+    for (let j = -ring; j <= ring; j += 1) if (Math.max(Math.abs(i), Math.abs(j)) === ring) slots.push([i, j]);
+  }
+  return slots;
+}
+
+function shuffled(random, items) {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(random() * (index + 1));
+    [copy[index], copy[swap]] = [copy[swap], copy[index]];
+  }
+  return copy;
+}
+
+function doorFacing(dx, dz) {
+  if (Math.abs(dx) >= Math.abs(dz)) return dx > 0 ? Side.WEST : Side.EAST;
+  return dz > 0 ? Side.NORTH : Side.SOUTH;
+}
+
+export function buildingRoster(settlement) {
+  const households = Math.ceil(settlement.population / HOUSEHOLD_SIZE);
+  const roster = [{ kind: BuildingKind.HALL, household: 0 }];
+  if (settlement.population >= PRIEST_POPULATION) roster.push({ kind: BuildingKind.SHRINE, household: null });
+  for (let household = 1; household < households; household += 1) roster.push({ kind: BuildingKind.HOUSE, household });
+  return roster;
+}
+
+function footprintCorners({ minX, minZ, width, depth }) {
+  return [[minX, minZ], [minX + width - 1, minZ], [minX, minZ + depth - 1], [minX + width - 1, minZ + depth - 1]];
+}
+
+function isBuildable(column) {
+  return column.surfaceY > SEA_LEVEL && column.biome !== Biome.OCEAN;
+}
+
+function settleOnTerrain(inspector, draft, worldHeight) {
+  const center = inspector.columnAt(draft.minX + Math.floor(draft.width / 2), draft.minZ + Math.floor(draft.depth / 2));
+  const columns = [center, ...footprintCorners(draft).map(([x, z]) => inspector.columnAt(x, z))];
+  if (!columns.every(isBuildable)) return null;
+  const heights = columns.map((column) => column.surfaceY);
+  if (Math.max(...heights) - Math.min(...heights) > draft.style.slopeTolerance) return null;
+  if (center.surfaceY + buildingTop(draft) + HEADROOM >= worldHeight) return null;
+  return Object.freeze({ ...draft, padY: center.surfaceY });
+}
+
+function draftAt(settlement, entry, slot, style) {
+  const [width, depth] = style.sizes[entry.kind];
+  const centerX = settlement.position.x + slot[0] * LOT_SPACING;
+  const centerZ = settlement.position.z + slot[1] * LOT_SPACING;
+  return {
+    ...entry,
+    style,
+    width,
+    depth,
+    minX: centerX - Math.floor(width / 2),
+    minZ: centerZ - Math.floor(depth / 2),
+    door: doorFacing(slot[0], slot[1]),
+  };
+}
+
+function placeBuildings(settlement, inspector, worldHeight, random) {
+  const style = ARCHITECTURE_STYLES[settlement.architecture];
+  const pending = buildingRoster(settlement);
+  const placed = [];
+  for (let ring = 1; ring <= MAX_RINGS && pending.length > 0; ring += 1) {
+    for (const slot of shuffled(random, ringSlots(ring))) {
+      if (pending.length === 0) break;
+      const building = settleOnTerrain(inspector, draftAt(settlement, pending[0], slot, style), worldHeight);
+      if (building === null) continue;
+      placed.push(building);
+      pending.shift();
+    }
+  }
+  return placed;
+}
+
+function wellOf(settlement, inspector) {
+  const { x, z } = settlement.position;
+  const column = inspector.columnAt(x, z);
+  return Object.freeze({ minX: x - 1, minZ: z - 1, padY: column.surfaceY });
+}
+
+function boundsOf(settlement, buildings) {
+  const rects = [...buildings, { minX: settlement.position.x - 1, minZ: settlement.position.z - 1, width: WELL_SIZE, depth: WELL_SIZE }];
+  return Object.freeze({
+    minX: Math.min(...rects.map((rect) => rect.minX)),
+    minZ: Math.min(...rects.map((rect) => rect.minZ)),
+    maxX: Math.max(...rects.map((rect) => rect.minX + rect.width - 1)),
+    maxZ: Math.max(...rects.map((rect) => rect.minZ + rect.depth - 1)),
+  });
+}
+
+export function planSettlement(seed, settlement, inspector, worldHeight) {
+  const random = seededRandom(seed, Salt.LAYOUT, settlement.regionX, settlement.regionZ, settlement.cellIndex);
+  const buildings = placeBuildings(settlement, inspector, worldHeight, random);
+  const well = wellOf(settlement, inspector);
+  const wellRect = { ...well, width: WELL_SIZE, depth: WELL_SIZE };
+  const columnAt = (x, z) => inspector.columnAt(x, z);
+  return Object.freeze({
+    settlementId: settlement.id,
+    style: ARCHITECTURE_STYLES[settlement.architecture],
+    buildings: Object.freeze(buildings),
+    well,
+    entrances: Object.freeze(buildings.flatMap((building) => entranceCells(building, columnAt, [...buildings, wellRect]))),
+    paths: pathCells(settlement.position, buildings, wellRect),
+    bounds: boundsOf(settlement, buildings),
+  });
+}

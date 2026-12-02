@@ -6,6 +6,7 @@ import { HudView } from '../hud/hudView.js';
 import { FpsCounter } from '../hud/fpsCounter.js';
 import { DebugPanel } from '../hud/debugPanel.js';
 import { DebugOverlay } from '../hud/debugOverlay.js';
+import { CULTURES } from '../society/cultures.js';
 import { TargetInfo } from '../hud/targetInfo.js';
 import { TargetLabel } from '../hud/targetLabel.js';
 import { StatsPanel } from '../hud/statsPanel.js';
@@ -23,6 +24,11 @@ function createHotbarView({ document, requireElement, tiles }) {
   });
 }
 
+function describeSettlement(settlement) {
+  if (settlement === null) return null;
+  return { name: settlement.name, cultureName: CULTURES[settlement.culture].name, position: settlement.position };
+}
+
 export function createHudComponents({ document, requireElement, storage, tiles, inspector, world, inventory, clock }) {
   const createIcon = createBlockIconFactory(document, tiles, TILE_SIZE);
   const hud = new HudView({ fps: requireElement('fps'), selectedBlock: requireElement('selected-block') });
@@ -38,6 +44,7 @@ export function createHudComponents({ document, requireElement, storage, tiles, 
       new DebugPanel(requireElement('debug-panel')),
       (x, z) => inspector.columnAt(x, z),
       () => ({ hour: clock.hour, day: clock.day }),
+      (x, z) => describeSettlement(inspector.settlements.atlas.nearestSettlement(x, z)),
     ),
     targetInfo: new TargetInfo(
       new TargetLabel(requireElement('target-block'), document, createIcon),

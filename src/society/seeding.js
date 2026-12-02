@@ -7,6 +7,7 @@ export const Salt = Object.freeze({
   RELATION: 0x4e1a,
   NPC: 0x09c0,
   BOND: 0xb0d5,
+  LAYOUT: 0x1a70,
 });
 
 export function seededRandom(seed, salt, ...keys) {

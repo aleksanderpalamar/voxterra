@@ -11,6 +11,7 @@ test('pesos seguem a tabela aprovada, em libras', () => {
     [Item.OAK_WOOD]: 3, [Item.SPRUCE_WOOD]: 3, [Item.ACACIA_WOOD]: 3, [Item.JUNGLE_WOOD]: 3,
     [Item.OAK_LEAVES]: 0.5, [Item.CAMPFIRE]: 5, [Item.TRAINING_DUMMY]: 10, [Item.BAG]: 5,
     [Item.ARCANE_STAFF]: 4, [Item.DRUIDIC_STAFF]: 4, [Item.LONGBOW]: 2, [Item.LONGSWORD]: 3, [Item.BATTLEAXE]: 4, [Item.ARROWS]: 0.05,
+    [Item.PLANKS]: 2, [Item.COBBLESTONE]: 6, [Item.THATCH]: 1, [Item.MUD_BRICK]: 5, [Item.HIDE]: 1,
   });
 });
 

@@ -93,7 +93,7 @@ test('cada espécie tem folhas próprias, vazadas e com nome', () => {
   assert.equal(blockName(BlockType.OAK_WOOD), 'Oak Wood');
 });
 
-test('dá para colocar as quatro madeiras, terra, pedra, folhas, fogueira e boneco de treino', () => {
+test('dá para colocar as quatro madeiras, terra, pedra, folhas, fogueira, boneco e os blocos de construção', () => {
   assert.deepEqual(PLACEABLE_BLOCKS, [
     BlockType.GRASS,
     BlockType.DIRT,
@@ -105,7 +105,20 @@ test('dá para colocar as quatro madeiras, terra, pedra, folhas, fogueira e bone
     BlockType.PERSISTENT_LEAVES,
     BlockType.CAMPFIRE,
     BlockType.TRAINING_DUMMY,
+    BlockType.PLANKS,
+    BlockType.COBBLESTONE,
+    BlockType.THATCH,
+    BlockType.MUD_BRICK,
+    BlockType.HIDE,
   ]);
+});
+
+test('os blocos de construção dos povoados são sólidos e opacos', () => {
+  for (const type of [BlockType.PLANKS, BlockType.COBBLESTONE, BlockType.THATCH, BlockType.MUD_BRICK, BlockType.HIDE]) {
+    assert.equal(isSolidBlock(type), true);
+    assert.equal(isOpaqueBlock(type), true);
+    assert.notEqual(blockName(type), 'Unknown');
+  }
 });
 
 test('a fogueira é um bloco sólido e opaco chamado Campfire', () => {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DebugOverlay, formatDebugLines } from '../src/hud/debugOverlay.js';
+import { DebugOverlay, compassOf, formatDebugLines } from '../src/hud/debugOverlay.js';
 import { Biome } from '../src/world/biomes.js';
 
 const column = { biome: Biome.TAIGA, continentalness: 0.456, climate: { temperature: -0.3456, humidity: 0.1 } };
@@ -21,6 +21,13 @@ test('formatDebugLines mostra a hora e o dia do mundo quando há relógio', () =
   const lines = formatDebugLines({ x: 0, y: 0, z: 0 }, column, { hour: 19.25, day: 3 });
   assert.equal(lines.at(-1), 'Hora: 19:15 · dia 3');
   assert.equal(formatDebugLines({ x: 0, y: 0, z: 0 }, column).length, 6);
+});
+
+test('formatDebugLines aponta o povoado mais próximo com distância e direção', () => {
+  const settlement = { name: 'Brookford', cultureName: 'River Folk', position: { x: 30, y: 40, z: -40 } };
+  const lines = formatDebugLines({ x: 0, y: 0, z: 0 }, column, null, settlement);
+  assert.equal(lines.at(-1), 'Povoado: Brookford (River Folk) · 50 m NE');
+  assert.deepEqual([compassOf(1, 0), compassOf(0, 1), compassOf(-1, 0), compassOf(0, -1)], ['L', 'S', 'O', 'N']);
 });
 
 class FakePanel {
