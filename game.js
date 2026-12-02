@@ -29,6 +29,7 @@ import { createHeldItemFactory } from './src/render/heldItemMesh.js';
 import { CameraRig } from './src/camera/cameraRig.js';
 import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
+import { WorldClock } from './src/time/worldClock.js';
 import { createRespawner } from './src/game/respawner.js';
 import { createExecutor } from './src/workers/createExecutor.js';
 import { loadSavedWorld, openWorldStore } from './src/persistence/openWorldStore.js';
@@ -102,6 +103,8 @@ async function buildGame(context, startScreen) {
   await view.build(start);
   const player = createPlayer(world, saved, start);
   const autosave = new WorldAutosave({ world, store, player, seed, character: saved?.character ?? null, onError: reportError });
+  const clock = WorldClock.fromSaved(saved?.time);
+  autosave.setTimeSource(() => clock.snapshot());
   if (saved === null) await autosave.saveNow();
   saveOnPageExit(window, document, autosave);
   const createItemIcon = createItemIconFactory(document, tiles, TILE_SIZE);
@@ -156,9 +159,10 @@ async function buildGame(context, startScreen) {
     ...characterComponents,
     combat,
     leafDecay: new LeafDecay({ world }),
+    clock,
     targeting: new BlockTargeting(createTargetQuery(world)),
     ...createInput(context.canvas),
-    ...createHudComponents({ document, requireElement, storage: localStorageOrUndefined(), tiles, inspector, world, inventory }),
+    ...createHudComponents({ document, requireElement, storage: localStorageOrUndefined(), tiles, inspector, world, inventory, clock }),
   });
   game.start();
   startGameLoop(window, (elapsed) => {

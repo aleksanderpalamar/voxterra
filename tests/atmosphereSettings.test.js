@@ -26,3 +26,12 @@ test('debaixo da água a névoa fica azul, curta e o céu some', () => {
   assert.equal(settings.skyVisible, false);
   assert.ok(settings.tint.opacity > 0 && settings.tint.opacity < 0.5);
 });
+
+test('à noite a água também escurece, mantendo o tom azul', () => {
+  const day = atmosphereFor(Medium.WATER, air);
+  const night = atmosphereFor(Medium.WATER, { ...air, brightness: 0.35 });
+  assert.ok((night.fogColor & 0xff) < (day.fogColor & 0xff) / 2);
+  assert.ok((night.fogColor & 0xff) > ((night.fogColor >> 16) & 0xff));
+  assert.equal(night.background, night.fogColor);
+  assert.ok((night.tint.color & 0xff) < (day.tint.color & 0xff));
+});

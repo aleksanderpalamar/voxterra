@@ -26,10 +26,20 @@ export class Atmosphere {
     scene.add(camera);
   }
 
+  setAir(color, brightness = 1) {
+    if (color === this.air.color && brightness === this.air.brightness) return;
+    this.air = { ...this.air, color, brightness };
+    this.refresh();
+  }
+
   apply(medium) {
     if (medium === this.medium) return;
     this.medium = medium;
-    const settings = atmosphereFor(medium, this.air);
+    this.refresh();
+  }
+
+  refresh() {
+    const settings = atmosphereFor(this.medium, this.air);
     this.scene.fog.color.setHex(settings.fogColor);
     this.scene.fog.near = settings.near;
     this.scene.fog.far = settings.far;

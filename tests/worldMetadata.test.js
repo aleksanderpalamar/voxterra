@@ -20,8 +20,17 @@ function metadata(overrides = {}) {
 }
 
 test('createWorldMetadata registra seed, jogador, personagem, vida, inventário, versão e horário', () => {
-  assert.deepEqual(metadata(), { version: METADATA_VERSION, seed: 42, player, character: RANGER, survival, inventory, savedAt: 1000 });
+  assert.deepEqual(metadata(), { version: METADATA_VERSION, seed: 42, player, character: RANGER, survival, inventory, time: null, savedAt: 1000 });
   assert.equal(METADATA_VERSION, 5);
+});
+
+test('o horário do mundo é salvo e lido de volta; saves antigos ou inválidos ficam sem horário', () => {
+  assert.equal(parseWorldMetadata(structuredClone(metadata({ time: 4321.5 }))).time, 4321.5);
+  const legacy = structuredClone(metadata());
+  delete legacy.time;
+  assert.equal(parseWorldMetadata(legacy).time, null);
+  assert.equal(parseWorldMetadata(structuredClone(metadata({ time: -5 }))).time, null);
+  assert.equal(parseWorldMetadata({ ...structuredClone(metadata()), time: 'noon' }).time, null);
 });
 
 test('parseWorldMetadata aceita metadados válidos com ou sem personagem, vida e inventário', () => {

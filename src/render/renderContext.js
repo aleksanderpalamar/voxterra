@@ -36,12 +36,12 @@ function createCamera(window) {
 function createOverlay() {
   const scene = new THREE.Scene();
   const rig = new THREE.Group();
-  rig.add(new THREE.AmbientLight(0xffffff, OVERLAY_LIGHT.ambient));
+  const ambient = new THREE.AmbientLight(0xffffff, OVERLAY_LIGHT.ambient);
   const light = new THREE.DirectionalLight(0xffffff, OVERLAY_LIGHT.direct);
   light.position.fromArray(OVERLAY_LIGHT.direction);
-  rig.add(light, light.target);
+  rig.add(ambient, light, light.target);
   scene.add(rig);
-  return { scene, rig };
+  return { scene, rig, lights: { ambient, light } };
 }
 
 export class RenderContext {
@@ -52,9 +52,15 @@ export class RenderContext {
     const overlay = createOverlay();
     this.overlay = overlay.scene;
     this.overlayRig = overlay.rig;
+    this.overlayLights = overlay.lights;
     this.canvas = this.renderer.domElement;
     container.appendChild(this.canvas);
     window.addEventListener('resize', () => this.resize(window.innerWidth, window.innerHeight));
+  }
+
+  setOverlayBrightness(scale) {
+    this.overlayLights.ambient.intensity = OVERLAY_LIGHT.ambient * scale;
+    this.overlayLights.light.intensity = OVERLAY_LIGHT.direct * scale;
   }
 
   followCamera() {

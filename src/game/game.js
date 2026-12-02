@@ -34,6 +34,7 @@ export class Game {
     this.autosave = dependencies.autosave;
     this.characterGate = dependencies.characterGate;
     this.leafDecay = dependencies.leafDecay;
+    this.clock = dependencies.clock;
     this.state = GameState.LOADING;
   }
 
@@ -167,7 +168,9 @@ export class Game {
       this.combat.update(dt);
       this.autosave.update(dt);
       this.leafDecay.update(dt);
+      this.clock.advance(dt);
     }
+    this.view.setTime(this.clock.hour);
     this.player.update(dt, intent);
     this.streamer.update(this.player.position);
     this.refreshTarget();

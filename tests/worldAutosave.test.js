@@ -57,6 +57,15 @@ test('saveNow grava o inventário informado pela fonte de inventário', async ()
   assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).inventory, { ...inventory, kit: KitEdition.CLASS_WEAPON });
 });
 
+test('saveNow grava o horário do mundo informado pela fonte de tempo', async () => {
+  const { store, autosave } = setup();
+  await autosave.saveNow();
+  assert.equal(parseWorldMetadata(await store.loadMetadata()).time, null);
+  autosave.setTimeSource(() => 900);
+  await autosave.saveNow();
+  assert.equal(parseWorldMetadata(await store.loadMetadata()).time, 900);
+});
+
 test('update só salva depois do intervalo configurado', async () => {
   const { world, store, autosave } = setup();
   world.setBlock(1, 1, 1, BlockType.OAK_WOOD);

@@ -46,8 +46,12 @@ function parseStoredInventory(raw) {
   return { ...state, kit: state.kit ?? legacyKit };
 }
 
-export function createWorldMetadata({ seed, player, character, survival, inventory, savedAt = Date.now() }) {
-  return { version: METADATA_VERSION, seed, player, character, survival, inventory, savedAt };
+function parseTime(raw) {
+  return Number.isFinite(raw) && raw >= 0 ? raw : null;
+}
+
+export function createWorldMetadata({ seed, player, character, survival, inventory, time = null, savedAt = Date.now() }) {
+  return { version: METADATA_VERSION, seed, player, character, survival, inventory, time, savedAt };
 }
 
 export function parseWorldMetadata(raw) {
@@ -62,6 +66,7 @@ export function parseWorldMetadata(raw) {
     character: parseStoredCharacter(raw),
     survival: parseStoredSurvival(raw),
     inventory: parseStoredInventory(raw),
+    time: parseTime(raw.time),
     savedAt: raw.savedAt,
   });
 }

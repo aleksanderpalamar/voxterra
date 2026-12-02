@@ -17,6 +17,12 @@ test('formatDebugLines mostra posição, chunk, bioma e clima', () => {
   ]);
 });
 
+test('formatDebugLines mostra a hora e o dia do mundo quando há relógio', () => {
+  const lines = formatDebugLines({ x: 0, y: 0, z: 0 }, column, { hour: 19.25, day: 3 });
+  assert.equal(lines.at(-1), 'Hora: 19:15 · dia 3');
+  assert.equal(formatDebugLines({ x: 0, y: 0, z: 0 }, column).length, 6);
+});
+
 class FakePanel {
   constructor() {
     this.visible = false;

@@ -29,6 +29,10 @@ export class Clouds {
     scene.add(this.mesh);
   }
 
+  setColor(color) {
+    this.mesh.material.color.setHex(color);
+  }
+
   setVisible(visible) {
     this.mesh.visible = visible;
   }

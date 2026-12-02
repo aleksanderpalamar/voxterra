@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { lightSpaceBasis, snapToTexelGrid } from './shadowAlignment.js';
 
-const SUN_DIRECTION = new THREE.Vector3(0.45, 0.82, 0.35).normalize();
 const SUN_DISTANCE = 90;
 const SHADOW_EXTENT = 48;
 const SHADOW_MAP_SIZE = 2048;
@@ -28,19 +27,28 @@ export class Lighting {
     this.ambient = new THREE.AmbientLight(0xffffff, 0.75);
     this.hemisphere = new THREE.HemisphereLight(0xcfe4ff, 0x6a5a44, 0.85);
     this.sun = new THREE.DirectionalLight(0xfff2dc, 2.3);
-    this.shadowBasis = lightSpaceBasis(SUN_DIRECTION);
+    this.direction = new THREE.Vector3(0.45, 0.82, 0.35).normalize();
+    this.shadowBasis = lightSpaceBasis(this.direction);
     configureShadow(this.sun);
     scene.add(this.ambient, this.hemisphere, this.sun, this.sun.target);
   }
 
-  get sunDirection() {
-    return SUN_DIRECTION;
+  setKeyLight(direction, color, intensity) {
+    this.direction.set(direction.x, direction.y, direction.z);
+    this.shadowBasis = lightSpaceBasis(this.direction);
+    this.sun.color.setHex(color);
+    this.sun.intensity = intensity;
+  }
+
+  setFill(ambient, hemisphere) {
+    this.ambient.intensity = ambient;
+    this.hemisphere.intensity = hemisphere;
   }
 
   follow(position) {
     const anchor = this.shadowAnchor(position);
     this.sun.target.position.set(anchor.x, anchor.y, anchor.z);
-    this.sun.position.copy(this.sun.target.position).addScaledVector(SUN_DIRECTION, SUN_DISTANCE);
+    this.sun.position.copy(this.sun.target.position).addScaledVector(this.direction, SUN_DISTANCE);
   }
 
   shadowAnchor(position) {

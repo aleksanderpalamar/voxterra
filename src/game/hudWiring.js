@@ -23,7 +23,7 @@ function createHotbarView({ document, requireElement, tiles }) {
   });
 }
 
-export function createHudComponents({ document, requireElement, storage, tiles, inspector, world, inventory }) {
+export function createHudComponents({ document, requireElement, storage, tiles, inspector, world, inventory, clock }) {
   const createIcon = createBlockIconFactory(document, tiles, TILE_SIZE);
   const hud = new HudView({ fps: requireElement('fps'), selectedBlock: requireElement('selected-block') });
   bindHotbarDisplay({ inventory, hotbarView: createHotbarView({ document, requireElement, tiles }), hud });
@@ -34,7 +34,11 @@ export function createHudComponents({ document, requireElement, storage, tiles, 
       element: requireElement('stats-panel'),
       preference: createStoredFlag(storage, STATS_PANEL_PREFERENCE, true),
     }),
-    debugOverlay: new DebugOverlay(new DebugPanel(requireElement('debug-panel')), (x, z) => inspector.columnAt(x, z)),
+    debugOverlay: new DebugOverlay(
+      new DebugPanel(requireElement('debug-panel')),
+      (x, z) => inspector.columnAt(x, z),
+      () => ({ hour: clock.hour, day: clock.day }),
+    ),
     targetInfo: new TargetInfo(
       new TargetLabel(requireElement('target-block'), document, createIcon),
       ({ x, y, z }) => world.getBlock(x, y, z),

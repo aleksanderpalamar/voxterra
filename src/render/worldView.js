@@ -5,6 +5,7 @@ import { BlockHighlight } from './blockHighlight.js';
 import { ChunkRenderer } from './chunkRenderer.js';
 import { MeshPipeline } from './meshPipeline.js';
 import { Atmosphere } from './atmosphere.js';
+import { DayNightView } from './dayNightView.js';
 import { buildChunkMesh } from './chunkMesher.js';
 import { createChunkTint } from './chunkTint.js';
 import { chunkBounds, chunkCoordinate } from '../world/chunkLayout.js';
@@ -16,9 +17,10 @@ export class WorldView {
     this.source = source;
     const { scene, camera } = context;
     this.lighting = new Lighting(scene);
-    this.sky = new Sky(scene, document, this.lighting.sunDirection);
+    this.sky = new Sky(scene, document);
     this.clouds = new Clouds(scene, seed);
     this.atmosphere = new Atmosphere({ scene, camera, sky: this.sky, clouds: this.clouds });
+    this.dayNight = new DayNightView({ context, lighting: this.lighting, sky: this.sky, clouds: this.clouds, atmosphere: this.atmosphere });
     this.highlight = new BlockHighlight(scene);
     this.chunks = new ChunkRenderer(scene, materials);
     this.meshes = new MeshPipeline({
@@ -47,6 +49,10 @@ export class WorldView {
 
   invalidateBlock(x, z) {
     this.meshes.invalidateBlock(x, z);
+  }
+
+  setTime(hour) {
+    this.dayNight.apply(hour);
   }
 
   update(dt, viewpoint, position, target) {
