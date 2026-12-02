@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { HAND_Y } from '../appearance/avatarSkeleton.js';
 import { createPartMesh, disposePartMesh } from './avatarMeshes.js';
+import { muzzleOf } from './muzzle.js';
 
 const ARM_ID = 'right-arm';
 const ARM_PITCH = 1.7;
@@ -58,6 +59,10 @@ export class FirstPersonArm {
     mesh.position.fromArray(HELD_ITEM.position);
     mesh.rotation.fromArray(HELD_ITEM.rotation);
     this.wrist.add(mesh);
+  }
+
+  muzzle() {
+    return muzzleOf(this.meshes);
   }
 
   update(visible, pose) {

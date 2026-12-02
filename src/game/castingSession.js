@@ -10,7 +10,15 @@ import { ARCANE_RECOVERY_SLOTS, FAVORED_ENEMY_CASTS, castableSpells, spellStats,
 import { SpellSlots } from '../magic/spellSlots.js';
 import { CastingTime, Resolution, SPELLS, Spell } from '../magic/spells.js';
 import { RestKind } from '../survival/rest.js';
+import { WeaponKind, weaponOfItem } from '../combat/weapons.js';
+import { classWeaponOf } from '../inventory/classWeapons.js';
 import { CastOutcome, SPELL_HANDLERS, explodeSphere } from './spellEffects.js';
+
+export const WEAPON_OPTION = 'weapon';
+
+function hasRangedWeapon(character) {
+  return weaponOfItem(classWeaponOf(character.subclass))?.kind === WeaponKind.RANGED;
+}
 
 export const ArcaneRecovery = Object.freeze({ NONE: 'none', AVAILABLE: 'available', USED: 'used' });
 
@@ -21,6 +29,7 @@ export class CastingSession {
     Object.assign(this, { targets, projectiles, roll, clocks, heal, isHurt, onReport, onStatus });
     this.flashes = new AreaFlashes();
     this.spellIds = [];
+    this.options = [];
     this.index = 0;
     this.caster = null;
     this.slots = new SpellSlots(0);
@@ -34,6 +43,7 @@ export class CastingSession {
   prepare(character, stats) {
     const casting = spellcastingOf(character.characterClass);
     this.spellIds = castableSpells(character);
+    this.options = hasRangedWeapon(character) && this.spellIds.length > 0 ? [WEAPON_OPTION, ...this.spellIds] : this.spellIds;
     this.index = 0;
     this.caster = spellStats(stats, character.characterClass);
     this.slots = new SpellSlots(casting?.slots ?? 0);
@@ -46,13 +56,17 @@ export class CastingSession {
     this.publish();
   }
 
+  get selection() {
+    return this.options[this.index] ?? null;
+  }
+
   get active() {
-    return SPELLS[this.spellIds[this.index]] ?? null;
+    return SPELLS[this.selection] ?? null;
   }
 
   cycle() {
-    if (this.spellIds.length === 0) return;
-    this.index = (this.index + 1) % this.spellIds.length;
+    if (this.options.length === 0) return;
+    this.index = (this.index + 1) % this.options.length;
     this.publish();
   }
 
@@ -83,13 +97,13 @@ export class CastingSession {
 
   resolve(spell, clock, ctx) {
     const outcome = SPELL_HANDLERS[spell.resolution](ctx, spell);
-    if (outcome === CastOutcome.PRIMED) {
-      this.primed = spell;
-      this.publish();
+    if (outcome === CastOutcome.NOT_CAST) return;
+    if (outcome === CastOutcome.PRIMED) this.primed = spell;
+    if (outcome === CastOutcome.CAST) {
+      clock.spend();
+      this.pay(spell);
     }
-    if (outcome !== CastOutcome.CAST) return;
-    clock.spend();
-    this.pay(spell);
+    if (this.options[0] === WEAPON_OPTION) this.index = 0;
     this.publish();
   }
 
@@ -174,9 +188,8 @@ export class CastingSession {
   }
 
   status() {
-    const spell = this.active;
-    if (spell === null) return null;
-    return { spell, slots: this.slots.available, maxSlots: this.slots.max, freeMarks: this.freeMarks, concentration: this.concentration.spell, primed: this.primed };
+    if (this.options.length === 0) return null;
+    return { spell: this.active, slots: this.slots.available, maxSlots: this.slots.max, freeMarks: this.freeMarks, concentration: this.concentration.spell, primed: this.primed };
   }
 
   publish() {

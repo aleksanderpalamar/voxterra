@@ -51,6 +51,10 @@ export class CharacterView {
     this.arm.build(rightHandParts(blueprint));
   }
 
+  muzzle(mode) {
+    return mode === CameraMode.FIRST_PERSON ? this.arm.muzzle() : this.avatar.muzzle();
+  }
+
   update(dt, player, mode) {
     const position = { ...player.position };
     this.walkCycle.advance(dt, this.lastPosition === null ? 0 : horizontalDistance(this.lastPosition, position));

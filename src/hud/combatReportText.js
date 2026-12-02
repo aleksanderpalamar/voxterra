@@ -72,7 +72,6 @@ function dartsText({ spell, darts, target }) {
 const REPORT_TEXTS = Object.freeze({
   [CombatReport.ATTACK]: attackText,
   [CombatReport.OUT_OF_REACH]: ({ weapon }) => `Fora do alcance de ${weapon.name} (${weapon.reachFeet} pés)`,
-  [CombatReport.RANGED_WEAPON]: ({ weapon }) => `${weapon.name}: clique direito para atirar`,
   [CombatReport.NO_AMMO]: () => 'Sem flechas',
   [CombatReport.DUMMY_DOWN]: () => 'Boneco derrubado · volta inteiro em 1 minuto',
   [CombatReport.NO_SLOT]: ({ spell }) => `${spell.name}: sem espaços de magia · descanse para recuperar`,

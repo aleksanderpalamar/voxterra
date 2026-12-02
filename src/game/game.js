@@ -5,6 +5,7 @@ import { createKeyActions } from './keyActions.js';
 import { MAX_PHYSICS_STEP } from '../player/movement.js';
 import { appearanceOf } from '../appearance/appearance.js';
 import { PointerActions } from './pointerActions.js';
+import { createViewer } from './viewer.js';
 
 const MOUSE_SENSITIVITY = 0.0022;
 
@@ -55,7 +56,7 @@ export class Game {
     this.mouse.onScroll((direction) => this.inventory.hotbar.cycle(direction));
     this.keyboard.onKeyPressed((code) => this.handleKey(code));
     this.keyActions = createKeyActions({ ...this, openInventory: () => this.openInventory() });
-    this.pointerActions = new PointerActions(this);
+    this.pointerActions = new PointerActions({ ...this, viewer: createViewer(this) });
   }
 
   handleLockChange(lockState) {

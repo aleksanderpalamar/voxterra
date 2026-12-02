@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { HAND_Y, JOINT_PIVOTS, Joint } from '../appearance/avatarSkeleton.js';
 import { createPartMesh, disposePartMesh } from './avatarMeshes.js';
+import { muzzleOf } from './muzzle.js';
 
 const HELD_ITEM_OFFSET = Object.freeze([0, HAND_Y - 0.1, -0.2]);
 const HELD_ITEM_TURN = Math.PI / 2;
@@ -43,6 +44,10 @@ export class PlayerAvatar {
     mesh.position.fromArray(HELD_ITEM_OFFSET);
     mesh.rotation.set(0, HELD_ITEM_TURN, 0);
     this.joints.get(Joint.RIGHT_ARM).add(mesh);
+  }
+
+  muzzle() {
+    return muzzleOf(this.meshes);
   }
 
   update(player, visible, pose) {

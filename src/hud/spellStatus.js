@@ -6,11 +6,12 @@ function slotsText({ slots, maxSlots }) {
 
 export function describeSpellStatus(status) {
   if (status === null) return null;
-  const parts = [`${status.spell.name} (${spellLevelLabel(status.spell)})`, slotsText(status)];
+  const selected = status.spell === null ? 'Flecha (arco)' : `${status.spell.name} (${spellLevelLabel(status.spell)})`;
+  const parts = [selected, slotsText(status)];
   if (status.freeMarks > 0) parts.push(`Hunter’s Mark grátis ${status.freeMarks}`);
   if (status.primed !== null) parts.push(`${status.primed.name} pronto`);
   if (status.concentration !== null) parts.push(`concentrando: ${status.concentration.name}`);
-  parts.push('Q troca · G lança');
+  parts.push('Q troca · clique direito usa');
   return parts.join(' · ');
 }
 

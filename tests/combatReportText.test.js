@@ -31,7 +31,6 @@ test('erro, 1 natural e crítico têm textos e tons próprios', () => {
 
 test('avisos de alcance, arma à distância e boneco derrubado', () => {
   assert.equal(describeReport({ kind: CombatReport.OUT_OF_REACH, weapon: LONGSWORD }).text, 'Fora do alcance de Longsword (5 pés)');
-  assert.equal(describeReport({ kind: CombatReport.RANGED_WEAPON, weapon: LONGBOW }).text, 'Longbow: clique direito para atirar');
   assert.equal(describeReport({ kind: CombatReport.NO_AMMO, weapon: LONGBOW }).text, 'Sem flechas');
   assert.deepEqual(describeReport({ kind: CombatReport.DUMMY_DOWN }), { text: 'Boneco derrubado · volta inteiro em 1 minuto', tone: ReportTone.INFO });
 });

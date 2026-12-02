@@ -43,7 +43,7 @@ const VIEWER = Object.freeze({
 });
 
 function selectSpell(combat, id) {
-  while (combat.casting.active.id !== id) combat.nextSpell();
+  while (combat.casting.active?.id !== id) combat.nextSpell();
 }
 
 function settle(combat, seconds = 1) {
@@ -142,12 +142,14 @@ test('o Druida cura com Cure Wounds: 2d8 + SAB', () => {
 
 test('Hunter’s Mark usa os 2 usos grátis e soma 1d6 de energia nos acertos com arma', () => {
   const { combat, reports } = setup(HUNTER, { held: Item.LONGSWORD, dummies: [{ x: 1, y: 0, z: 0 }], d20s: [15] });
-  assert.equal(combat.casting.active.id, Spell.HUNTERS_MARK);
+  assert.equal(combat.casting.active, null, 'o Patrulheiro começa com a flecha selecionada');
+  selectSpell(combat, Spell.HUNTERS_MARK);
   combat.cast(VIEWER);
+  assert.equal(combat.casting.active, null, 'depois de lançar, volta para a flecha');
   assert.equal(reports[0].kind, CombatReport.MARKED);
   assert.equal(combat.casting.freeMarks, 1);
   assert.equal(combat.casting.slots.available, 2);
-  combat.strike({ position: { x: 1, y: 0, z: 0 } }, VIEWER.bounds());
+  combat.useHeld(VIEWER, { position: { x: 1, y: 0, z: 0 } });
   const attack = reports.at(-1);
   assert.deepEqual(attack.extras.map(({ label, damage }) => [label, damage]), [['Hunter’s Mark', 3]]);
 });
@@ -159,20 +161,29 @@ test('Ensnaring Strike fica pronto, prende no próximo acerto e dá vantagem; da
   assert.equal(reports[0].kind, CombatReport.PRIMED);
   assert.equal(statuses.at(-1).primed.id, Spell.ENSNARING_STRIKE);
   assert.equal(combat.casting.slots.available, 2);
-  combat.strike({ position: { x: 1, y: 0, z: 0 } }, VIEWER.bounds());
+  combat.useHeld(VIEWER, { position: { x: 1, y: 0, z: 0 } });
   assert.match(reports.at(-1).extras[0].note, /preso/);
   assert.equal(combat.casting.slots.available, 1);
   combat.update(1.5);
-  combat.strike({ position: { x: 1, y: 0, z: 0 } }, VIEWER.bounds());
+  combat.useHeld(VIEWER, { position: { x: 1, y: 0, z: 0 } });
   assert.equal(reports.at(-1).result.mode, RollMode.ADVANTAGE);
   combat.casterDamaged(8);
   assert.equal(reports.at(-1).kind, CombatReport.CONCENTRATION_LOST);
   assert.equal(combat.casting.concentration.active, false);
 });
 
+test('o Patrulheiro com o arco: Q escolhe a magia e o clique direito a lança; depois volta a atirar', () => {
+  const { combat, reports } = setup(HUNTER, { held: Item.LONGBOW });
+  selectSpell(combat, Spell.HUNTERS_MARK);
+  combat.useHeld(VIEWER, null);
+  assert.equal(reports[0].kind, CombatReport.MARKED);
+  assert.equal(combat.projectiles.list.length, 0);
+  assert.equal(combat.casting.active, null);
+});
+
 test('o clique direito com cajado lança a magia ativa; o Guerreiro não tem magias', () => {
   const { combat } = setup(WIZARD, { held: Item.ARCANE_STAFF });
-  combat.useHeld(VIEWER);
+  combat.useHeld(VIEWER, null);
   assert.equal(combat.projectiles.list.length, 1);
   const fighter = setup({ ...RANGER, characterClass: CharacterClass.FIGHTER, subclass: 'champion' });
   assert.equal(fighter.combat.casting.active, null);

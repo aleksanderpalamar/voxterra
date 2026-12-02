@@ -1,6 +1,8 @@
 import { Gear } from './classOutfits.js';
 import { HAND_Y, Joint, Surface, part } from './avatarSkeleton.js';
 
+export const MUZZLE_PARTS = Object.freeze(['staff-orb', 'staff-leaves', 'bow-grip']);
+
 const WOOD_COLOR = 0x7a5232;
 const DARK_WOOD_COLOR = 0x4f3520;
 const STEEL_COLOR = 0xc7ccd4;

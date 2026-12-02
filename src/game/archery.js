@@ -1,11 +1,12 @@
 import { CombatReport } from '../combat/combatReport.js';
+import { launchPath } from '../combat/launchPath.js';
 import { ImpactKind } from '../combat/projectiles.js';
 import { RollMode } from '../combat/rolls.js';
 import { attackProfile } from '../combat/weaponAttack.js';
 import { Item } from '../inventory/items.js';
 import { feetToBlocks } from '../world/scale.js';
 
-export const ARROW_FLIGHT = Object.freeze({ speed: 40, gravity: 8, muzzle: 0.4 });
+export const ARROW_FLIGHT = Object.freeze({ speed: 40, gravity: 8 });
 export const PayloadKind = Object.freeze({ ARROW: 'arrow', SPELL: 'spell' });
 
 const RECOVERY_DIE = 2;
@@ -32,9 +33,15 @@ export class Archery {
 
   fire(weapon, attacker, viewer) {
     this.inventory.spend(Item.ARROWS);
-    const direction = viewer.lookDirection();
+    const { origin, direction } = launchPath({
+      eye: viewer.eyePosition(),
+      look: viewer.lookDirection(),
+      muzzle: viewer.muzzle?.() ?? null,
+      maxDistance: feetToBlocks(weapon.range.normalFeet),
+      isSolidAt: this.targets.isSolidAt,
+    });
     this.projectiles.launch({
-      origin: offset(viewer.eyePosition(), direction, ARROW_FLIGHT.muzzle),
+      origin,
       direction,
       speed: ARROW_FLIGHT.speed,
       gravity: ARROW_FLIGHT.gravity,

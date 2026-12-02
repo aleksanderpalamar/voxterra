@@ -1,6 +1,7 @@
 import { Ability } from '../character/abilities.js';
 import { coneArea, cubeArea, sphereArea } from '../combat/areas.js';
 import { CombatReport } from '../combat/combatReport.js';
+import { launchPath } from '../combat/launchPath.js';
 import { withinReach } from '../combat/reach.js';
 import { RollMode, rollDice } from '../combat/rolls.js';
 import { rollSave, saveDamage } from '../combat/savingThrow.js';
@@ -16,23 +17,26 @@ export const CastOutcome = Object.freeze({
   NOT_CAST: 'not-cast',
 });
 
-export const SPELL_FLIGHT = Object.freeze({ speed: 30, muzzle: 0.4, dartSpread: 0.04 });
+export const SPELL_FLIGHT = Object.freeze({ speed: 30, dartSpread: 0.04 });
 const DUMMY_SAVE_BONUS = 0;
 const BODY_CENTER = 0.9;
 const AIM_REACH = 6;
 
-function ahead(point, direction, distance) {
-  return { x: point.x + direction.x * distance, y: point.y + direction.y * distance, z: point.z + direction.z * distance };
-}
-
 export function launchSpell(ctx, spell, extra = {}) {
-  const direction = extra.direction ?? ctx.viewer.lookDirection();
+  const maxDistance = feetToBlocks(spell.rangeFeet);
+  const { origin, direction } = launchPath({
+    eye: ctx.viewer.eyePosition(),
+    look: ctx.viewer.lookDirection(),
+    muzzle: ctx.viewer.muzzle?.() ?? null,
+    maxDistance,
+    isSolidAt: ctx.targets.isSolidAt,
+  });
   ctx.projectiles.launch({
-    origin: ahead(ctx.viewer.eyePosition(), direction, SPELL_FLIGHT.muzzle),
-    direction,
+    origin,
+    direction: { ...direction, y: direction.y + (extra.spread ?? 0) },
     speed: SPELL_FLIGHT.speed,
     gravity: 0,
-    maxDistance: feetToBlocks(spell.rangeFeet),
+    maxDistance,
     payload: { kind: PayloadKind.SPELL, spell, caster: ctx.caster, color: spell.color, visualOnly: extra.visualOnly ?? false },
   });
 }
@@ -73,11 +77,7 @@ function castDarts(ctx, spell) {
   if (target === null) return CastOutcome.NOT_CAST;
   const darts = Array.from({ length: spell.darts }, () => rollDice(ctx.roll, spell.damage));
   const total = darts.reduce((sum, value) => sum + value, 0);
-  const look = ctx.viewer.lookDirection();
-  darts.forEach((_, index) => launchSpell(ctx, spell, {
-    visualOnly: true,
-    direction: { ...look, y: look.y + (index - 1) * SPELL_FLIGHT.dartSpread },
-  }));
+  darts.forEach((_, index) => launchSpell(ctx, spell, { visualOnly: true, spread: (index - 1) * SPELL_FLIGHT.dartSpread }));
   ctx.report({ kind: CombatReport.DARTS, spell, darts, target: ctx.targets.damage(target, total) });
   return CastOutcome.CAST;
 }

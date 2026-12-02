@@ -31,6 +31,8 @@ export class DummyTargets {
     this.effects = effects;
   }
 
+  isSolidAt = (x, y, z) => isSolidBlock(this.world.getBlock(x, y, z));
+
   isDummy({ x, y, z }) {
     return this.world.getBlock(x, y, z) === BlockType.TRAINING_DUMMY;
   }
@@ -57,7 +59,7 @@ export class DummyTargets {
   }
 
   aimed(eye, direction, maxBlocks) {
-    const hit = raycastVoxels(eye, direction, maxBlocks, (x, y, z) => isSolidBlock(this.world.getBlock(x, y, z)));
+    const hit = raycastVoxels(eye, direction, maxBlocks, this.isSolidAt);
     return hit !== null && this.isDummy(hit.position) ? hit.position : null;
   }
 

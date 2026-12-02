@@ -51,18 +51,26 @@ export class CombatSession {
     return this.attacker === null ? null : weaponOfItem(this.inventory.heldItem());
   }
 
-  strike(target, body) {
+  useHeld(viewer, target) {
     const weapon = this.heldWeapon();
-    if (weapon === null || !this.targets.isDummy(target.position)) return ActionResult.NONE;
-    this.resolveStrike(weapon, target.position, body);
+    if (weapon === null) return ActionResult.NONE;
+    if (isSpellcastingFocus(this.inventory.heldItem())) this.cast(viewer);
+    else if (weapon.kind === WeaponKind.RANGED) this.useRanged(weapon, viewer);
+    else this.strike(weapon, target, viewer.bounds());
     return ActionResult.HANDLED;
   }
 
-  resolveStrike(weapon, position, body) {
-    if (weapon.kind !== WeaponKind.MELEE) {
-      this.onReport({ kind: CombatReport.RANGED_WEAPON, weapon });
+  useRanged(weapon, viewer) {
+    if (this.casting.active !== null) {
+      this.cast(viewer);
       return;
     }
+    this.shoot(weapon, viewer);
+  }
+
+  strike(weapon, target, body) {
+    if (target === null || !this.targets.isDummy(target.position)) return;
+    const { position } = target;
     if (!withinReach(body, blockBox(position.x, position.y, position.z), weapon.reachFeet)) {
       this.onReport({ kind: CombatReport.OUT_OF_REACH, weapon });
       return;
@@ -76,22 +84,12 @@ export class CombatSession {
     this.onReport({ kind: CombatReport.ATTACK, weapon, ...this.targets.attack(profile, position) });
   }
 
-  shoot(viewer) {
-    const weapon = this.heldWeapon();
-    if (weapon === null || weapon.kind !== WeaponKind.RANGED) return ActionResult.NONE;
+  shoot(weapon, viewer) {
     if (!this.archery.hasArrows()) {
       this.onReport({ kind: CombatReport.NO_AMMO, weapon });
-      return ActionResult.HANDLED;
+      return;
     }
     if (this.clock.spend()) this.archery.fire(weapon, this.attacker, viewer);
-    return ActionResult.HANDLED;
-  }
-
-  useHeld(viewer) {
-    if (this.shoot(viewer) === ActionResult.HANDLED) return ActionResult.HANDLED;
-    if (!isSpellcastingFocus(this.inventory.heldItem())) return ActionResult.NONE;
-    this.cast(viewer);
-    return ActionResult.HANDLED;
   }
 
   cast(viewer) {

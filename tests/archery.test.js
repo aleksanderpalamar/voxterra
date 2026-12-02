@@ -29,7 +29,7 @@ function setup({ arrows = 20, rolls = [], dummyX = 10, wall = false, held = Item
   return { combat, inventory, reports, drops, sides };
 }
 
-const VIEWER = Object.freeze({ eyePosition: () => ({ x: 0.5, y: 0.5, z: 0.5 }), lookDirection: () => ({ x: 1, y: 0, z: 0 }) });
+const VIEWER = Object.freeze({ eyePosition: () => ({ x: 0.5, y: 0.5, z: 0.5 }), lookDirection: () => ({ x: 1, y: 0, z: 0 }), bounds: () => ({ minX: 0.2, minY: 0, minZ: 0.2, maxX: 0.8, maxY: 1.8, maxZ: 0.8 }) });
 
 function fly(combat, seconds) {
   for (let t = 0; t < seconds; t += 0.02) combat.update(0.02);
@@ -37,7 +37,7 @@ function fly(combat, seconds) {
 
 test('o arco gasta uma flecha e o acerto usa DES 17 (+3) + proficiência 2 contra a CA do boneco', () => {
   const { combat, inventory, reports, drops } = setup({ rolls: [8, 6, 1] });
-  assert.equal(combat.shoot(VIEWER), ActionResult.HANDLED);
+  assert.equal(combat.useHeld(VIEWER, null), ActionResult.HANDLED);
   assert.equal(inventory.arrows, 19);
   assert.equal(combat.projectiles.list.length, 1);
   fly(combat, 1);
@@ -53,14 +53,14 @@ test('o arco gasta uma flecha e o acerto usa DES 17 (+3) + proficiência 2 contr
 
 test('metade das flechas se perde: no d2 = 2 a flecha some', () => {
   const { combat, drops } = setup({ rolls: [8, 6, 2] });
-  combat.shoot(VIEWER);
+  combat.useHeld(VIEWER, null);
   fly(combat, 1);
   assert.equal(drops.length, 0);
 });
 
 test('além do alcance normal de 150 pés (~46 blocos), o ataque tem desvantagem', () => {
   const { combat, reports, sides } = setup({ dummyX: 60, wall: true, rolls: [15, 9, 6, 1] });
-  combat.shoot({ ...VIEWER, eyePosition: () => ({ x: 0.5, y: 40, z: 0.5 }) });
+  combat.useHeld({ ...VIEWER, eyePosition: () => ({ x: 0.5, y: 40, z: 0.5 }) }, null);
   fly(combat, 3);
   assert.equal(reports.length, 1);
   assert.equal(reports[0].result.mode, RollMode.DISADVANTAGE);
@@ -68,18 +68,19 @@ test('além do alcance normal de 150 pés (~46 blocos), o ataque tem desvantagem
   assert.deepEqual(sides.slice(0, 2), [20, 20]);
 });
 
-test('sem flechas avisa; uma flecha por 1,5 s; espada no clique direito não atira', () => {
+test('sem flechas avisa; uma flecha por 1,5 s; a espada no clique direito não atira', () => {
   const empty = setup({ arrows: 0 });
-  assert.equal(empty.combat.shoot(VIEWER), ActionResult.HANDLED);
+  assert.equal(empty.combat.useHeld(VIEWER, null), ActionResult.HANDLED);
   assert.equal(empty.reports[0].kind, CombatReport.NO_AMMO);
   const quick = setup();
-  quick.combat.shoot(VIEWER);
-  quick.combat.shoot(VIEWER);
+  quick.combat.useHeld(VIEWER, null);
+  quick.combat.useHeld(VIEWER, null);
   assert.equal(quick.inventory.arrows, 19);
   const sword = setup({ held: Item.LONGSWORD, character: { ...RANGER, characterClass: CharacterClass.FIGHTER, subclass: 'champion' } });
-  assert.equal(sword.combat.shoot(VIEWER), ActionResult.NONE);
+  sword.combat.useHeld(VIEWER, null);
+  assert.equal(sword.combat.projectiles.list.length, 0);
 });
 
 test('a flecha voa com a velocidade e a gravidade definidas', () => {
-  assert.deepEqual({ ...ARROW_FLIGHT }, { speed: 40, gravity: 8, muzzle: 0.4 });
+  assert.deepEqual({ ...ARROW_FLIGHT }, { speed: 40, gravity: 8 });
 });

@@ -21,7 +21,8 @@ test('o resumo de cada magia vem dos dados do SRD', () => {
 test('a barra de magia mostra a magia ativa, os espaços e os atalhos', () => {
   assert.equal(describeSpellStatus(null), null);
   const status = { spell: SPELLS[Spell.HUNTERS_MARK], slots: 1, maxSlots: 2, freeMarks: 2, concentration: SPELLS[Spell.HUNTERS_MARK], primed: null };
-  assert.equal(describeSpellStatus(status), 'Hunter’s Mark (nível 1) · espaços ●○ · Hunter’s Mark grátis 2 · concentrando: Hunter’s Mark · Q troca · G lança');
+  assert.equal(describeSpellStatus(status), 'Hunter’s Mark (nível 1) · espaços ●○ · Hunter’s Mark grátis 2 · concentrando: Hunter’s Mark · Q troca · clique direito usa');
+  assert.match(describeSpellStatus({ ...status, spell: null }), /^Flecha \(arco\) · espaços ●○/);
 });
 
 test('relatos de magia: ataque, área, dardos, cura e falta de espaço', () => {
