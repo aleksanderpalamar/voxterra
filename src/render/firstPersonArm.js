@@ -40,7 +40,6 @@ export class FirstPersonArm {
     this.wrist.rotation.set(wristTilt(parts) - ARM_PITCH, 0, 0);
     this.meshes = parts.map((part) => {
       const mesh = createPartMesh(part);
-      mesh.castShadow = false;
       if (part.id === ARM_ID) {
         this.shoulder.add(mesh);
         return mesh;
@@ -55,7 +54,6 @@ export class FirstPersonArm {
     this.heldItem?.removeFromParent();
     this.heldItem = mesh;
     if (mesh === null) return;
-    mesh.castShadow = false;
     mesh.position.fromArray(HELD_ITEM.position);
     mesh.rotation.fromArray(HELD_ITEM.rotation);
     this.wrist.add(mesh);

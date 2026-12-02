@@ -9,8 +9,7 @@ export function overlayBrightness(ambient) {
 }
 
 export class DayNightView {
-  constructor({ context, lighting, sky, clouds, atmosphere }) {
-    this.context = context;
+  constructor({ lighting, sky, clouds, atmosphere }) {
     this.lighting = lighting;
     this.sky = sky;
     this.clouds = clouds;
@@ -19,13 +18,11 @@ export class DayNightView {
 
   apply(hour) {
     const palette = skyAt(hour);
-    this.lighting.setKeyLight(keyLightDirection(hour), palette.lightColor, palette.lightIntensity);
-    this.lighting.setFill(palette.ambient, palette.hemisphere);
+    this.lighting.setSun(keyLightDirection(hour), palette.lightColor, palette.lightIntensity);
+    this.lighting.setSky(palette);
     this.sky.setColors(palette.zenith, palette.horizon);
     this.sky.setBodies(sunDirection(hour), moonDirection(hour), palette.stars);
     this.clouds.setColor(palette.clouds);
-    const brightness = overlayBrightness(palette.ambient);
-    this.atmosphere.setAir(palette.horizon, brightness);
-    this.context.setOverlayBrightness(brightness);
+    this.atmosphere.setAir(palette.horizon, overlayBrightness(palette.ambient));
   }
 }

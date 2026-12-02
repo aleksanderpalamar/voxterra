@@ -7,6 +7,7 @@ import { appearanceOf } from '../appearance/appearance.js';
 import { PointerActions } from './pointerActions.js';
 import { createViewer } from './viewer.js';
 import { ScreenExit, inventoryOverlay } from './screenOverlay.js';
+import { shadowCasters } from '../lighting/shadowCasters.js';
 
 const MOUSE_SENSITIVITY = 0.0022;
 
@@ -181,6 +182,7 @@ export class Game {
     this.targetInfo.update(this.targeting.current);
     this.characterView.update(dt, this.player, this.cameraRig.mode);
     this.residents.update(dt, this.residentContext());
+    this.view.castShadows(shadowCasters(this.player, this.residents.visibleAgents()));
     this.view.update(dt, this.cameraRig.viewpoint(this.player), this.player.position, this.targeting.current);
     this.view.render();
     this.debugOverlay.update(this.player.position);

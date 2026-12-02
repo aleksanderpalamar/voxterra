@@ -1,4 +1,3 @@
-import { Lighting } from './lighting.js';
 import { Sky } from './sky.js';
 import { Clouds } from './clouds.js';
 import { BlockHighlight } from './blockHighlight.js';
@@ -12,15 +11,15 @@ import { chunkBounds, chunkCoordinate } from '../world/chunkLayout.js';
 import { mediumAt } from '../world/fluids.js';
 
 export class WorldView {
-  constructor({ context, document, source, height, materials, tileUv, sampleClimate, seed, mesher, onError }) {
+  constructor({ context, document, source, height, materials, tileUv, sampleClimate, seed, mesher, lighting, onError }) {
     this.context = context;
     this.source = source;
     const { scene, camera } = context;
-    this.lighting = new Lighting(scene);
+    this.lighting = lighting;
     this.sky = new Sky(scene, document);
     this.clouds = new Clouds(scene, seed);
     this.atmosphere = new Atmosphere({ scene, camera, sky: this.sky, clouds: this.clouds });
-    this.dayNight = new DayNightView({ context, lighting: this.lighting, sky: this.sky, clouds: this.clouds, atmosphere: this.atmosphere });
+    this.dayNight = new DayNightView({ lighting: this.lighting, sky: this.sky, clouds: this.clouds, atmosphere: this.atmosphere });
     this.highlight = new BlockHighlight(scene);
     this.chunks = new ChunkRenderer(scene, materials);
     this.meshes = new MeshPipeline({
@@ -41,14 +40,21 @@ export class WorldView {
 
   handleChunkLoaded(chunkX, chunkZ) {
     this.meshes.handleChunkLoaded(chunkX, chunkZ);
+    this.lighting.markChunk(chunkX, chunkZ);
   }
 
   handleChunkUnloaded(chunkX, chunkZ) {
     this.meshes.handleChunkUnloaded(chunkX, chunkZ);
+    this.lighting.markChunk(chunkX, chunkZ);
   }
 
   invalidateBlock(x, z) {
     this.meshes.invalidateBlock(x, z);
+    this.lighting.markColumn(x, z);
+  }
+
+  castShadows(boxes) {
+    this.lighting.setCasters(boxes);
   }
 
   setTime(hour) {
@@ -62,7 +68,7 @@ export class WorldView {
     camera.rotation.set(viewpoint.pitch, viewpoint.yaw, 0);
     this.atmosphere.apply(mediumAt(this.source.getBlock, eye.x, eye.y, eye.z));
     this.meshes.update(chunkCoordinate(position.x), chunkCoordinate(position.z));
-    this.lighting.follow(position);
+    this.lighting.update(position);
     this.sky.follow(camera.position);
     this.clouds.update(dt, camera.position);
     this.updateHighlight(target);
@@ -77,6 +83,7 @@ export class WorldView {
   }
 
   render() {
+    this.lighting.trace();
     this.context.render();
   }
 }

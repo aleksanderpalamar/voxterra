@@ -9,6 +9,9 @@ import { WorldView } from '../render/worldView.js';
 import { createTileUvLookup } from '../render/blockTiles.js';
 import { TILE_SIZE } from '../render/tilePainters.js';
 import { createAtlasTexture, createBlockMaterial, createWaterMaterial } from '../render/textureAtlas.js';
+import { RayLighting } from '../render/raytracing/rayLighting.js';
+import { createTileAlbedo } from '../render/raytracing/tileAlbedo.js';
+import { createVoxelPalette } from '../lighting/voxelPalette.js';
 import { AsyncChunkGenerator } from '../workers/asyncChunkGenerator.js';
 import { AsyncChunkMesher } from '../workers/asyncChunkMesher.js';
 import { ClimateSampler } from '../world/climate.js';
@@ -18,16 +21,25 @@ import { WORLD_ORIGIN } from '../world/worldOrigin.js';
 export function createWorldView({ context, document, world, tiles, seed, executor, onError }) {
   const texture = createAtlasTexture(tiles, TILE_SIZE);
   const climate = new ClimateSampler(seed);
+  const materials = { solid: createBlockMaterial(texture), water: createWaterMaterial(texture) };
+  const lighting = new RayLighting({
+    context,
+    height: WORLD_HEIGHT,
+    palette: createVoxelPalette(createTileAlbedo(tiles)),
+    chunkBlocks: (chunkX, chunkZ) => world.getChunk(chunkX, chunkZ)?.blocks ?? null,
+  });
+  Object.values(materials).forEach((material) => lighting.adoptTerrain(material));
   const view = new WorldView({
     context,
     document,
     source: createRenderSource(world),
     height: WORLD_HEIGHT,
-    materials: { solid: createBlockMaterial(texture), water: createWaterMaterial(texture) },
+    materials,
     tileUv: createTileUvLookup(),
     sampleClimate: (x, z) => climate.sample(x, z),
     seed,
     mesher: new AsyncChunkMesher(executor, world, seed),
+    lighting,
     onError,
   });
   world.onBlockChanged((x, _y, z) => view.invalidateBlock(x, z));

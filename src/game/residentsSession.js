@@ -13,18 +13,20 @@ export class ResidentsSession {
 
   update(dt, { inWorld, playing, player, hour, blockTarget }) {
     if (inWorld) this.simulation.update(dt, player.position, hour);
-    const agents = this.simulation.active;
-    this.view.update(dt, agents);
-    this.focused = playing ? this.lookedAt(agents, player, blockTarget) : null;
+    this.view.update(dt, this.simulation.active);
+    this.focused = playing ? this.lookedAt(player, blockTarget) : null;
     this.label.update(this.focused);
+  }
+
+  visibleAgents() {
+    return this.simulation.active.filter((agent) => agent.presence === Presence.VISIBLE);
   }
 
   lookedAtNow() {
     return this.focused;
   }
 
-  lookedAt(agents, player, blockTarget) {
-    const awake = agents.filter((agent) => agent.presence === Presence.VISIBLE);
-    return pickResident(awake, player.eyePosition(), player.lookDirection(), blockTarget?.distance ?? Infinity);
+  lookedAt(player, blockTarget) {
+    return pickResident(this.visibleAgents(), player.eyePosition(), player.lookDirection(), blockTarget?.distance ?? Infinity);
   }
 }

@@ -8,14 +8,11 @@ export const SKY_COLORS = Object.freeze({
 const FOG_NEAR_RATIO = 0.375;
 const CAMERA_SETTINGS = Object.freeze({ fov: 75, near: 0.05, far: 600 });
 const MAX_PIXEL_RATIO = 2;
-const OVERLAY_LIGHT = Object.freeze({ ambient: 0.75, direct: 0.9, direction: [0.4, 1, 0.6] });
 
 function createRenderer(window) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   return renderer;
 }
 
@@ -36,12 +33,8 @@ function createCamera(window) {
 function createOverlay() {
   const scene = new THREE.Scene();
   const rig = new THREE.Group();
-  const ambient = new THREE.AmbientLight(0xffffff, OVERLAY_LIGHT.ambient);
-  const light = new THREE.DirectionalLight(0xffffff, OVERLAY_LIGHT.direct);
-  light.position.fromArray(OVERLAY_LIGHT.direction);
-  rig.add(ambient, light, light.target);
   scene.add(rig);
-  return { scene, rig, lights: { ambient, light } };
+  return { scene, rig };
 }
 
 export class RenderContext {
@@ -52,15 +45,9 @@ export class RenderContext {
     const overlay = createOverlay();
     this.overlay = overlay.scene;
     this.overlayRig = overlay.rig;
-    this.overlayLights = overlay.lights;
     this.canvas = this.renderer.domElement;
     container.appendChild(this.canvas);
     window.addEventListener('resize', () => this.resize(window.innerWidth, window.innerHeight));
-  }
-
-  setOverlayBrightness(scale) {
-    this.overlayLights.ambient.intensity = OVERLAY_LIGHT.ambient * scale;
-    this.overlayLights.light.intensity = OVERLAY_LIGHT.direct * scale;
   }
 
   followCamera() {

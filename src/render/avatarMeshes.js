@@ -6,7 +6,6 @@ export function createPartMesh(part) {
   mesh.position.fromArray(part.position);
   mesh.rotation.fromArray(part.rotation);
   mesh.name = part.id;
-  mesh.castShadow = true;
   return mesh;
 }
 

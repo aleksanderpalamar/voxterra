@@ -17,8 +17,6 @@ export function createHeldItemFactory(createIcon) {
   };
   return (item) => {
     if (item === null) return null;
-    const mesh = new THREE.Mesh(geometry, materialFor(item));
-    mesh.castShadow = true;
-    return mesh;
+    return new THREE.Mesh(geometry, materialFor(item));
   };
 }

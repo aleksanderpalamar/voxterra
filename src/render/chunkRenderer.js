@@ -13,12 +13,9 @@ function createGeometry(meshData) {
   return geometry;
 }
 
-function createLayerMesh(meshData, material, castShadow) {
+function createLayerMesh(meshData, material) {
   if (meshData.indices.length === 0) return null;
-  const mesh = new THREE.Mesh(createGeometry(meshData), material);
-  mesh.castShadow = castShadow;
-  mesh.receiveShadow = true;
-  return mesh;
+  return new THREE.Mesh(createGeometry(meshData), material);
 }
 
 export class ChunkRenderer {
@@ -35,8 +32,8 @@ export class ChunkRenderer {
   apply(chunkX, chunkZ, meshData) {
     this.remove(chunkX, chunkZ);
     const layers = [
-      createLayerMesh(meshData.solid, this.materials.solid, true),
-      createLayerMesh(meshData.water, this.materials.water, false),
+      createLayerMesh(meshData.solid, this.materials.solid),
+      createLayerMesh(meshData.water, this.materials.water),
     ].filter((mesh) => mesh !== null);
     if (layers.length === 0) return;
     layers.forEach((mesh) => this.scene.add(mesh));
