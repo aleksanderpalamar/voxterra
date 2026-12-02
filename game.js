@@ -22,7 +22,9 @@ import { StashMarkers } from './src/render/stashMarkers.js';
 import { DroppedItemsView } from './src/render/droppedItemsView.js';
 import { CharacterView } from './src/render/characterView.js';
 import { ProjectilesView } from './src/render/projectilesView.js';
-import { AreaFlashesView } from './src/render/areaFlashesView.js';
+import { ParticlesView } from './src/render/particlesView.js';
+import { LightningView } from './src/render/lightningView.js';
+import { EffectDirector } from './src/effects/effectDirector.js';
 import { createHeldItemFactory } from './src/render/heldItemMesh.js';
 import { CameraRig } from './src/camera/cameraRig.js';
 import { startGameLoop } from './src/game/gameLoop.js';
@@ -43,6 +45,8 @@ const Message = Object.freeze({
   WEBGL_UNAVAILABLE: 'WebGL não está disponível neste navegador.',
   WORLD_FAILED: 'Não foi possível gerar o mundo. Recarregue a página.',
 });
+
+const MAX_EFFECT_STEP = 0.05;
 
 function requireElement(id) {
   const element = document.getElementById(id);
@@ -133,9 +137,11 @@ async function buildGame(context, startScreen) {
     inventory,
     respawn: createRespawner({ world, streamer, inspector, player }),
   });
-  const { combat } = createCombatComponents({ window, requireElement, world, inventory, characterSession: characterComponents.characterSession, onSwing: (style) => characterView.swing(style), random: Math.random });
+  const effects = new EffectDirector();
+  const { combat } = createCombatComponents({ window, requireElement, world, inventory, characterSession: characterComponents.characterSession, onSwing: (style) => characterView.swing(style), onVisual: (event) => effects.emit(event), random: Math.random });
   const projectilesView = new ProjectilesView(context.scene);
-  const areaFlashesView = new AreaFlashesView(context.scene);
+  const particlesView = new ParticlesView(context);
+  const lightningView = new LightningView(context.scene);
   const game = new Game({
     world,
     player,
@@ -159,7 +165,10 @@ async function buildGame(context, startScreen) {
     game.frame(elapsed);
     droppedItemsView.update(elapsed, inventory.droppedItems.list);
     projectilesView.update(combat.projectiles.list);
-    areaFlashesView.update(combat.casting.flashes.list);
+    effects.trail(combat.projectiles.list, Math.min(elapsed, MAX_EFFECT_STEP));
+    effects.update(Math.min(elapsed, MAX_EFFECT_STEP));
+    particlesView.update(effects.particles.list);
+    lightningView.update(effects.bolts);
   });
 }
 

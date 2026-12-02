@@ -4,7 +4,7 @@ import { CombatReport } from '../combat/combatReport.js';
 import { ImpactKind } from '../combat/projectiles.js';
 import { AttackOutcome, RollMode, rollDice } from '../combat/rolls.js';
 import { concentrationDC, rollSave } from '../combat/savingThrow.js';
-import { AreaFlashes } from '../magic/areaFlashes.js';
+import { VisualKind } from '../effects/effectDirector.js';
 import { Concentration } from '../magic/concentration.js';
 import { ARCANE_RECOVERY_SLOTS, FAVORED_ENEMY_CASTS, castableSpells, spellStats, spellcastingOf } from '../magic/spellcasting.js';
 import { SpellSlots } from '../magic/spellSlots.js';
@@ -25,9 +25,8 @@ export const ArcaneRecovery = Object.freeze({ NONE: 'none', AVAILABLE: 'availabl
 const DUMMY_STRENGTH_SAVE = 0;
 
 export class CastingSession {
-  constructor({ targets, projectiles, roll, clocks, heal = () => 0, isHurt = () => true, onReport = () => {}, onStatus = () => {}, onCast = () => {} }) {
-    Object.assign(this, { targets, projectiles, roll, clocks, heal, isHurt, onReport, onStatus, onCast });
-    this.flashes = new AreaFlashes();
+  constructor({ targets, projectiles, roll, clocks, heal = () => 0, isHurt = () => true, onReport = () => {}, onStatus = () => {}, onCast = () => {}, onVisual = () => {} }) {
+    Object.assign(this, { targets, projectiles, roll, clocks, heal, isHurt, onReport, onStatus, onCast, onVisual });
     this.spellIds = [];
     this.options = [];
     this.index = 0;
@@ -110,7 +109,7 @@ export class CastingSession {
 
   context(viewer = null, body = null) {
     return {
-      viewer, body, caster: this.caster, targets: this.targets, projectiles: this.projectiles, roll: this.roll, flashes: this.flashes,
+      viewer, body, caster: this.caster, targets: this.targets, projectiles: this.projectiles, roll: this.roll, visual: this.onVisual,
       report: this.onReport, heal: this.heal, isHurt: this.isHurt,
       concentrate: (spell, target) => this.concentration.begin(spell, target),
       isRestrained: (position) => this.concentration.holds(Spell.ENSNARING_STRIKE, position),
@@ -119,6 +118,7 @@ export class CastingSession {
 
   impact({ kind, projectile, block }) {
     const { spell, caster, visualOnly } = projectile.payload;
+    if (spell.resolution !== Resolution.SAVE_SPHERE) this.onVisual({ kind: VisualKind.IMPACT, spell: spell.id, at: { ...projectile.position } });
     if (visualOnly) return;
     if (spell.resolution === Resolution.SAVE_SPHERE) {
       explodeSphere(this.context(), spell, projectile.position);
@@ -150,7 +150,10 @@ export class CastingSession {
     this.primed = null;
     this.pay(spell);
     const save = rollSave(this.roll, DUMMY_STRENGTH_SAVE, this.caster.saveDC);
-    if (!save.success) this.concentration.begin(spell, position);
+    if (!save.success) {
+      this.concentration.begin(spell, position);
+      this.onVisual({ kind: VisualKind.ENSNARE, spell: spell.id, target: position });
+    }
     this.publish();
     return { label: spell.name, note: save.success ? `resistiu (${save.total} vs CD ${save.dc})` : `preso! (${save.total} vs CD ${save.dc})` };
   }
@@ -184,7 +187,6 @@ export class CastingSession {
   update(dt) {
     const wasConcentrating = this.concentration.active;
     this.concentration.update(dt);
-    this.flashes.update(dt);
     if (wasConcentrating && !this.concentration.active) this.publish();
   }
 

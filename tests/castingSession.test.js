@@ -21,6 +21,7 @@ function setup(character, { dummies = [{ x: 3, y: 0, z: 0 }], d20s = [], held = 
   const queue = [...d20s];
   const roll = (sides) => (sides === 20 ? queue.shift() ?? 10 : Math.ceil(sides / 2));
   const reports = [];
+  const visuals = [];
   const statuses = [];
   const healed = [];
   const inventory = { held, heldItem() { return this.held; }, count: () => 0, spend() {}, droppedItems: { drop() {} } };
@@ -30,9 +31,10 @@ function setup(character, { dummies = [{ x: 3, y: 0, z: 0 }], d20s = [], held = 
     isHurt: () => hurt,
     onReport: (report) => reports.push(report),
     onSpellStatus: (status) => statuses.push(status),
+    onVisual: (event) => visuals.push(event),
   });
   combat.arm(character);
-  return { combat, reports, statuses, healed, inventory };
+  return { combat, reports, statuses, healed, inventory, visuals };
 }
 
 const VIEWER = Object.freeze({
@@ -92,7 +94,7 @@ test('descanso curto: Arcane Recovery devolve 1 espaço uma vez; descanso longo 
 });
 
 test('Thunderwave pega o boneco no cubo à frente; quem resiste leva metade', () => {
-  const { combat, reports } = setup(WIZARD, { dummies: [{ x: 2, y: 0, z: 0 }, { x: -3, y: 0, z: 0 }], d20s: [15] });
+  const { combat, reports, visuals } = setup(WIZARD, { dummies: [{ x: 2, y: 0, z: 0 }, { x: -3, y: 0, z: 0 }], d20s: [15] });
   selectSpell(combat, Spell.THUNDERWAVE);
   combat.cast(VIEWER);
   const [report] = reports;
@@ -100,7 +102,7 @@ test('Thunderwave pega o boneco no cubo à frente; quem resiste leva metade', ()
   assert.equal(report.hits.length, 1, 'o boneco atrás não está no cubo');
   assert.equal(report.hits[0].save.success, true);
   assert.equal(report.hits[0].amount, 4);
-  assert.equal(combat.casting.flashes.list.length, 1);
+  assert.deepEqual(visuals.map(({ kind }) => kind), ['wave']);
 });
 
 test('Burning Hands acerta no cone; Acid Splash explode no impacto', () => {
@@ -201,4 +203,37 @@ test('voltar ao jogo com o mesmo personagem não devolve espaços nem encerra a 
   assert.equal(combat.casting.concentration.active, true);
   combat.arm({ ...HUNTER, name: 'Outro' });
   assert.equal(combat.casting.slots.available, 2, 'um personagem diferente começa do zero');
+});
+
+test('cada magia emite o seu efeito visual: impacto, raio, cura, marca, cone, esfera e vinhas', () => {
+  const bolt = setup(WIZARD, { d20s: [12] });
+  bolt.combat.cast(VIEWER);
+  settle(bolt.combat);
+  assert.deepEqual(bolt.visuals.map(({ kind, spell }) => [kind, spell]), [['impact', Spell.FIRE_BOLT]]);
+  const touch = setup(WIZARD, { dummies: [{ x: 1, y: 0, z: 0 }], d20s: [12] });
+  selectSpell(touch.combat, Spell.SHOCKING_GRASP);
+  touch.combat.cast(VIEWER);
+  assert.equal(touch.visuals[0].kind, 'lightning');
+  assert.deepEqual(touch.visuals[0].to, { x: 1.5, y: 0.5, z: 0.5 });
+  const burn = setup(WIZARD);
+  selectSpell(burn.combat, Spell.BURNING_HANDS);
+  burn.combat.cast(VIEWER);
+  assert.equal(burn.visuals[0].kind, 'cone');
+  const acid = setup({ ...WIZARD, cantrips: [Spell.ACID_SPLASH, Spell.FIRE_BOLT, Spell.RAY_OF_FROST] });
+  acid.combat.cast(VIEWER);
+  settle(acid.combat);
+  assert.deepEqual(acid.visuals.map(({ kind }) => kind), ['sphere']);
+  const druid = setup(DRUID);
+  selectSpell(druid.combat, Spell.CURE_WOUNDS);
+  druid.combat.cast(VIEWER);
+  assert.equal(druid.visuals[0].kind, 'heal');
+  const hunter = setup(HUNTER, { held: Item.LONGSWORD, dummies: [{ x: 1, y: 0, z: 0 }], d20s: [15, 2] });
+  selectSpell(hunter.combat, Spell.HUNTERS_MARK);
+  hunter.combat.cast(VIEWER);
+  assert.equal(hunter.visuals[0].kind, 'mark');
+  selectSpell(hunter.combat, Spell.ENSNARING_STRIKE);
+  hunter.combat.update(1.5);
+  hunter.combat.cast(VIEWER);
+  hunter.combat.useHeld(VIEWER, { position: { x: 1, y: 0, z: 0 } });
+  assert.equal(hunter.visuals.at(-1).kind, 'ensnare');
 });

@@ -5,7 +5,7 @@ import { launchPath } from '../combat/launchPath.js';
 import { withinReach } from '../combat/reach.js';
 import { RollMode, rollDice } from '../combat/rolls.js';
 import { rollSave, saveDamage } from '../combat/savingThrow.js';
-import { FlashShape } from '../magic/areaFlashes.js';
+import { VisualKind } from '../effects/effectDirector.js';
 import { OnSave, Resolution, Spell } from '../magic/spells.js';
 import { blockBox } from '../physics/aabb.js';
 import { feetToBlocks } from '../world/scale.js';
@@ -21,6 +21,11 @@ export const SPELL_FLIGHT = Object.freeze({ speed: 30, dartSpread: 0.04 });
 const DUMMY_SAVE_BONUS = 0;
 const BODY_CENTER = 0.9;
 const AIM_REACH = 6;
+const EFFECT_LEAD = 0.6;
+
+function ahead(point, direction, distance) {
+  return { x: point.x + direction.x * distance, y: point.y + direction.y * distance, z: point.z + direction.z * distance };
+}
 
 export function launchSpell(ctx, spell, extra = {}) {
   const maxDistance = feetToBlocks(spell.rangeFeet);
@@ -69,6 +74,8 @@ function castTouch(ctx, spell) {
   }
   const profile = { attackBonus: ctx.caster.attackBonus, damage: spell.damage, damageModifier: 0, damageType: spell.damageType };
   ctx.report({ kind: CombatReport.ATTACK, spell, ...ctx.targets.spellAttack(profile, target) });
+  const from = ctx.viewer.muzzle?.() ?? ctx.viewer.eyePosition();
+  ctx.visual({ kind: VisualKind.LIGHTNING, spell: spell.id, from, to: { x: target.x + 0.5, y: target.y + 0.5, z: target.z + 0.5 } });
   return CastOutcome.CAST;
 }
 
@@ -88,7 +95,7 @@ function castCube(ctx, spell) {
   const size = feetToBlocks(spell.areaFeet);
   const direction = ctx.viewer.lookDirection();
   resolveAreaSave(ctx, spell, ctx.targets.within(origin, size + 1, cubeArea(origin, direction, size)));
-  ctx.flashes.add({ shape: FlashShape.CUBE, origin, direction, size, color: spell.color });
+  ctx.visual({ kind: VisualKind.WAVE, spell: spell.id, origin: ahead(origin, direction, EFFECT_LEAD), direction, size });
   return CastOutcome.CAST;
 }
 
@@ -97,7 +104,8 @@ function castCone(ctx, spell) {
   const size = feetToBlocks(spell.areaFeet);
   const direction = ctx.viewer.lookDirection();
   resolveAreaSave(ctx, spell, ctx.targets.within(origin, size + 1, coneArea(origin, direction, size)));
-  ctx.flashes.add({ shape: FlashShape.CONE, origin, direction, size, color: spell.color });
+  const tip = ctx.viewer.muzzle?.() ?? ahead(origin, direction, EFFECT_LEAD);
+  ctx.visual({ kind: VisualKind.CONE, spell: spell.id, origin: tip, direction, size });
   return CastOutcome.CAST;
 }
 
@@ -108,6 +116,8 @@ function castHealing(ctx, spell) {
   }
   const healed = ctx.heal(rollDice(ctx.roll, spell.healing) + ctx.caster.modifier);
   ctx.report({ kind: CombatReport.HEAL, spell, healed });
+  const { x, y, z } = ctx.viewer.position;
+  ctx.visual({ kind: VisualKind.HEAL, spell: spell.id, at: { x, y, z } });
   return CastOutcome.CAST;
 }
 
@@ -116,6 +126,7 @@ function castMark(ctx, spell) {
   if (target === null) return CastOutcome.NOT_CAST;
   ctx.concentrate(spell, target);
   ctx.report({ kind: CombatReport.MARKED, spell });
+  ctx.visual({ kind: VisualKind.MARK, spell: spell.id, target });
   return CastOutcome.CAST;
 }
 
@@ -144,7 +155,7 @@ export const SPELL_HANDLERS = Object.freeze({
 export function explodeSphere(ctx, spell, center) {
   const radius = feetToBlocks(spell.areaFeet);
   resolveAreaSave(ctx, spell, ctx.targets.within(center, radius + 1, sphereArea(center, radius)));
-  ctx.flashes.add({ shape: FlashShape.SPHERE, origin: center, direction: { x: 0, y: 0, z: 1 }, size: radius, color: spell.color });
+  ctx.visual({ kind: VisualKind.SPHERE, spell: spell.id, at: { ...center }, size: radius });
 }
 
 export const ENSNARING = Spell.ENSNARING_STRIKE;

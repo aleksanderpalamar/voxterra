@@ -5,6 +5,8 @@ const ARROW_TIP = Object.freeze({ size: [0.06, 0.06, 0.1], color: 0xc7ccd4, offs
 const ARROW_FLETCHING = Object.freeze({ size: [0.08, 0.01, 0.12], color: 0xe8e0d0, offset: -0.3 });
 const ARROW_PARTS = Object.freeze([ARROW_SHAFT, ARROW_TIP, ARROW_FLETCHING]);
 const MOTE_SIZE = 0.22;
+const MOTE_SCALES = Object.freeze({ 'fire-bolt': 1.7, 'produce-flame': 1.4, 'starry-wisp': 1.2, 'poison-spray': 1.3 });
+const SPIN_PER_BLOCK = 2.5;
 
 function sharedArrowParts() {
   return ARROW_PARTS.map(({ size, color, offset }) => ({
@@ -34,13 +36,17 @@ export class ProjectilesView {
     return arrow;
   }
 
-  createMote(color) {
+  createMote({ color, spell }) {
     if (!this.moteMaterials.has(color)) this.moteMaterials.set(color, new THREE.MeshBasicMaterial({ color }));
-    return new THREE.Mesh(this.moteGeometry, this.moteMaterials.get(color));
+    const core = new THREE.Mesh(this.moteGeometry, this.moteMaterials.get(color));
+    core.scale.setScalar(MOTE_SCALES[spell?.id] ?? 1);
+    const mote = new THREE.Group();
+    mote.add(core);
+    return mote;
   }
 
   createVisual(payload) {
-    return payload.color === undefined ? this.createArrow() : this.createMote(payload.color);
+    return payload.color === undefined ? this.createArrow() : this.createMote(payload);
   }
 
   update(list) {
@@ -53,7 +59,7 @@ export class ProjectilesView {
     list.forEach((projectile) => this.place(projectile));
   }
 
-  place({ id, position, velocity, payload }) {
+  place({ id, position, velocity, payload, traveled }) {
     if (!this.visuals.has(id)) {
       const visual = this.createVisual(payload);
       this.scene.add(visual);
@@ -63,5 +69,6 @@ export class ProjectilesView {
     visual.position.set(position.x, position.y, position.z);
     this.aim.set(position.x + velocity.x, position.y + velocity.y, position.z + velocity.z);
     visual.lookAt(this.aim);
+    if (payload.color !== undefined) visual.children[0].rotation.set(traveled * SPIN_PER_BLOCK, traveled * SPIN_PER_BLOCK * 0.7, 0);
   }
 }

@@ -26,7 +26,7 @@ function handsFor(character) {
 }
 
 export class CombatSession {
-  constructor({ world, inventory, roll, onReport = () => {}, onSpellStatus = () => {}, onSwing = () => {}, heal = () => 0, isHurt = () => true, clock = new ActionClock() }) {
+  constructor({ world, inventory, roll, onReport = () => {}, onSpellStatus = () => {}, onSwing = () => {}, onVisual = () => {}, heal = () => 0, isHurt = () => true, clock = new ActionClock() }) {
     this.onSwing = onSwing;
     this.world = world;
     this.inventory = inventory;
@@ -39,7 +39,7 @@ export class CombatSession {
     this.archery = new Archery({ inventory, droppedItems: inventory.droppedItems, targets: this.targets, projectiles: this.projectiles, roll, onReport });
     this.bonusClock = new ActionClock();
     const clocks = { action: clock, bonus: this.bonusClock };
-    this.casting = new CastingSession({ targets: this.targets, projectiles: this.projectiles, roll, clocks, heal, isHurt, onReport, onStatus: onSpellStatus, onCast: () => onSwing(SwingStyle.CAST) });
+    this.casting = new CastingSession({ targets: this.targets, projectiles: this.projectiles, roll, clocks, heal, isHurt, onReport, onStatus: onSpellStatus, onCast: () => onSwing(SwingStyle.CAST), onVisual });
     this.impactHandlers = { [PayloadKind.ARROW]: this.archery, [PayloadKind.SPELL]: this.casting };
   }
 
