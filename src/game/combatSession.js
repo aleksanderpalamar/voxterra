@@ -31,6 +31,7 @@ export class CombatSession {
     this.onReport = onReport;
     this.clock = clock;
     this.attacker = null;
+    this.character = null;
     this.targets = new DummyTargets({ world, roll });
     this.projectiles = new Projectiles();
     this.archery = new Archery({ inventory, droppedItems: inventory.droppedItems, targets: this.targets, projectiles: this.projectiles, roll, onReport });
@@ -41,7 +42,8 @@ export class CombatSession {
   }
 
   arm(character) {
-    if (character === null) return;
+    if (character === null || character === this.character) return;
+    this.character = character;
     const stats = deriveStats(character);
     this.attacker = { stats, training: CLASSES[character.characterClass].weaponTraining, hands: handsFor(character) };
     this.casting.prepare(character, stats);

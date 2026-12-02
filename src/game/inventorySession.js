@@ -31,6 +31,7 @@ export class InventorySession {
     this.aimListeners = [];
     this.aimed = null;
     this.inventory = new Inventory();
+    this.kit = CURRENT_KIT;
     this.hotbar = new Hotbar();
     this.hotbar.onChange(() => this.notifyChange());
     this.strength = 0;
@@ -66,7 +67,8 @@ export class InventorySession {
 
   activate(character, saved) {
     this.strength = character.abilityScores[Ability.STRENGTH];
-    const { inventory, stashes, shortcuts } = openingKit(saved, classWeaponOf(character.subclass));
+    const { inventory, stashes, shortcuts, kit } = openingKit(saved, classWeaponOf(character.subclass));
+    this.kit = kit;
     this.inventory = inventory;
     this.stashes = stashes;
     this.hotbar.replace(shortcuts);
@@ -196,7 +198,7 @@ export class InventorySession {
 
   snapshot() {
     return {
-      kit: CURRENT_KIT,
+      kit: this.kit,
       inventory: this.inventory.snapshot(),
       hotbar: this.hotbar.snapshot(),
       stashes: this.stashes.map((stash) => ({ ...stash, stacks: stash.stacks.map((stack) => ({ ...stack })) })),

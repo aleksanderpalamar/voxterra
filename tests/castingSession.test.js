@@ -189,3 +189,16 @@ test('o clique direito com cajado lança a magia ativa; o Guerreiro não tem mag
   assert.equal(fighter.combat.casting.active, null);
   assert.deepEqual(fighter.statuses, [null]);
 });
+
+test('voltar ao jogo com o mesmo personagem não devolve espaços nem encerra a concentração', () => {
+  const { combat } = setup(HUNTER, { dummies: [{ x: 3, y: 0, z: 0 }] });
+  selectSpell(combat, Spell.HUNTERS_MARK);
+  combat.cast(VIEWER);
+  combat.casting.slots.spend();
+  combat.arm(HUNTER);
+  assert.equal(combat.casting.slots.available, 1);
+  assert.equal(combat.casting.freeMarks, 1);
+  assert.equal(combat.casting.concentration.active, true);
+  combat.arm({ ...HUNTER, name: 'Outro' });
+  assert.equal(combat.casting.slots.available, 2, 'um personagem diferente começa do zero');
+});

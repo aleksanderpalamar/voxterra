@@ -31,20 +31,21 @@ test('fogueira, arma e boneco ocupam os três primeiros atalhos', () => {
 test('grantItem dá o item no primeiro atalho livre, sem duplicar', () => {
   const inventory = new Inventory({ hasBag: true });
   inventory.add(Item.CAMPFIRE, 1);
-  const shortcuts = grantItem(inventory, [Item.CAMPFIRE, null, null, null, null], { item: Item.ARCANE_STAFF, count: 1, shortcut: Shortcut.ASSIGN });
+  const { shortcuts, granted } = grantItem(inventory, [Item.CAMPFIRE, null, null, null, null], { item: Item.ARCANE_STAFF, count: 1, shortcut: Shortcut.ASSIGN });
+  assert.equal(granted, true);
   assert.deepEqual(shortcuts, [Item.CAMPFIRE, Item.ARCANE_STAFF, null, null, null]);
-  assert.equal(grantItem(inventory, shortcuts, { item: Item.ARCANE_STAFF, count: 1, shortcut: Shortcut.ASSIGN }), shortcuts);
+  assert.deepEqual(grantItem(inventory, shortcuts, { item: Item.ARCANE_STAFF, count: 1, shortcut: Shortcut.ASSIGN }), { shortcuts, granted: true });
   assert.equal(inventory.count(Item.ARCANE_STAFF), 1);
 });
 
 test('sem atalho livre o item fica só no inventário; sem espaço, não é dado', () => {
   const busy = [Item.CAMPFIRE, Item.STONE, Item.DIRT, Item.SAND, Item.SNOW];
   const roomy = new Inventory({ hasBag: true });
-  assert.deepEqual(grantItem(roomy, busy, { item: Item.LONGBOW, count: 1, shortcut: Shortcut.ASSIGN }), busy);
+  assert.deepEqual(grantItem(roomy, busy, { item: Item.LONGBOW, count: 1, shortcut: Shortcut.ASSIGN }), { shortcuts: busy, granted: true });
   assert.equal(roomy.count(Item.LONGBOW), 1);
   const full = new Inventory();
   [Item.STONE, Item.DIRT, Item.SAND, Item.SNOW, Item.ICE].forEach((item) => full.add(item, 32));
-  assert.deepEqual(grantItem(full, busy, { item: Item.LONGSWORD, count: 1, shortcut: Shortcut.ASSIGN }), busy);
+  assert.deepEqual(grantItem(full, busy, { item: Item.LONGSWORD, count: 1, shortcut: Shortcut.ASSIGN }), { shortcuts: busy, granted: false });
   assert.equal(full.count(Item.LONGSWORD), 0);
 });
 
@@ -70,4 +71,25 @@ test('o Patrulheiro começa com 20 flechas, que não ocupam atalho; as outras cl
   assert.equal(ranger.count(Item.ARROWS), 20);
   assert.deepEqual(startingShortcuts(Item.LONGBOW), [Item.CAMPFIRE, Item.LONGBOW, Item.TRAINING_DUMMY]);
   assert.equal(createStartingInventory(Item.LONGSWORD).count(Item.ARROWS), 0);
+});
+
+test('com o inventário cheio, o kit não avança e tenta de novo no próximo carregamento', () => {
+  const full = [Item.STONE, Item.DIRT, Item.SAND, Item.SNOW, Item.ICE].map((item) => ({ item, count: 32 }));
+  const legacy = { kit: KitEdition.CAMPFIRE_ONLY, inventory: { hasBag: false, slots: full }, hotbar: [null, null, null, null, null], stashes: [] };
+  const blocked = openingKit(legacy, Item.LONGBOW);
+  assert.equal(blocked.kit, KitEdition.CAMPFIRE_ONLY);
+  assert.equal(blocked.inventory.count(Item.LONGBOW), 0);
+  const freed = { ...legacy, inventory: { hasBag: false, slots: [...full.slice(0, 2), null, null, null] } };
+  const retried = openingKit(freed, Item.LONGBOW);
+  assert.equal(retried.kit, CURRENT_KIT);
+  assert.deepEqual(retried.inventory.items(), [Item.STONE, Item.DIRT, Item.LONGBOW, Item.TRAINING_DUMMY, Item.ARROWS]);
+});
+
+test('o kit avança até a última edição entregue por inteiro', () => {
+  const almost = [Item.STONE, Item.DIRT, Item.SAND, Item.SNOW].map((item) => ({ item, count: 32 }));
+  const legacy = { kit: KitEdition.CAMPFIRE_ONLY, inventory: { hasBag: false, slots: [...almost, null] }, hotbar: [null, null, null, null, null], stashes: [] };
+  const opened = openingKit(legacy, Item.LONGBOW);
+  assert.equal(opened.kit, KitEdition.CLASS_WEAPON);
+  assert.equal(opened.inventory.count(Item.LONGBOW), 1);
+  assert.equal(opened.inventory.count(Item.TRAINING_DUMMY), 0);
 });

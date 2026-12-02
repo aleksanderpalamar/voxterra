@@ -290,3 +290,11 @@ test('heldItem é o item do atalho selecionado enquanto houver algum no inventá
   session.inventory.remove(Item.CAMPFIRE, 1);
   assert.equal(session.heldItem(), null);
 });
+
+test('um save antigo com o inventário cheio guarda o kit pendente para tentar de novo', () => {
+  const full = [Item.STONE, Item.DIRT, Item.SAND, Item.SNOW, Item.ICE].map((item) => ({ item, count: 32 }));
+  const legacy = { inventory: { hasBag: false, slots: full }, hotbar: [null, null, null, null, null], stashes: [], kit: KitEdition.CAMPFIRE_ONLY };
+  const { session } = setup({}, legacy);
+  assert.equal(session.inventory.count(Item.LONGBOW), 0);
+  assert.equal(session.snapshot().kit, KitEdition.CAMPFIRE_ONLY);
+});
