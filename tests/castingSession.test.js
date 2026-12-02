@@ -76,21 +76,21 @@ test('truques não gastam espaço; Magic Missile gasta, acerta sempre e acaba os
   combat.update(1.5);
   combat.cast(VIEWER);
   assert.equal(reports.at(-1).kind, CombatReport.NO_SLOT);
-  assert.equal(combat.casting.slots.available, 0);
+  assert.equal(combat.casting.resources.slots.available, 0);
 });
 
 test('descanso curto: Arcane Recovery devolve 1 espaço uma vez; descanso longo devolve tudo', () => {
   const { combat, reports } = setup(WIZARD);
-  combat.casting.slots.spend();
-  combat.casting.slots.spend();
+  combat.casting.resources.slots.spend();
+  combat.casting.resources.slots.spend();
   combat.rested(RestKind.SHORT);
-  assert.equal(combat.casting.slots.available, 1);
+  assert.equal(combat.casting.resources.slots.available, 1);
   assert.equal(reports.at(-1).kind, CombatReport.ARCANE_RECOVERY);
-  combat.casting.slots.spend();
+  combat.casting.resources.slots.spend();
   combat.rested(RestKind.SHORT);
-  assert.equal(combat.casting.slots.available, 0);
+  assert.equal(combat.casting.resources.slots.available, 0);
   combat.rested(RestKind.LONG);
-  assert.equal(combat.casting.slots.available, 2);
+  assert.equal(combat.casting.resources.slots.available, 2);
 });
 
 test('Thunderwave pega o boneco no cubo à frente; quem resiste leva metade', () => {
@@ -126,7 +126,7 @@ test('Shocking Grasp exige o boneco a 5 pés; Magic Missile sem alvo não gasta 
   selectSpell(empty.combat, Spell.MAGIC_MISSILE);
   empty.combat.cast(VIEWER);
   assert.equal(empty.reports[0].kind, CombatReport.NO_TARGET);
-  assert.equal(empty.combat.casting.slots.available, 2);
+  assert.equal(empty.combat.casting.resources.slots.available, 2);
 });
 
 test('o Druida cura com Cure Wounds: 2d8 + SAB', () => {
@@ -139,7 +139,7 @@ test('o Druida cura com Cure Wounds: 2d8 + SAB', () => {
   selectSpell(full.combat, Spell.CURE_WOUNDS);
   full.combat.cast(VIEWER);
   assert.equal(full.reports[0].kind, CombatReport.FULL_HEALTH);
-  assert.equal(full.combat.casting.slots.available, 2);
+  assert.equal(full.combat.casting.resources.slots.available, 2);
 });
 
 test('Hunter’s Mark usa os 2 usos grátis e soma 1d6 de energia nos acertos com arma', () => {
@@ -149,8 +149,8 @@ test('Hunter’s Mark usa os 2 usos grátis e soma 1d6 de energia nos acertos co
   combat.cast(VIEWER);
   assert.equal(combat.casting.active, null, 'depois de lançar, volta para a flecha');
   assert.equal(reports[0].kind, CombatReport.MARKED);
-  assert.equal(combat.casting.freeMarks, 1);
-  assert.equal(combat.casting.slots.available, 2);
+  assert.equal(combat.casting.resources.freeMarks, 1);
+  assert.equal(combat.casting.resources.slots.available, 2);
   combat.useHeld(VIEWER, { position: { x: 1, y: 0, z: 0 } });
   const attack = reports.at(-1);
   assert.deepEqual(attack.extras.map(({ label, damage }) => [label, damage]), [['Hunter’s Mark', 3]]);
@@ -162,10 +162,10 @@ test('Ensnaring Strike fica pronto, prende no próximo acerto e dá vantagem; da
   combat.cast(VIEWER);
   assert.equal(reports[0].kind, CombatReport.PRIMED);
   assert.equal(statuses.at(-1).primed.id, Spell.ENSNARING_STRIKE);
-  assert.equal(combat.casting.slots.available, 2);
+  assert.equal(combat.casting.resources.slots.available, 2);
   combat.useHeld(VIEWER, { position: { x: 1, y: 0, z: 0 } });
   assert.match(reports.at(-1).extras[0].note, /preso/);
-  assert.equal(combat.casting.slots.available, 1);
+  assert.equal(combat.casting.resources.slots.available, 1);
   combat.update(1.5);
   combat.useHeld(VIEWER, { position: { x: 1, y: 0, z: 0 } });
   assert.equal(reports.at(-1).result.mode, RollMode.ADVANTAGE);
@@ -196,13 +196,13 @@ test('voltar ao jogo com o mesmo personagem não devolve espaços nem encerra a 
   const { combat } = setup(HUNTER, { dummies: [{ x: 3, y: 0, z: 0 }] });
   selectSpell(combat, Spell.HUNTERS_MARK);
   combat.cast(VIEWER);
-  combat.casting.slots.spend();
+  combat.casting.resources.slots.spend();
   combat.arm(HUNTER);
-  assert.equal(combat.casting.slots.available, 1);
-  assert.equal(combat.casting.freeMarks, 1);
+  assert.equal(combat.casting.resources.slots.available, 1);
+  assert.equal(combat.casting.resources.freeMarks, 1);
   assert.equal(combat.casting.concentration.active, true);
   combat.arm({ ...HUNTER, name: 'Outro' });
-  assert.equal(combat.casting.slots.available, 2, 'um personagem diferente começa do zero');
+  assert.equal(combat.casting.resources.slots.available, 2, 'um personagem diferente começa do zero');
 });
 
 test('cada magia emite o seu efeito visual: impacto, raio, cura, marca, cone, esfera e vinhas', () => {

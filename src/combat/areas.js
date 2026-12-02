@@ -45,3 +45,13 @@ export function coneArea(origin, direction, length) {
     return across <= along / 2 + BLOCK_HALF;
   };
 }
+
+export function lineArea(origin, direction, length, width) {
+  return (block) => {
+    const offset = minus(centerOf(block), origin);
+    const along = dot(offset, direction);
+    if (along < -BLOCK_HALF || along > length + BLOCK_HALF) return false;
+    const across = Math.sqrt(Math.max(0, dot(offset, offset) - along * along));
+    return across <= width / 2 + BLOCK_HALF;
+  };
+}

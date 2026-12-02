@@ -1,3 +1,4 @@
+import { DamageType } from '../combat/damageTypes.js';
 import { Spell } from '../magic/spells.js';
 
 export const EffectStyle = Object.freeze({
@@ -12,6 +13,7 @@ export const EffectStyle = Object.freeze({
   HEALING: 'healing',
   MARK: 'mark',
   VINES: 'vines',
+  NECROTIC: 'necrotic',
 });
 
 function range(min, max) {
@@ -83,6 +85,12 @@ export const EFFECT_STYLES = Object.freeze({
     trail: { rate: 0, life: range(0.6, 0.9), size: range(0.08, 0.14), endSize: 0.03, spread: 0, rise: 0.6, gravity: 0, drag: 0.5 },
     burst: { count: 30, life: range(0.4, 0.7), size: range(0.08, 0.14), endSize: 0.02, speed: range(1.5, 3), rise: 0, gravity: 0, drag: 2 },
   }),
+  [EffectStyle.NECROTIC]: style({
+    palette: [0xd9c8ff, 0x8f6fc8, 0x4f3a78],
+    fade: 0x140a20,
+    trail: { rate: 0, life: range(0.4, 0.7), size: range(0.12, 0.2), endSize: 0.3, spread: 0.3, rise: 0.4, gravity: 0, drag: 2 },
+    burst: { count: 45, life: range(0.5, 0.9), size: range(0.12, 0.22), endSize: 0.3, speed: range(1, 3), rise: 0.6, gravity: 0, drag: 2 },
+  }),
   [EffectStyle.VINES]: style({
     palette: [0xbfe67a, 0x7fbf3a, 0x4f8a2a],
     fade: 0x2f5a1a,
@@ -97,6 +105,7 @@ const SPELL_STYLES = Object.freeze({
   [Spell.BURNING_HANDS]: EffectStyle.FIRE,
   [Spell.RAY_OF_FROST]: EffectStyle.FROST,
   [Spell.SHOCKING_GRASP]: EffectStyle.LIGHTNING,
+  [Spell.CHILL_TOUCH]: EffectStyle.NECROTIC,
   [Spell.STARRY_WISP]: EffectStyle.STARLIGHT,
   [Spell.POISON_SPRAY]: EffectStyle.POISON,
   [Spell.ACID_SPLASH]: EffectStyle.ACID,
@@ -106,6 +115,19 @@ const SPELL_STYLES = Object.freeze({
   [Spell.HUNTERS_MARK]: EffectStyle.MARK,
   [Spell.ENSNARING_STRIKE]: EffectStyle.VINES,
 });
+
+const DAMAGE_STYLES = Object.freeze({
+  [DamageType.FIRE]: EffectStyle.FIRE,
+  [DamageType.COLD]: EffectStyle.FROST,
+  [DamageType.LIGHTNING]: EffectStyle.LIGHTNING,
+  [DamageType.ACID]: EffectStyle.ACID,
+  [DamageType.POISON]: EffectStyle.POISON,
+  [DamageType.NECROTIC]: EffectStyle.NECROTIC,
+});
+
+export function styleOfDamage(damageType) {
+  return DAMAGE_STYLES[damageType] ?? null;
+}
 
 export function styleOfSpell(spellId) {
   return SPELL_STYLES[spellId] ?? null;

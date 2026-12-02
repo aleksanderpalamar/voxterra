@@ -120,3 +120,24 @@ test('o Battleaxe tem cabo e duas lâminas na mão direita e vai para as costas 
   assert.equal(stowed.length, 4);
   assert.ok(stowed.every(({ joint, position }) => joint === Joint.BODY && position[2] > 0.12));
 });
+
+test('as espécies novas ganham seus traços e o porte pequeno vira escala menor', async () => {
+  const { DraconicAncestry, FiendishLegacy, GnomeLineage } = await import('../src/character/species.js');
+  const cases = [
+    [Species.DRAGONBORN, DraconicAncestry.GOLD, ['snout', 'left-horn']],
+    [Species.TIEFLING, FiendishLegacy.ABYSSAL, ['left-horn-tip', 'tail']],
+    [Species.GNOME, GnomeLineage.ROCK, ['nose', 'left-ear']],
+    [Species.HALFLING, null, []],
+  ];
+  for (const [species, lineage, ids] of cases) {
+    const appearance = defaultAppearance(species, lineage);
+    const blueprint = avatarBlueprint(appearanceOf({ species, lineage, characterClass: CharacterClass.FIGHTER, subclass: 'champion', appearance, size: 'medium' }));
+    const parts = partsById(blueprint);
+    ids.forEach((id) => assert.ok(parts.has(id), `${species}: ${id}`));
+    assert.equal(new Set(blueprint.parts.map(({ id }) => id)).size, blueprint.parts.length, species);
+  }
+  const look = (size) => appearanceOf({ species: Species.TIEFLING, lineage: FiendishLegacy.INFERNAL, characterClass: CharacterClass.WIZARD, subclass: 'evoker', appearance: defaultAppearance(Species.TIEFLING, FiendishLegacy.INFERNAL), size });
+  assert.ok(look('small').build.height < 0.7 && look('medium').build.height === 1);
+  const halfling = appearanceOf({ species: Species.HALFLING, lineage: null, characterClass: CharacterClass.FIGHTER, subclass: 'champion', appearance: defaultAppearance(Species.HALFLING, null), size: 'small' });
+  assert.equal(halfling.build.height, 0.6, 'o Halfling já é pequeno e não encolhe de novo');
+});

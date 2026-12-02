@@ -5,6 +5,7 @@ export const DamageType = Object.freeze({
   FIRE: 'fire',
   FORCE: 'force',
   LIGHTNING: 'lightning',
+  NECROTIC: 'necrotic',
   PIERCING: 'piercing',
   POISON: 'poison',
   RADIANT: 'radiant',

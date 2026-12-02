@@ -7,6 +7,17 @@ const FEATURE_PARTS = Object.freeze({
   [Feature.POINTED_EARS]: ['preview-ear preview-ear-left', 'preview-ear preview-ear-right'],
   [Feature.TUSKS]: ['preview-tusk preview-tusk-left', 'preview-tusk preview-tusk-right'],
   [Feature.BEARD]: ['preview-beard'],
+  [Feature.BIG_NOSE]: ['preview-nose'],
+  [Feature.SNOUT]: ['preview-snout'],
+  [Feature.HORNS]: ['preview-horn preview-horn-left', 'preview-horn preview-horn-right'],
+  [Feature.CURVED_HORNS]: ['preview-horn preview-curved-left', 'preview-horn preview-curved-right'],
+  [Feature.TAIL]: ['preview-tail'],
+});
+
+const FEATURE_COLORS = Object.freeze({
+  [Feature.BEARD]: (look) => look.hair,
+  [Feature.HORNS]: () => 0xf2ead8,
+  [Feature.CURVED_HORNS]: () => 0x3a2a2a,
 });
 
 function hex(color) {
@@ -20,7 +31,7 @@ function part(document, className, color) {
 
 function featureParts(document, look) {
   return look.features.flatMap((feature) => FEATURE_PARTS[feature].map((className) =>
-    part(document, className, feature === Feature.BEARD ? look.hair : look.skin)));
+    part(document, className, FEATURE_COLORS[feature]?.(look) ?? look.skin)));
 }
 
 function preview(document, draft) {
@@ -72,7 +83,7 @@ export function renderAppearanceStep(document, draft, handlers) {
         onSelect: (id) => handlers.change((current) => withSkinTone(current, id)),
       }),
       swatchGroup(document, {
-        legend: 'Cabelo',
+        legend: palette.hairLabel,
         focusPrefix: 'hair',
         options: palette.hair,
         selected: draft.appearance.hairColor,

@@ -1,6 +1,7 @@
 import { Ability } from '../character/abilities.js';
 import { CharacterClass } from '../character/classes.js';
 import { Item } from '../inventory/items.js';
+import { resolveSpeciesTraits } from '../character/species.js';
 import { Spell } from './spells.js';
 
 function caster({ ability, cantripsKnown, cantrips, prepared, alwaysPrepared = [], slots, recommendedCantrips = [] }) {
@@ -67,14 +68,36 @@ export function castableSpells(character) {
   return [...character.cantrips, ...casting.alwaysPrepared, ...casting.prepared];
 }
 
+export const SpellSource = Object.freeze({
+  CLASS: 'class',
+  SPECIES: 'species',
+});
+
+export function spellbook(character) {
+  const classSpells = castableSpells(character);
+  const speciesSpells = (resolveSpeciesTraits(character.species, character.lineage)?.cantrips ?? []).filter((id) => !classSpells.includes(id));
+  return [
+    ...classSpells.map((id) => Object.freeze({ id, source: SpellSource.CLASS })),
+    ...speciesSpells.map((id) => Object.freeze({ id, source: SpellSource.SPECIES })),
+  ];
+}
+
 export function spellStats(stats, characterClass) {
   const casting = spellcastingOf(characterClass);
-  if (casting === null) return null;
-  const modifier = stats.modifiers[casting.ability];
+  return casting === null ? null : statsFor(stats, casting.ability);
+}
+
+export function speciesSpellStats(stats, ability) {
+  return ability === null || ability === undefined ? null : statsFor(stats, ability);
+}
+
+function statsFor(stats, ability) {
+  const modifier = stats.modifiers[ability];
   return Object.freeze({
-    ability: casting.ability,
+    ability,
     modifier,
     attackBonus: modifier + stats.proficiencyBonus,
     saveDC: 8 + modifier + stats.proficiencyBonus,
+    luck: stats.luck,
   });
 }

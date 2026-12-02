@@ -52,7 +52,7 @@ test('as magias disponíveis somam truques, sempre preparadas e preparadas', () 
 });
 
 test('ataque mágico = mod + proficiência; CD = 8 + mod + proficiência', () => {
-  assert.deepEqual({ ...spellStats(STATS, CharacterClass.WIZARD) }, { ability: Ability.INTELLIGENCE, modifier: 3, attackBonus: 5, saveDC: 13 });
+  assert.deepEqual({ ...spellStats(STATS, CharacterClass.WIZARD) }, { ability: Ability.INTELLIGENCE, modifier: 3, attackBonus: 5, saveDC: 13, luck: undefined });
   assert.equal(spellStats(STATS, CharacterClass.DRUID).saveDC, 12);
   assert.equal(spellStats(STATS, CharacterClass.FIGHTER), null);
 });

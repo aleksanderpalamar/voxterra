@@ -1,4 +1,4 @@
-import { Species } from '../character/species.js';
+import { Size, Species } from '../character/species.js';
 import { CLASS_OUTFITS, Gear, Headwear, SUBCLASS_GEAR } from './classOutfits.js';
 import { findOption, paletteFor } from './palettes.js';
 
@@ -8,14 +8,35 @@ export const Feature = Object.freeze({
   POINTED_EARS: 'pointed-ears',
   TUSKS: 'tusks',
   BEARD: 'beard',
+  BIG_NOSE: 'big-nose',
+  SNOUT: 'snout',
+  HORNS: 'horns',
+  CURVED_HORNS: 'curved-horns',
+  TAIL: 'tail',
 });
 
+function look(height, width, features) {
+  return Object.freeze({ build: Object.freeze({ height, width }), features: Object.freeze(features) });
+}
+
 const SPECIES_LOOKS = Object.freeze({
-  [Species.HUMAN]: Object.freeze({ build: Object.freeze({ height: 1, width: 1 }), features: Object.freeze([]) }),
-  [Species.ELF]: Object.freeze({ build: Object.freeze({ height: 1.03, width: 0.92 }), features: Object.freeze([Feature.POINTED_EARS]) }),
-  [Species.DWARF]: Object.freeze({ build: Object.freeze({ height: 0.84, width: 1.15 }), features: Object.freeze([Feature.BEARD]) }),
-  [Species.ORC]: Object.freeze({ build: Object.freeze({ height: 1.04, width: 1.1 }), features: Object.freeze([Feature.TUSKS]) }),
+  [Species.HUMAN]: look(1, 1, []),
+  [Species.ELF]: look(1.03, 0.92, [Feature.POINTED_EARS]),
+  [Species.DWARF]: look(0.84, 1.15, [Feature.BEARD]),
+  [Species.ORC]: look(1.04, 1.1, [Feature.TUSKS]),
+  [Species.HALFLING]: look(0.6, 0.92, []),
+  [Species.GNOME]: look(0.62, 0.9, [Feature.POINTED_EARS, Feature.BIG_NOSE]),
+  [Species.DRAGONBORN]: look(1.07, 1.12, [Feature.SNOUT, Feature.HORNS]),
+  [Species.TIEFLING]: look(1, 0.98, [Feature.CURVED_HORNS, Feature.TAIL]),
 });
+
+const SMALL_FRAME = Object.freeze({ height: 0.65, width: 0.9 });
+
+export function buildOf(species, size) {
+  const { build } = SPECIES_LOOKS[species];
+  if (size !== Size.SMALL || build.height < SMALL_FRAME.height + 0.1) return build;
+  return Object.freeze({ height: build.height * SMALL_FRAME.height, width: build.width * SMALL_FRAME.width });
+}
 
 export function defaultAppearance(species, lineage) {
   const palette = paletteFor(species, lineage);
@@ -34,7 +55,8 @@ export function appearanceProblem({ species, lineage, appearance }) {
 
 export function appearanceOf(character) {
   const palette = paletteFor(character.species, character.lineage);
-  const { build, features } = SPECIES_LOOKS[character.species];
+  const { features } = SPECIES_LOOKS[character.species];
+  const build = buildOf(character.species, character.size);
   const { outfit, headwear } = CLASS_OUTFITS[character.characterClass];
   return Object.freeze({
     build,

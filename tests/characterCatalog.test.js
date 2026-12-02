@@ -7,17 +7,25 @@ import { ORIGIN_FEATS, OriginFeat } from '../src/character/feats.js';
 import { SKILLS, Skill } from '../src/character/skills.js';
 import { ElfLineage, SPECIES, Species, SpeciesFeature, resolveSpeciesTraits } from '../src/character/species.js';
 
-test('espécies iniciais têm 30 pés e a visão no escuro do SRD', () => {
-  assert.deepEqual(Object.keys(SPECIES), [Species.HUMAN, Species.ELF, Species.DWARF, Species.ORC]);
-  assert.deepEqual(resolveSpeciesTraits(Species.HUMAN, null), { speed: 30, darkvision: 0 });
-  assert.deepEqual(resolveSpeciesTraits(Species.DWARF, null), { speed: 30, darkvision: 120 });
-  assert.deepEqual(resolveSpeciesTraits(Species.ORC, null), { speed: 30, darkvision: 120 });
+function movement(speciesId, lineageId) {
+  const { speed, darkvision } = resolveSpeciesTraits(speciesId, lineageId);
+  return { speed, darkvision };
+}
+
+test('as espécies têm 30 pés e a visão no escuro do SRD', () => {
+  assert.deepEqual(Object.keys(SPECIES), [
+    Species.HUMAN, Species.ELF, Species.DWARF, Species.ORC, Species.HALFLING, Species.GNOME, Species.DRAGONBORN, Species.TIEFLING,
+  ]);
+  assert.deepEqual(movement(Species.HUMAN, null), { speed: 30, darkvision: 0 });
+  assert.deepEqual(movement(Species.DWARF, null), { speed: 30, darkvision: 120 });
+  assert.deepEqual(movement(Species.ORC, null), { speed: 30, darkvision: 120 });
+  assert.deepEqual(movement(Species.HALFLING, null), { speed: 30, darkvision: 0 });
 });
 
 test('linhagens élficas alteram deslocamento e visão no escuro', () => {
-  assert.deepEqual(resolveSpeciesTraits(Species.ELF, ElfLineage.HIGH_ELF), { speed: 30, darkvision: 60 });
-  assert.deepEqual(resolveSpeciesTraits(Species.ELF, ElfLineage.WOOD_ELF), { speed: 35, darkvision: 60 });
-  assert.deepEqual(resolveSpeciesTraits(Species.ELF, ElfLineage.DROW), { speed: 30, darkvision: 120 });
+  assert.deepEqual(movement(Species.ELF, ElfLineage.HIGH_ELF), { speed: 30, darkvision: 60 });
+  assert.deepEqual(movement(Species.ELF, ElfLineage.WOOD_ELF), { speed: 35, darkvision: 60 });
+  assert.deepEqual(movement(Species.ELF, ElfLineage.DROW), { speed: 30, darkvision: 120 });
 });
 
 test('resolveSpeciesTraits exige linhagem só quando a espécie tem linhagens', () => {

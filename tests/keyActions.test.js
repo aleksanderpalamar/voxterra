@@ -17,11 +17,32 @@ test('cada tecla de ação chama o painel ou a sessão certa', () => {
     },
     inventory: { pickUpAimed: () => calls.push('pick') },
     cameraRig: { cycle: () => calls.push('camera') },
+    combat: { breathe: () => false, nextSpell: () => calls.push('spell') },
+    keyboard: { isPressed: () => false },
+    viewer: {},
     openInventory: () => calls.push('inventory'),
   });
-  for (const key of [KeyBinding.STATS_PANEL, KeyBinding.DEBUG, KeyBinding.CHARACTER_SHEET, KeyBinding.ADRENALINE_RUSH, KeyBinding.SHORT_REST, KeyBinding.LONG_REST, KeyBinding.INVENTORY, KeyBinding.PICK_UP, KeyBinding.CAMERA]) {
+  for (const key of [KeyBinding.STATS_PANEL, KeyBinding.DEBUG, KeyBinding.CHARACTER_SHEET, KeyBinding.SPECIES_ABILITY, KeyBinding.SHORT_REST, KeyBinding.LONG_REST, KeyBinding.INVENTORY, KeyBinding.PICK_UP, KeyBinding.CAMERA]) {
     actions[key]();
   }
   assert.deepEqual(calls, ['stats', 'debug', 'sheet', 'rush', `rest:${RestKind.SHORT}`, `rest:${RestKind.LONG}`, 'inventory', 'pick', 'camera']);
   assert.ok(Object.isFrozen(actions));
+});
+
+test('R usa o sopro do Dragonborn (Shift+R em linha) e, sem sopro, a Adrenaline Rush', () => {
+  const shapes = [];
+  let shift = false;
+  const game = {
+    characterSession: { canAct: () => true, triggerRush: () => shapes.push('rush') },
+    combat: { breathe: (viewer, shape) => { shapes.push(shape); return true; } },
+    keyboard: { isPressed: (code) => shift && code === 'ShiftLeft' },
+    viewer: {},
+  };
+  const actions = createKeyActions(game);
+  actions[KeyBinding.SPECIES_ABILITY]();
+  shift = true;
+  actions[KeyBinding.SPECIES_ABILITY]();
+  game.combat.breathe = () => false;
+  actions[KeyBinding.SPECIES_ABILITY]();
+  assert.deepEqual(shapes, ['cone', 'line', 'rush']);
 });

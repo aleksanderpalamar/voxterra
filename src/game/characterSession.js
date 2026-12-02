@@ -9,6 +9,7 @@ import { AdrenalineRush } from '../player/adrenalineRush.js';
 import { movementSettingsFor } from '../player/characterMovement.js';
 import { BreathTracker, breathCapacity } from '../survival/breath.js';
 import { Vitals } from '../survival/vitals.js';
+import { withLuck } from '../combat/rolls.js';
 import { SurvivalSession } from './survivalSession.js';
 
 function hasFeature(character, feature) {
@@ -54,7 +55,7 @@ export class CharacterSession {
       hitDice: character.level,
       constitutionModifier,
       relentlessEndurance: hasFeature(character, SpeciesFeature.RELENTLESS_ENDURANCE),
-      roll: this.roll,
+      roll: withLuck(this.roll, this.stats.luck),
     });
     const survival = new SurvivalSession({
       vitals,

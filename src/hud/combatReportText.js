@@ -73,6 +73,7 @@ const REPORT_TEXTS = Object.freeze({
   [CombatReport.ATTACK]: attackText,
   [CombatReport.OUT_OF_REACH]: ({ weapon }) => `Fora do alcance de ${weapon.name} (${weapon.reachFeet} pés)`,
   [CombatReport.NO_AMMO]: () => 'Sem flechas',
+  [CombatReport.NO_BREATH]: () => 'Breath Weapon sem usos · recarrega no descanso longo',
   [CombatReport.DUMMY_DOWN]: () => 'Boneco derrubado · volta inteiro em 1 minuto',
   [CombatReport.NO_SLOT]: ({ spell }) => `${spell.name}: sem espaços de magia · descanse para recuperar`,
   [CombatReport.NO_TARGET]: ({ spell }) => `${spell.name}: mire num boneco a até ${spell.rangeFeet} pés`,

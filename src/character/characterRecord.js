@@ -3,7 +3,7 @@ import { BACKGROUNDS } from './backgrounds.js';
 import { nameProblem } from './character.js';
 import { findSubclass } from './classes.js';
 import { resolveSpeciesTraits } from './species.js';
-import { speciesChoiceProblem } from './speciesChoices.js';
+import { allowedSizes, speciesChoiceProblem } from './speciesChoices.js';
 import { appearanceProblem, defaultAppearance } from '../appearance/appearance.js';
 import { cantripsProblem, defaultCantrips } from '../magic/spellcasting.js';
 
@@ -37,6 +37,8 @@ function withChoiceDefaults(raw) {
     ...raw,
     skillChoice: raw.skillChoice ?? null,
     featChoice: raw.featChoice ?? null,
+    size: raw.size ?? allowedSizes(raw.species)[0] ?? null,
+    spellAbility: raw.spellAbility ?? null,
     appearance: raw.appearance ?? defaultAppearance(raw.species, raw.lineage),
     cantrips: raw.cantrips ?? defaultCantrips(raw.characterClass),
   };
@@ -56,6 +58,8 @@ export function parseCharacter(input) {
     background: raw.background,
     skillChoice: raw.skillChoice,
     featChoice: raw.featChoice,
+    size: raw.size,
+    spellAbility: raw.spellAbility,
     appearance: Object.freeze({ skinTone: raw.appearance.skinTone, hairColor: raw.appearance.hairColor }),
     cantrips: Object.freeze([...raw.cantrips]),
     abilityScores: Object.freeze(Object.fromEntries(ABILITIES.map((ability) => [ability, raw.abilityScores[ability]]))),

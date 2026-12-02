@@ -17,6 +17,7 @@ export function createCombatComponents({ window, requireElement, world, inventor
     onSpellStatus: (status) => spellView.show(describeSpellStatus(status)),
     onSwing,
     onVisual,
+    onAbilityStatus: (text) => characterSession.hud.setAbilityStatus(text),
   });
   characterSession.onDamaged((amount) => combat.casterDamaged(amount));
   characterSession.onRested((kind) => combat.rested(kind));

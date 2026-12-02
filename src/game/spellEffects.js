@@ -1,6 +1,7 @@
 import { Ability } from '../character/abilities.js';
 import { coneArea, cubeArea, sphereArea } from '../combat/areas.js';
 import { CombatReport } from '../combat/combatReport.js';
+import { DamageType } from '../combat/damageTypes.js';
 import { aimPoint, launchPath } from '../combat/launchPath.js';
 import { withinReach } from '../combat/reach.js';
 import { RollMode, rollDice } from '../combat/rolls.js';
@@ -85,9 +86,11 @@ function castTouch(ctx, spell) {
     ctx.report({ kind: CombatReport.OUT_OF_REACH, weapon: { name: spell.name, reachFeet: spell.rangeFeet } });
     return CastOutcome.NOT_CAST;
   }
-  const profile = { attackBonus: ctx.caster.attackBonus, damage: spell.damage, damageModifier: 0, damageType: spell.damageType };
+  const profile = { attackBonus: ctx.caster.attackBonus, damage: spell.damage, damageModifier: 0, damageType: spell.damageType, luck: ctx.caster.luck };
   ctx.report({ kind: CombatReport.ATTACK, spell, ...ctx.targets.spellAttack(profile, target) });
-  ctx.visual({ kind: VisualKind.LIGHTNING, spell: spell.id, ...touchArc(ctx) });
+  const arc = touchArc(ctx);
+  if (spell.damageType === DamageType.LIGHTNING) ctx.visual({ kind: VisualKind.LIGHTNING, spell: spell.id, ...arc });
+  else ctx.visual({ kind: VisualKind.IMPACT, spell: spell.id, at: arc.to });
   return CastOutcome.CAST;
 }
 

@@ -2,7 +2,8 @@ import { Ability, abilityModifier, mapAbilities } from './abilities.js';
 import { BACKGROUNDS } from './backgrounds.js';
 import { CLASSES } from './classes.js';
 import { SKILLS } from './skills.js';
-import { SPECIES, resolveSpeciesTraits } from './species.js';
+import { Luck } from '../combat/rolls.js';
+import { SPECIES, SpeciesFeature, resolveSpeciesTraits } from './species.js';
 
 const LEVEL_ONE_PROFICIENCY_BONUS = 2;
 const UNARMORED_BASE_AC = 10;
@@ -25,7 +26,8 @@ export function deriveStats(character) {
   const proficiencyBonus = LEVEL_ONE_PROFICIENCY_BONUS;
   const savingThrows = mapAbilities((ability) =>
     modifiers[ability] + (characterClass.savingThrows.includes(ability) ? proficiencyBonus : 0));
-  const { speed, darkvision } = resolveSpeciesTraits(character.species, character.lineage);
+  const { speed, darkvision, resistances } = resolveSpeciesTraits(character.species, character.lineage);
+  const features = SPECIES[character.species].features;
   return {
     modifiers,
     proficiencyBonus,
@@ -35,6 +37,9 @@ export function deriveStats(character) {
     initiative: modifiers[Ability.DEXTERITY],
     speed,
     darkvision,
+    size: character.size,
+    resistances,
+    luck: features.includes(SpeciesFeature.LUCK) ? Luck.REROLL_ONES : Luck.NONE,
     skills: proficientSkills(character, modifiers, proficiencyBonus),
     feats: [BACKGROUNDS[character.background].feat, character.featChoice].filter((feat) => feat !== null),
   };

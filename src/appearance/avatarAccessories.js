@@ -4,6 +4,7 @@ import { Joint, Surface, part } from './avatarSkeleton.js';
 import { gearParts } from './avatarGear.js';
 
 const BONE_COLOR = 0xf2ead8;
+const HORN_COLOR = 0x3a2a2a;
 
 const EAR_OFFSET = 0.25;
 const EAR_OFFSET_THROUGH_HOOD = 0.3;
@@ -23,6 +24,27 @@ const FEATURE_PARTS = Object.freeze({
   ],
   [Feature.BEARD]: (look) => [
     part('beard', Joint.HEAD, [0.42, 0.22, 0.08], [0, 0.05, -0.25], Surface.HAIR, { base: look.hair }),
+  ],
+  [Feature.BIG_NOSE]: (look) => [
+    part('nose', Joint.HEAD, [0.1, 0.1, 0.08], [0, 0.17, -0.27], Surface.SKIN, { base: look.skin }),
+  ],
+  [Feature.SNOUT]: (look) => [
+    part('snout', Joint.HEAD, [0.3, 0.16, 0.16], [0, 0.11, -0.3], Surface.SKIN, { base: look.skin }),
+    part('snout-crest', Joint.HEAD, [0.12, 0.08, 0.3], [0, 0.49, 0.06], Surface.HAIR, { base: look.hair }),
+  ],
+  [Feature.HORNS]: () => [
+    part('left-horn', Joint.HEAD, [0.07, 0.07, 0.24], [-0.15, 0.44, 0.2], Surface.BONE, { base: BONE_COLOR }, [0.5, 0, 0]),
+    part('right-horn', Joint.HEAD, [0.07, 0.07, 0.24], [0.15, 0.44, 0.2], Surface.BONE, { base: BONE_COLOR }, [0.5, 0, 0]),
+  ],
+  [Feature.CURVED_HORNS]: () => [
+    part('left-horn', Joint.HEAD, [0.07, 0.16, 0.07], [-0.17, 0.5, -0.06], Surface.BONE, { base: HORN_COLOR }, [-0.35, 0, 0.3]),
+    part('left-horn-tip', Joint.HEAD, [0.05, 0.1, 0.05], [-0.21, 0.6, 0.02], Surface.BONE, { base: HORN_COLOR }, [0.6, 0, 0.3]),
+    part('right-horn', Joint.HEAD, [0.07, 0.16, 0.07], [0.17, 0.5, -0.06], Surface.BONE, { base: HORN_COLOR }, [-0.35, 0, -0.3]),
+    part('right-horn-tip', Joint.HEAD, [0.05, 0.1, 0.05], [0.21, 0.6, 0.02], Surface.BONE, { base: HORN_COLOR }, [0.6, 0, -0.3]),
+  ],
+  [Feature.TAIL]: (look) => [
+    part('tail', Joint.BODY, [0.06, 0.06, 0.4], [0, 0.66, 0.26], Surface.SKIN, { base: look.skin }, [0.6, 0, 0]),
+    part('tail-tip', Joint.BODY, [0.1, 0.1, 0.08], [0, 0.52, 0.44], Surface.SKIN, { base: look.skin }),
   ],
 });
 

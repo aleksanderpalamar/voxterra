@@ -55,8 +55,9 @@ export class Game {
     this.mouse.onButton((button) => this.handleMouseButton(button));
     this.mouse.onScroll((direction) => this.inventory.hotbar.cycle(direction));
     this.keyboard.onKeyPressed((code) => this.handleKey(code));
+    this.viewer = createViewer(this);
     this.keyActions = createKeyActions({ ...this, openInventory: () => this.openInventory() });
-    this.pointerActions = new PointerActions({ ...this, viewer: createViewer(this) });
+    this.pointerActions = new PointerActions(this);
   }
 
   handleLockChange(lockState) {

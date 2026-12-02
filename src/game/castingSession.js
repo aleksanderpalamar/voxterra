@@ -1,15 +1,13 @@
 import { Ability } from '../character/abilities.js';
-import { CharacterClass } from '../character/classes.js';
 import { CombatReport } from '../combat/combatReport.js';
 import { ImpactKind } from '../combat/projectiles.js';
 import { AttackOutcome, RollMode, rollDice } from '../combat/rolls.js';
 import { concentrationDC, rollSave } from '../combat/savingThrow.js';
 import { VisualKind } from '../effects/effectDirector.js';
 import { Concentration } from '../magic/concentration.js';
-import { ARCANE_RECOVERY_SLOTS, FAVORED_ENEMY_CASTS, castableSpells, spellStats, spellcastingOf } from '../magic/spellcasting.js';
-import { SpellSlots } from '../magic/spellSlots.js';
+import { RestRecovery, SpellResources } from '../magic/spellResources.js';
+import { SpellSource, speciesSpellStats, spellStats, spellbook } from '../magic/spellcasting.js';
 import { CastingTime, Resolution, SPELLS, Spell } from '../magic/spells.js';
-import { RestKind } from '../survival/rest.js';
 import { WeaponKind, weaponOfItem } from '../combat/weapons.js';
 import { classWeaponOf } from '../inventory/classWeapons.js';
 import { CastOutcome, SPELL_HANDLERS, explodeSphere } from './spellEffects.js';
@@ -20,8 +18,6 @@ function hasRangedWeapon(character) {
   return weaponOfItem(classWeaponOf(character))?.kind === WeaponKind.RANGED;
 }
 
-export const ArcaneRecovery = Object.freeze({ NONE: 'none', AVAILABLE: 'available', USED: 'used' });
-
 const DUMMY_STRENGTH_SAVE = 0;
 
 export class CastingSession {
@@ -31,23 +27,25 @@ export class CastingSession {
     this.options = [];
     this.index = 0;
     this.caster = null;
-    this.slots = new SpellSlots(0);
-    this.freeMarks = 0;
-    this.arcaneRecovery = ArcaneRecovery.NONE;
+    this.casters = {};
+    this.sources = new Map();
+    this.resources = new SpellResources();
+    this.luck = undefined;
     this.concentration = new Concentration();
     this.primed = null;
     this.constitutionSave = 0;
   }
 
   prepare(character, stats) {
-    const casting = spellcastingOf(character.characterClass);
-    this.spellIds = castableSpells(character);
+    const entries = spellbook(character);
+    this.spellIds = entries.map(({ id }) => id);
+    this.sources = new Map(entries.map(({ id, source }) => [id, source]));
     this.options = hasRangedWeapon(character) && this.spellIds.length > 0 ? [WEAPON_OPTION, ...this.spellIds] : this.spellIds;
     this.index = 0;
     this.caster = spellStats(stats, character.characterClass);
-    this.slots = new SpellSlots(casting?.slots ?? 0);
-    this.freeMarks = this.spellIds.includes(Spell.HUNTERS_MARK) ? FAVORED_ENEMY_CASTS : 0;
-    this.arcaneRecovery = character.characterClass === CharacterClass.WIZARD ? ArcaneRecovery.AVAILABLE : ArcaneRecovery.NONE;
+    this.casters = { [SpellSource.CLASS]: this.caster, [SpellSource.SPECIES]: speciesSpellStats(stats, character.spellAbility) };
+    this.resources = SpellResources.forCharacter(character, this.spellIds);
+    this.luck = stats.luck;
     this.constitutionSave = stats.savingThrows[Ability.CONSTITUTION];
     this.concentration.end();
     this.primed = null;
@@ -69,28 +67,21 @@ export class CastingSession {
     this.publish();
   }
 
-  canPay(spell) {
-    if (spell.level === 0) return true;
-    if (spell.id === Spell.HUNTERS_MARK && this.freeMarks > 0) return true;
-    return this.slots.available > 0;
-  }
-
-  pay(spell) {
-    if (spell.level === 0) return;
-    if (spell.id === Spell.HUNTERS_MARK && this.freeMarks > 0) this.freeMarks -= 1;
-    else this.slots.spend();
+  casterFor(spell) {
+    return this.casters[this.sources.get(spell.id)] ?? null;
   }
 
   cast(viewer, body) {
     const spell = this.active;
-    if (spell === null || this.caster === null) return false;
-    if (!this.canPay(spell)) {
+    const caster = spell === null ? null : this.casterFor(spell);
+    if (caster === null) return false;
+    if (!this.resources.canPay(spell)) {
       this.onReport({ kind: CombatReport.NO_SLOT, spell });
       return true;
     }
     const clock = spell.castingTime === CastingTime.BONUS_ACTION ? this.clocks.bonus : this.clocks.action;
     if (!clock.ready) return true;
-    this.resolve(spell, clock, this.context(viewer, body));
+    this.resolve(spell, clock, this.context(viewer, body, caster));
     return true;
   }
 
@@ -101,15 +92,15 @@ export class CastingSession {
     if (outcome === CastOutcome.PRIMED) this.primed = spell;
     if (outcome === CastOutcome.CAST) {
       clock.spend();
-      this.pay(spell);
+      this.resources.pay(spell);
     }
     if (this.options[0] === WEAPON_OPTION) this.index = 0;
     this.publish();
   }
 
-  context(viewer = null, body = null) {
+  context(viewer = null, body = null, caster = this.caster) {
     return {
-      viewer, body, caster: this.caster, targets: this.targets, projectiles: this.projectiles, roll: this.roll, visual: this.onVisual,
+      viewer, body, caster, targets: this.targets, projectiles: this.projectiles, roll: this.roll, visual: this.onVisual,
       report: this.onReport, heal: this.heal, isHurt: this.isHurt,
       concentrate: (spell, target) => this.concentration.begin(spell, target),
       isRestrained: (position) => this.concentration.holds(Spell.ENSNARING_STRIKE, position),
@@ -125,7 +116,7 @@ export class CastingSession {
       return;
     }
     if (kind !== ImpactKind.BLOCK || !this.targets.isDummy(block)) return;
-    const profile = { attackBonus: caster.attackBonus, damage: spell.damage, damageModifier: 0, damageType: spell.damageType };
+    const profile = { attackBonus: caster.attackBonus, damage: spell.damage, damageModifier: 0, damageType: spell.damageType, luck: caster.luck };
     this.onReport({ kind: CombatReport.ATTACK, spell, ...this.targets.spellAttack(profile, block) });
   }
 
@@ -146,9 +137,9 @@ export class CastingSession {
 
   triggerEnsnare(position) {
     const spell = this.primed;
-    if (spell === null || !this.canPay(spell)) return null;
+    if (spell === null || !this.resources.canPay(spell)) return null;
     this.primed = null;
-    this.pay(spell);
+    this.resources.pay(spell);
     const save = rollSave(this.roll, DUMMY_STRENGTH_SAVE, this.caster.saveDC);
     if (!save.success) {
       this.concentration.begin(spell, position);
@@ -160,28 +151,15 @@ export class CastingSession {
 
   casterDamaged(amount) {
     if (!this.concentration.active || amount <= 0) return;
-    const save = rollSave(this.roll, this.constitutionSave, concentrationDC(amount));
+    const save = rollSave(this.roll, this.constitutionSave, concentrationDC(amount), RollMode.NORMAL, this.luck);
     if (save.success) return;
     this.onReport({ kind: CombatReport.CONCENTRATION_LOST, spell: this.concentration.end(), save });
     this.publish();
   }
 
   rested(kind) {
-    if (kind === RestKind.LONG) this.restoreAll();
-    if (kind === RestKind.SHORT) this.recoverArcane();
+    if (this.resources.rested(kind) === RestRecovery.ARCANE_RECOVERY) this.onReport({ kind: CombatReport.ARCANE_RECOVERY });
     this.publish();
-  }
-
-  restoreAll() {
-    this.slots.restoreAll();
-    this.freeMarks = this.spellIds.includes(Spell.HUNTERS_MARK) ? FAVORED_ENEMY_CASTS : 0;
-    if (this.arcaneRecovery === ArcaneRecovery.USED) this.arcaneRecovery = ArcaneRecovery.AVAILABLE;
-  }
-
-  recoverArcane() {
-    if (this.arcaneRecovery !== ArcaneRecovery.AVAILABLE || this.slots.recover(ARCANE_RECOVERY_SLOTS) === 0) return;
-    this.arcaneRecovery = ArcaneRecovery.USED;
-    this.onReport({ kind: CombatReport.ARCANE_RECOVERY });
   }
 
   update(dt) {
@@ -192,7 +170,8 @@ export class CastingSession {
 
   status() {
     if (this.options.length === 0) return null;
-    return { spell: this.active, slots: this.slots.available, maxSlots: this.slots.max, freeMarks: this.freeMarks, concentration: this.concentration.spell, primed: this.primed };
+    const { slots, freeMarks } = this.resources;
+    return { spell: this.active, slots: slots.available, maxSlots: slots.max, freeMarks, concentration: this.concentration.spell, primed: this.primed };
   }
 
   publish() {

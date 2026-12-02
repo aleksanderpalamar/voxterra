@@ -15,5 +15,7 @@ export const RANGER = Object.freeze({
   featChoice: null,
   appearance: Object.freeze({ skinTone: 'oak', hairColor: 'auburn' }),
   cantrips: Object.freeze([]),
+  size: 'medium',
+  spellAbility: null,
   abilityScores: Object.freeze({ strength: 12, dexterity: 17, constitution: 14, intelligence: 8, wisdom: 14, charisma: 10 }),
 });

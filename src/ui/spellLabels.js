@@ -9,6 +9,7 @@ export const DAMAGE_NAMES = Object.freeze({
   [DamageType.FIRE]: 'fogo',
   [DamageType.FORCE]: 'energia',
   [DamageType.LIGHTNING]: 'elétrico',
+  [DamageType.NECROTIC]: 'necrótico',
   [DamageType.PIERCING]: 'perfurante',
   [DamageType.POISON]: 'veneno',
   [DamageType.RADIANT]: 'radiante',

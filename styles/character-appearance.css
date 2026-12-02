@@ -98,3 +98,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+.preview-nose { left: 27px; bottom: 136px; width: 10px; height: 10px; }
+.preview-snout { left: 18px; bottom: 126px; width: 28px; height: 14px; }
+.preview-horn { bottom: 164px; width: 7px; height: 12px; }
+.preview-horn-left { left: 14px; }
+.preview-horn-right { right: 14px; }
+.preview-curved-left { left: 8px; transform: rotate(-25deg); }
+.preview-curved-right { right: 8px; transform: rotate(25deg); }
+.preview-tail { left: 46px; bottom: 50px; width: 6px; height: 34px; transform: rotate(-30deg); }

@@ -4,10 +4,40 @@ import { deriveStats } from '../character/characterStats.js';
 import { CLASSES } from '../character/classes.js';
 import { ORIGIN_FEATS } from '../character/feats.js';
 import { SKILLS } from '../character/skills.js';
-import { SPECIES } from '../character/species.js';
+import { SPECIES, SpeciesFeature, resolveSpeciesTraits } from '../character/species.js';
+import { SPELLS } from '../magic/spells.js';
+import { DAMAGE_NAMES } from '../ui/spellLabels.js';
+import { SIZE_NAMES } from '../ui/speciesStepView.js';
 import { ABILITY_LABELS, formatDistance, formatModifier, originName } from '../ui/characterLabels.js';
 
 const NO_DARKVISION = '—';
+
+const FEATURE_NAMES = Object.freeze({
+  [SpeciesFeature.ADRENALINE_RUSH]: 'Adrenaline Rush',
+  [SpeciesFeature.RELENTLESS_ENDURANCE]: 'Relentless Endurance',
+  [SpeciesFeature.BREATH_WEAPON]: 'Breath Weapon',
+  [SpeciesFeature.LUCK]: 'Luck',
+  [SpeciesFeature.BRAVE]: 'Brave',
+  [SpeciesFeature.HALFLING_NIMBLENESS]: 'Halfling Nimbleness',
+  [SpeciesFeature.NATURALLY_STEALTHY]: 'Naturally Stealthy',
+  [SpeciesFeature.GNOMISH_CUNNING]: 'Gnomish Cunning',
+});
+
+function speciesOrigin(character) {
+  const species = SPECIES[character.species];
+  const lineage = species.lineages[character.lineage];
+  if (!lineage) return species.name;
+  return lineage.name.includes(species.name) ? lineage.name : `${species.name} (${lineage.name})`;
+}
+
+function describeSpeciesTraits(character) {
+  const traits = resolveSpeciesTraits(character.species, character.lineage);
+  const parts = [SIZE_NAMES[character.size], ...SPECIES[character.species].features.map((feature) => FEATURE_NAMES[feature])];
+  if (traits.resistances.length > 0) parts.push(`Resistência a ${traits.resistances.map((type) => DAMAGE_NAMES[type]).join(', ')}`);
+  const spells = [...traits.cantrips.map((id) => SPELLS[id].name), ...traits.utilitySpells];
+  if (spells.length > 0) parts.push(`Magias da espécie: ${spells.join(', ')}`);
+  return parts.join(' · ');
+}
 
 function classOf(character) {
   const characterClass = CLASSES[character.characterClass];
@@ -16,10 +46,8 @@ function classOf(character) {
 }
 
 export function describeCharacterBadge(character) {
-  const species = SPECIES[character.species];
-  const origin = species.lineages[character.lineage]?.name ?? species.name;
   const { characterClass } = classOf(character);
-  return { name: character.name, detail: `${origin} · ${characterClass.name} ${character.level}` };
+  return { name: character.name, detail: `${speciesOrigin(character)} · ${characterClass.name} ${character.level}` };
 }
 
 function describeAbilities(character, stats) {
@@ -54,6 +82,7 @@ export function describeCharacterSheet(character) {
     abilities: describeAbilities(character, stats),
     combat: describeCombat(stats),
     traits: [
+      ['Espécie', describeSpeciesTraits(character)],
       ['Talentos', stats.feats.map((feat) => ORIGIN_FEATS[feat].name).join(', ')],
       ['Perícias', stats.skills.map(({ skill, bonus }) => `${SKILLS[skill].name} ${formatModifier(bonus)}`).join(', ')],
     ],

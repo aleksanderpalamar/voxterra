@@ -57,9 +57,9 @@ export function burstParticles(styleId, center, random, scale = 1) {
   });
 }
 
-export function coneParticle(styleId, origin, direction, length, random) {
+export function coneParticle(styleId, origin, direction, length, random, spread = CONE_SPREAD) {
   const jitter = randomUnit(random);
-  const heading = normalized({ x: direction.x + jitter.x * CONE_SPREAD, y: direction.y + jitter.y * CONE_SPREAD, z: direction.z + jitter.z * CONE_SPREAD });
+  const heading = normalized({ x: direction.x + jitter.x * spread, y: direction.y + jitter.y * spread, z: direction.z + jitter.z * spread });
   const speed = CONE_SPEED * (0.7 + random() * 0.6);
   return {
     ...base(styleId, random, EFFECT_STYLES[styleId].burst),

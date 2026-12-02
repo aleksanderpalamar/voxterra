@@ -87,6 +87,8 @@ export function createCharacter(draft) {
     background: draft.background,
     skillChoice: draft.skillChoice,
     featChoice: draft.featChoice,
+    size: draft.size,
+    spellAbility: draft.spellAbility,
     appearance: Object.freeze({ ...draft.appearance }),
     cantrips: Object.freeze([...draft.cantrips]),
     abilityScores: Object.freeze(applyAbilityIncreases(draft.baseScores, draft.abilityIncreases)),

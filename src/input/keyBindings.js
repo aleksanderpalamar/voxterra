@@ -7,7 +7,7 @@ export const KeyBinding = Object.freeze({
   STATS_PANEL: 'F2',
   DEBUG: 'F3',
   CHARACTER_SHEET: 'KeyC',
-  ADRENALINE_RUSH: 'KeyR',
+  SPECIES_ABILITY: 'KeyR',
   SHORT_REST: 'KeyZ',
   LONG_REST: 'KeyX',
   INVENTORY: 'KeyI',
@@ -16,6 +16,8 @@ export const KeyBinding = Object.freeze({
   NEXT_SPELL: 'KeyQ',
   ESCAPE: 'Escape',
 });
+
+export const SHIFT_KEYS = Object.freeze(['ShiftLeft', 'ShiftRight']);
 
 export const IN_WORLD_CAPTURED_KEYS = Object.freeze([KeyBinding.CAMERA]);
 

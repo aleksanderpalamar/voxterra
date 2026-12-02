@@ -3,6 +3,7 @@ export const CombatReport = Object.freeze({
   OUT_OF_REACH: 'out-of-reach',
   DUMMY_DOWN: 'dummy-down',
   NO_AMMO: 'no-ammo',
+  NO_BREATH: 'no-breath',
   NO_SLOT: 'no-slot',
   NO_TARGET: 'no-target',
   AREA: 'area',

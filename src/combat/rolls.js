@@ -14,10 +14,25 @@ const D20 = 20;
 const NATURAL_ONE = 1;
 const NATURAL_TWENTY = 20;
 
-export function rollD20(roll, mode = RollMode.NORMAL) {
-  const first = roll(D20);
+export const Luck = Object.freeze({
+  NONE: 'none',
+  REROLL_ONES: 'reroll-ones',
+});
+
+function d20(roll, luck) {
+  const result = roll(D20);
+  return luck === Luck.REROLL_ONES && result === NATURAL_ONE ? roll(D20) : result;
+}
+
+export function withLuck(roll, luck) {
+  if (luck !== Luck.REROLL_ONES) return roll;
+  return (sides) => (sides === D20 ? d20(roll, luck) : roll(sides));
+}
+
+export function rollD20(roll, mode = RollMode.NORMAL, luck = Luck.NONE) {
+  const first = d20(roll, luck);
   if (mode === RollMode.NORMAL) return first;
-  const second = roll(D20);
+  const second = d20(roll, luck);
   return mode === RollMode.ADVANTAGE ? Math.max(first, second) : Math.min(first, second);
 }
 

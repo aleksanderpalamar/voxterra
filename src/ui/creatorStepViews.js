@@ -1,46 +1,21 @@
 import { BACKGROUNDS } from '../character/backgrounds.js';
 import { MAX_NAME_LENGTH, createCharacter } from '../character/character.js';
-import { withBackground, withClass, withLineage, withSpecies } from '../character/characterDraft.js';
+import { withBackground, withClass } from '../character/characterDraft.js';
 import { deriveStats } from '../character/characterStats.js';
 import { CLASSES } from '../character/classes.js';
 import { CreatorStep } from '../character/creatorFlow.js';
 import { ORIGIN_FEATS } from '../character/feats.js';
 import { SKILLS } from '../character/skills.js';
-import { SPECIES, resolveSpeciesTraits } from '../character/species.js';
+import { SPECIES } from '../character/species.js';
 import { allowedFeats, allowedSkills } from '../character/speciesChoices.js';
 import { renderAbilityStep } from './abilityStepView.js';
 import { renderAppearanceStep } from './appearanceStepView.js';
+import { SIZE_NAMES, renderSpecies } from './speciesStepView.js';
 import { renderSpellStep } from './spellStepView.js';
 import { ABILITY_LABELS, abilityList, formatModifier, originName, speciesSummary } from './characterLabels.js';
 import { choiceGroup, element, selectField } from './elements.js';
 import { findOption, paletteFor } from '../appearance/palettes.js';
 import { SPELLS } from '../magic/spells.js';
-
-function speciesOption(species) {
-  const lineage = Object.keys(species.lineages)[0] ?? null;
-  return { id: species.id, title: species.name, detail: speciesSummary(resolveSpeciesTraits(species.id, lineage)) };
-}
-
-function renderSpecies(document, draft, handlers) {
-  const groups = [choiceGroup(document, {
-    legend: 'Espécie',
-    options: Object.values(SPECIES).map(speciesOption),
-    selected: draft.species,
-    onSelect: (id) => handlers.change((current) => withSpecies(current, id)),
-  })];
-  const lineages = Object.values(SPECIES[draft.species].lineages);
-  if (lineages.length === 0) return groups;
-  return [...groups, choiceGroup(document, {
-    legend: 'Linhagem',
-    options: lineages.map((lineage) => ({
-      id: lineage.id,
-      title: lineage.name,
-      detail: speciesSummary(resolveSpeciesTraits(draft.species, lineage.id)),
-    })),
-    selected: draft.lineage,
-    onSelect: (id) => handlers.change((current) => withLineage(current, id)),
-  })];
-}
 
 function renderClass(document, draft, handlers) {
   const characterClass = CLASSES[draft.characterClass];
@@ -157,7 +132,7 @@ function renderReview(document, draft) {
     summaryRow(document, 'Truques', character.cantrips.map((id) => SPELLS[id].name).join(', ') || '—'),
     summaryRow(document, 'Atributos', abilities.join(' · ')),
     summaryRow(document, 'Combate', `PV ${stats.hitPoints} · CA ${stats.armorClass} · Iniciativa ${formatModifier(stats.initiative)} · Proficiência ${formatModifier(stats.proficiencyBonus)}`),
-    summaryRow(document, 'Movimento', speciesSummary(stats)),
+    summaryRow(document, 'Movimento', `${SIZE_NAMES[character.size]} · ${speciesSummary(stats)}`),
     summaryRow(document, 'Perícias', stats.skills.map(({ skill, bonus }) => `${SKILLS[skill].name} ${formatModifier(bonus)}`).join(', ')),
     summaryRow(document, 'Talentos', stats.feats.map((feat) => ORIGIN_FEATS[feat].name).join(', ')),
   ])];

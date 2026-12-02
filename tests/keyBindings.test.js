@@ -41,7 +41,7 @@ test('o painel de FPS e atalhos alterna com F2', () => {
 });
 
 test('Adrenaline Rush usa a tecla R', () => {
-  assert.equal(KeyBinding.ADRENALINE_RUSH, 'KeyR');
+  assert.equal(KeyBinding.SPECIES_ABILITY, 'KeyR');
 });
 
 test('descanso curto usa Z e descanso longo usa X', () => {

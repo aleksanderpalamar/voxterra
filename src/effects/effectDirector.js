@@ -6,6 +6,7 @@ import { Particles } from './particles.js';
 export const VisualKind = Object.freeze({
   IMPACT: 'impact',
   CONE: 'cone',
+  LINE: 'line',
   WAVE: 'wave',
   SPHERE: 'sphere',
   LIGHTNING: 'lightning',
@@ -17,12 +18,14 @@ export const VisualKind = Object.freeze({
 const BOLT = Object.freeze({ life: 0.35, flicker: 0.05, segments: 10, jitter: 0.18 });
 const STREAMS = Object.freeze({
   [VisualKind.CONE]: Object.freeze({ seconds: 0.45, rate: 260 }),
+  [VisualKind.LINE]: Object.freeze({ seconds: 0.4, rate: 220 }),
   [VisualKind.WAVE]: Object.freeze({ seconds: 0.25, rate: 450 }),
   [VisualKind.HEAL]: Object.freeze({ seconds: 0.9, rate: 60 }),
   [VisualKind.MARK]: Object.freeze({ seconds: 0.8, rate: 50 }),
   [VisualKind.ENSNARE]: Object.freeze({ seconds: 1, rate: 70 }),
 });
 const SPHERE_SCALE = 1.3;
+const LINE_SPREAD = 0.07;
 
 function blockCenter({ x, y, z }) {
   return { x: x + 0.5, y: y + 0.5, z: z + 0.5 };
@@ -39,7 +42,7 @@ export class EffectDirector {
   }
 
   emit(event) {
-    const style = styleOfSpell(event.spell);
+    const style = event.style ?? styleOfSpell(event.spell);
     if (style === null) return;
     this.handlers[event.kind]?.(event, style);
   }
@@ -49,6 +52,7 @@ export class EffectDirector {
       [VisualKind.IMPACT]: ({ at }, style) => this.spawnAll(burstParticles(style, at, this.random)),
       [VisualKind.SPHERE]: ({ at, size }, style) => this.spawnAll(burstParticles(style, at, this.random, Math.max(1, size) * SPHERE_SCALE)),
       [VisualKind.CONE]: ({ origin, direction, size }, style) => this.stream(VisualKind.CONE, () => coneParticle(style, origin, direction, size, this.random)),
+      [VisualKind.LINE]: ({ origin, direction, size }, style) => this.stream(VisualKind.LINE, () => coneParticle(style, origin, direction, size, this.random, LINE_SPREAD)),
       [VisualKind.WAVE]: ({ origin, direction, size }, style) => this.stream(VisualKind.WAVE, () => waveParticle(style, origin, direction, size, this.random)),
       [VisualKind.HEAL]: ({ at }, style) => this.stream(VisualKind.HEAL, () => columnParticle(style, at, this.random)),
       [VisualKind.MARK]: ({ target }, style) => this.markTarget(style, blockCenter(target)),

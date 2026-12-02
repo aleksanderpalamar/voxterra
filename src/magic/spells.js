@@ -28,6 +28,7 @@ export const Spell = Object.freeze({
   RAY_OF_FROST: 'ray-of-frost',
   ACID_SPLASH: 'acid-splash',
   SHOCKING_GRASP: 'shocking-grasp',
+  CHILL_TOUCH: 'chill-touch',
   STARRY_WISP: 'starry-wisp',
   POISON_SPRAY: 'poison-spray',
   PRODUCE_FLAME: 'produce-flame',
@@ -60,6 +61,9 @@ export const SPELLS = Object.freeze({
   }),
   [Spell.SHOCKING_GRASP]: spell(Spell.SHOCKING_GRASP, 'Shocking Grasp', 0, {
     resolution: Resolution.MELEE_ATTACK, rangeFeet: 5, damage: dice(1, 8), damageType: DamageType.LIGHTNING, color: 0x8fb8ff,
+  }),
+  [Spell.CHILL_TOUCH]: spell(Spell.CHILL_TOUCH, 'Chill Touch', 0, {
+    resolution: Resolution.MELEE_ATTACK, rangeFeet: 5, damage: dice(1, 10), damageType: DamageType.NECROTIC, color: 0x7a5fa8,
   }),
   [Spell.STARRY_WISP]: spell(Spell.STARRY_WISP, 'Starry Wisp', 0, {
     resolution: Resolution.RANGED_ATTACK, rangeFeet: 60, damage: dice(1, 8), damageType: DamageType.RADIANT, color: 0xfff3a8,
