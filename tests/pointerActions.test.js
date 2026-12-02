@@ -10,7 +10,7 @@ function setup({ target = TARGET, strike = ActionResult.NONE, shoot = ActionResu
   const calls = [];
   const actions = new PointerActions({
     inventory: { breakAt: (position) => calls.push(['break', position]), placeAt: (hit) => calls.push(['place', hit]) },
-    combat: { strike: () => strike, shoot: () => { calls.push(['shoot']); return shoot; }, release: (position) => calls.push(['release', position]) },
+    combat: { strike: () => strike, useHeld: () => { calls.push(['shoot']); return shoot; }, release: (position) => calls.push(['release', position]) },
     player: { bounds: () => ({}) },
     targeting: { current: target },
   });

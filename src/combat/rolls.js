@@ -34,3 +34,17 @@ export function rollDamage(roll, { count, sides }, modifier, outcome) {
   for (let die = 0; die < dice; die += 1) total += roll(sides);
   return Math.max(0, total);
 }
+
+export function combineModes(first, second) {
+  const modes = new Set([first, second]);
+  const advantage = modes.has(RollMode.ADVANTAGE);
+  const disadvantage = modes.has(RollMode.DISADVANTAGE);
+  if (advantage === disadvantage) return RollMode.NORMAL;
+  return advantage ? RollMode.ADVANTAGE : RollMode.DISADVANTAGE;
+}
+
+export function rollDice(roll, { count, sides, bonus = 0 }, multiplier = 1) {
+  let total = bonus;
+  for (let die = 0; die < count * multiplier; die += 1) total += roll(sides);
+  return total;
+}

@@ -5,6 +5,7 @@ import { findSubclass } from './classes.js';
 import { resolveSpeciesTraits } from './species.js';
 import { speciesChoiceProblem } from './speciesChoices.js';
 import { appearanceProblem, defaultAppearance } from '../appearance/appearance.js';
+import { cantripsProblem, defaultCantrips } from '../magic/spellcasting.js';
 
 const SUPPORTED_LEVEL = 1;
 const MIN_SCORE = 3;
@@ -27,6 +28,7 @@ function isValidRecord(raw) {
     && BACKGROUNDS[raw.background] !== undefined
     && speciesChoiceProblem(raw) === null
     && appearanceProblem(raw) === null
+    && cantripsProblem(raw.characterClass, raw.cantrips) === null
     && scoresInRange(raw.abilityScores);
 }
 
@@ -36,6 +38,7 @@ function withChoiceDefaults(raw) {
     skillChoice: raw.skillChoice ?? null,
     featChoice: raw.featChoice ?? null,
     appearance: raw.appearance ?? defaultAppearance(raw.species, raw.lineage),
+    cantrips: raw.cantrips ?? defaultCantrips(raw.characterClass),
   };
 }
 
@@ -54,6 +57,7 @@ export function parseCharacter(input) {
     skillChoice: raw.skillChoice,
     featChoice: raw.featChoice,
     appearance: Object.freeze({ skinTone: raw.appearance.skinTone, hairColor: raw.appearance.hairColor }),
+    cantrips: Object.freeze([...raw.cantrips]),
     abilityScores: Object.freeze(Object.fromEntries(ABILITIES.map((ability) => [ability, raw.abilityScores[ability]]))),
   });
 }

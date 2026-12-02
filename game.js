@@ -22,6 +22,7 @@ import { StashMarkers } from './src/render/stashMarkers.js';
 import { DroppedItemsView } from './src/render/droppedItemsView.js';
 import { CharacterView } from './src/render/characterView.js';
 import { ProjectilesView } from './src/render/projectilesView.js';
+import { AreaFlashesView } from './src/render/areaFlashesView.js';
 import { createHeldItemFactory } from './src/render/heldItemMesh.js';
 import { CameraRig } from './src/camera/cameraRig.js';
 import { startGameLoop } from './src/game/gameLoop.js';
@@ -111,8 +112,6 @@ async function buildGame(context, startScreen) {
   });
   inventory.onChange(() => characterView.equip(inventory.equipment()));
   inventory.onChange(() => stashMarkers.sync(inventory.stashes));
-  const { combat } = createCombatComponents({ window, requireElement, world, inventory, random: Math.random });
-  const projectilesView = new ProjectilesView(context.scene);
   const menu = new MainMenu({
     startScreen,
     autosave,
@@ -122,6 +121,21 @@ async function buildGame(context, startScreen) {
     restart: () => window.location.reload(),
     onError: reportError,
   });
+  const characterComponents = createCharacterComponents({
+    document,
+    requireElement,
+    random: Math.random,
+    saved,
+    menu,
+    autosave,
+    world,
+    player,
+    inventory,
+    respawn: createRespawner({ world, streamer, inspector, player }),
+  });
+  const { combat } = createCombatComponents({ window, requireElement, world, inventory, characterSession: characterComponents.characterSession, random: Math.random });
+  const projectilesView = new ProjectilesView(context.scene);
+  const areaFlashesView = new AreaFlashesView(context.scene);
   const game = new Game({
     world,
     player,
@@ -133,18 +147,7 @@ async function buildGame(context, startScreen) {
     streamer,
     menu,
     autosave,
-    ...createCharacterComponents({
-      document,
-      requireElement,
-      random: Math.random,
-      saved,
-      menu,
-      autosave,
-      world,
-      player,
-      inventory,
-      respawn: createRespawner({ world, streamer, inspector, player }),
-    }),
+    ...characterComponents,
     combat,
     leafDecay: new LeafDecay({ world }),
     targeting: new BlockTargeting(createTargetQuery(world)),
@@ -156,6 +159,7 @@ async function buildGame(context, startScreen) {
     game.frame(elapsed);
     droppedItemsView.update(elapsed, inventory.droppedItems.list);
     projectilesView.update(combat.projectiles.list);
+    areaFlashesView.update(combat.casting.flashes.list);
   });
 }
 

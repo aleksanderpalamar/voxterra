@@ -171,3 +171,9 @@
     gap: 2px;
   }
 }
+
+.creator-note {
+  margin: 0 0 12px;
+  color: #d8dbe2;
+  font-size: 14px;
+}

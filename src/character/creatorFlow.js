@@ -1,6 +1,7 @@
 import {
   abilityProblems,
   appearanceProblems,
+  spellProblems,
   backgroundProblems,
   classProblems,
   createCharacter,
@@ -13,6 +14,7 @@ export const CreatorStep = Object.freeze({
   CLASS: 'class',
   BACKGROUND: 'background',
   ABILITIES: 'abilities',
+  SPELLS: 'spells',
   APPEARANCE: 'appearance',
   NAME: 'name',
   REVIEW: 'review',
@@ -29,6 +31,7 @@ const STEP_PROBLEMS = Object.freeze({
   [CreatorStep.CLASS]: (draft) => firstOf(classProblems(draft)),
   [CreatorStep.BACKGROUND]: (draft) => firstOf(backgroundProblems(draft)),
   [CreatorStep.ABILITIES]: (draft) => firstOf(abilityProblems(draft)),
+  [CreatorStep.SPELLS]: (draft) => firstOf(spellProblems(draft)),
   [CreatorStep.APPEARANCE]: (draft) => firstOf(appearanceProblems(draft)),
   [CreatorStep.NAME]: (draft) => nameProblem(draft.name),
   [CreatorStep.REVIEW]: (draft) => {

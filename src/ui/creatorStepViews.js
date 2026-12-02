@@ -10,9 +10,11 @@ import { SPECIES, resolveSpeciesTraits } from '../character/species.js';
 import { allowedFeats, allowedSkills } from '../character/speciesChoices.js';
 import { renderAbilityStep } from './abilityStepView.js';
 import { renderAppearanceStep } from './appearanceStepView.js';
+import { renderSpellStep } from './spellStepView.js';
 import { ABILITY_LABELS, abilityList, formatModifier, originName, speciesSummary } from './characterLabels.js';
 import { choiceGroup, element, selectField } from './elements.js';
 import { findOption, paletteFor } from '../appearance/palettes.js';
+import { SPELLS } from '../magic/spells.js';
 
 function speciesOption(species) {
   const lineage = Object.keys(species.lineages)[0] ?? null;
@@ -152,6 +154,7 @@ function renderReview(document, draft) {
     summaryRow(document, 'Classe', `${characterClass.name} · ${subclass.name} · nível ${character.level}`),
     summaryRow(document, 'Antecedente', BACKGROUNDS[character.background].name),
     summaryRow(document, 'Aparência', appearanceSummary(character)),
+    summaryRow(document, 'Truques', character.cantrips.map((id) => SPELLS[id].name).join(', ') || '—'),
     summaryRow(document, 'Atributos', abilities.join(' · ')),
     summaryRow(document, 'Combate', `PV ${stats.hitPoints} · CA ${stats.armorClass} · Iniciativa ${formatModifier(stats.initiative)} · Proficiência ${formatModifier(stats.proficiencyBonus)}`),
     summaryRow(document, 'Movimento', speciesSummary(stats)),
@@ -165,6 +168,7 @@ export const STEP_RENDERERS = Object.freeze({
   [CreatorStep.CLASS]: renderClass,
   [CreatorStep.BACKGROUND]: renderBackground,
   [CreatorStep.ABILITIES]: renderAbilityStep,
+  [CreatorStep.SPELLS]: renderSpellStep,
   [CreatorStep.APPEARANCE]: renderAppearanceStep,
   [CreatorStep.NAME]: renderName,
   [CreatorStep.REVIEW]: renderReview,

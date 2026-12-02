@@ -66,6 +66,13 @@ export class Vitals {
     };
   }
 
+  heal(amount) {
+    if (this.condition !== Condition.CONSCIOUS || amount <= 0) return 0;
+    const healed = Math.min(amount, this.maxHitPoints - this.hitPoints);
+    this.hitPoints += healed;
+    return healed;
+  }
+
   grantTemporary(amount) {
     this.temporaryHitPoints = Math.max(this.temporaryHitPoints, amount);
   }

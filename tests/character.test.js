@@ -19,6 +19,7 @@ function draft(overrides = {}) {
     skillChoice: Skill.PERCEPTION,
     featChoice: null,
     appearance: { skinTone: 'oak', hairColor: 'auburn' },
+    cantrips: [],
     abilityMethod: AbilityMethod.STANDARD_ARRAY,
     baseScores: { strength: 12, dexterity: 15, constitution: 13, intelligence: 8, wisdom: 14, charisma: 10 },
     abilityPool: null,
@@ -47,6 +48,7 @@ test('createCharacter monta a ficha de nível 1 com os atributos finais', () => 
     skillChoice: Skill.PERCEPTION,
     featChoice: null,
     appearance: { skinTone: 'oak', hairColor: 'auburn' },
+    cantrips: [],
     abilityScores: { strength: 12, dexterity: 17, constitution: 14, intelligence: 8, wisdom: 14, charisma: 10 },
   });
   assert.ok(Object.isFrozen(result.character));

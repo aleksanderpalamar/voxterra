@@ -6,6 +6,7 @@ import { CLASSES, CharacterClass } from './classes.js';
 import { SPECIES, Species } from './species.js';
 import { defaultSpeciesChoices } from './speciesChoices.js';
 import { defaultAppearance } from '../appearance/appearance.js';
+import { defaultCantrips } from '../magic/spellcasting.js';
 
 const POINT_BUY_START = 8;
 
@@ -31,6 +32,7 @@ export function createDraft() {
     abilityPool: null,
     abilityIncreases: splitIncreases(background.abilities[0], background.abilities[1]),
     appearance: defaultAppearance(Species.HUMAN, null),
+    cantrips: defaultCantrips(CharacterClass.WIZARD),
     ...defaultSpeciesChoices(Species.HUMAN, background.id),
   };
 }
@@ -59,7 +61,12 @@ export function withHairColor(draft, hairColor) {
 }
 
 export function withClass(draft, characterClass) {
-  return { ...draft, characterClass, subclass: CLASSES[characterClass].subclasses[0].id };
+  return { ...draft, characterClass, subclass: CLASSES[characterClass].subclasses[0].id, cantrips: defaultCantrips(characterClass) };
+}
+
+export function withCantripToggled(draft, cantrip) {
+  const cantrips = draft.cantrips.includes(cantrip) ? draft.cantrips.filter((id) => id !== cantrip) : [...draft.cantrips, cantrip];
+  return { ...draft, cantrips };
 }
 
 export function withBackground(draft, backgroundId) {

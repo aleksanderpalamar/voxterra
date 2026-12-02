@@ -10,7 +10,9 @@ import { Hands, attackProfile } from '../combat/weaponAttack.js';
 import { WeaponKind, weaponOfItem } from '../combat/weapons.js';
 import { blockBox } from '../physics/aabb.js';
 import { isSolidBlock } from '../world/blockTypes.js';
+import { isSpellcastingFocus } from '../magic/spellcasting.js';
 import { Archery, PayloadKind } from './archery.js';
+import { CastingSession } from './castingSession.js';
 import { DummyTargets } from './dummyTargets.js';
 
 export const ActionResult = Object.freeze({
@@ -23,7 +25,7 @@ function handsFor(character) {
 }
 
 export class CombatSession {
-  constructor({ world, inventory, roll, onReport = () => {}, clock = new ActionClock() }) {
+  constructor({ world, inventory, roll, onReport = () => {}, onSpellStatus = () => {}, heal = () => 0, isHurt = () => true, clock = new ActionClock() }) {
     this.world = world;
     this.inventory = inventory;
     this.onReport = onReport;
@@ -32,12 +34,17 @@ export class CombatSession {
     this.targets = new DummyTargets({ world, roll });
     this.projectiles = new Projectiles();
     this.archery = new Archery({ inventory, droppedItems: inventory.droppedItems, targets: this.targets, projectiles: this.projectiles, roll, onReport });
-    this.impactHandlers = { [PayloadKind.ARROW]: this.archery };
+    this.bonusClock = new ActionClock();
+    const clocks = { action: clock, bonus: this.bonusClock };
+    this.casting = new CastingSession({ targets: this.targets, projectiles: this.projectiles, roll, clocks, heal, isHurt, onReport, onStatus: onSpellStatus });
+    this.impactHandlers = { [PayloadKind.ARROW]: this.archery, [PayloadKind.SPELL]: this.casting };
   }
 
   arm(character) {
     if (character === null) return;
-    this.attacker = { stats: deriveStats(character), training: CLASSES[character.characterClass].weaponTraining, hands: handsFor(character) };
+    const stats = deriveStats(character);
+    this.attacker = { stats, training: CLASSES[character.characterClass].weaponTraining, hands: handsFor(character) };
+    this.casting.prepare(character, stats);
   }
 
   heldWeapon() {
@@ -80,12 +87,37 @@ export class CombatSession {
     return ActionResult.HANDLED;
   }
 
+  useHeld(viewer) {
+    if (this.shoot(viewer) === ActionResult.HANDLED) return ActionResult.HANDLED;
+    if (!isSpellcastingFocus(this.inventory.heldItem())) return ActionResult.NONE;
+    this.cast(viewer);
+    return ActionResult.HANDLED;
+  }
+
+  cast(viewer) {
+    this.casting.cast(viewer, viewer.bounds());
+  }
+
+  nextSpell() {
+    this.casting.cycle();
+  }
+
+  casterDamaged(amount) {
+    this.casting.casterDamaged(amount);
+  }
+
+  rested(kind) {
+    this.casting.rested(kind);
+  }
+
   release(position) {
     this.targets.release(position);
   }
 
   update(dt) {
     this.clock.update(dt);
+    this.bonusClock.update(dt);
+    this.casting.update(dt);
     this.targets.update(dt);
     const isSolidAt = (x, y, z) => isSolidBlock(this.world.getBlock(x, y, z));
     this.projectiles.update(dt, isSolidAt, (impact) => this.impactHandlers[impact.projectile.payload.kind].impact(impact));

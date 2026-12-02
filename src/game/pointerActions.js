@@ -18,7 +18,7 @@ export class PointerActions {
   }
 
   useHeld() {
-    return this.combat.shoot(this.player);
+    return this.combat.useHeld(this.player);
   }
 
   hit(target) {

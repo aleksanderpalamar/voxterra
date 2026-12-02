@@ -1,0 +1,150 @@
+import { Ability } from '../character/abilities.js';
+import { coneArea, cubeArea, sphereArea } from '../combat/areas.js';
+import { CombatReport } from '../combat/combatReport.js';
+import { withinReach } from '../combat/reach.js';
+import { RollMode, rollDice } from '../combat/rolls.js';
+import { rollSave, saveDamage } from '../combat/savingThrow.js';
+import { FlashShape } from '../magic/areaFlashes.js';
+import { OnSave, Resolution, Spell } from '../magic/spells.js';
+import { blockBox } from '../physics/aabb.js';
+import { feetToBlocks } from '../world/scale.js';
+import { PayloadKind } from './archery.js';
+
+export const CastOutcome = Object.freeze({
+  CAST: 'cast',
+  PRIMED: 'primed',
+  NOT_CAST: 'not-cast',
+});
+
+export const SPELL_FLIGHT = Object.freeze({ speed: 30, muzzle: 0.4, dartSpread: 0.04 });
+const DUMMY_SAVE_BONUS = 0;
+const BODY_CENTER = 0.9;
+const AIM_REACH = 6;
+
+function ahead(point, direction, distance) {
+  return { x: point.x + direction.x * distance, y: point.y + direction.y * distance, z: point.z + direction.z * distance };
+}
+
+export function launchSpell(ctx, spell, extra = {}) {
+  const direction = extra.direction ?? ctx.viewer.lookDirection();
+  ctx.projectiles.launch({
+    origin: ahead(ctx.viewer.eyePosition(), direction, SPELL_FLIGHT.muzzle),
+    direction,
+    speed: SPELL_FLIGHT.speed,
+    gravity: 0,
+    maxDistance: feetToBlocks(spell.rangeFeet),
+    payload: { kind: PayloadKind.SPELL, spell, caster: ctx.caster, color: spell.color, visualOnly: extra.visualOnly ?? false },
+  });
+}
+
+function saveModeFor(ctx, spell, position) {
+  return spell.save === Ability.DEXTERITY && ctx.isRestrained(position) ? RollMode.DISADVANTAGE : RollMode.NORMAL;
+}
+
+export function resolveAreaSave(ctx, spell, positions) {
+  const damage = rollDice(ctx.roll, spell.damage);
+  const hits = positions.map((position) => {
+    const save = rollSave(ctx.roll, DUMMY_SAVE_BONUS, ctx.caster.saveDC, saveModeFor(ctx, spell, position));
+    const amount = saveDamage(damage, save.success, spell.onSave === OnSave.HALF_DAMAGE);
+    return { save, amount, target: ctx.targets.damage(position, amount) };
+  });
+  ctx.report({ kind: CombatReport.AREA, spell, hits });
+}
+
+function aimedTarget(ctx, spell) {
+  const target = ctx.targets.aimed(ctx.viewer.eyePosition(), ctx.viewer.lookDirection(), feetToBlocks(spell.rangeFeet));
+  if (target === null) ctx.report({ kind: CombatReport.NO_TARGET, spell });
+  return target;
+}
+
+function castTouch(ctx, spell) {
+  const target = ctx.targets.aimed(ctx.viewer.eyePosition(), ctx.viewer.lookDirection(), AIM_REACH);
+  if (target === null || !withinReach(ctx.body, blockBox(target.x, target.y, target.z), spell.rangeFeet)) {
+    ctx.report({ kind: CombatReport.OUT_OF_REACH, weapon: { name: spell.name, reachFeet: spell.rangeFeet } });
+    return CastOutcome.NOT_CAST;
+  }
+  const profile = { attackBonus: ctx.caster.attackBonus, damage: spell.damage, damageModifier: 0, damageType: spell.damageType };
+  ctx.report({ kind: CombatReport.ATTACK, spell, ...ctx.targets.spellAttack(profile, target) });
+  return CastOutcome.CAST;
+}
+
+function castDarts(ctx, spell) {
+  const target = aimedTarget(ctx, spell);
+  if (target === null) return CastOutcome.NOT_CAST;
+  const darts = Array.from({ length: spell.darts }, () => rollDice(ctx.roll, spell.damage));
+  const total = darts.reduce((sum, value) => sum + value, 0);
+  const look = ctx.viewer.lookDirection();
+  darts.forEach((_, index) => launchSpell(ctx, spell, {
+    visualOnly: true,
+    direction: { ...look, y: look.y + (index - 1) * SPELL_FLIGHT.dartSpread },
+  }));
+  ctx.report({ kind: CombatReport.DARTS, spell, darts, target: ctx.targets.damage(target, total) });
+  return CastOutcome.CAST;
+}
+
+function castCube(ctx, spell) {
+  const { position } = ctx.viewer;
+  const origin = { x: position.x, y: position.y + BODY_CENTER, z: position.z };
+  const size = feetToBlocks(spell.areaFeet);
+  const direction = ctx.viewer.lookDirection();
+  resolveAreaSave(ctx, spell, ctx.targets.within(origin, size + 1, cubeArea(origin, direction, size)));
+  ctx.flashes.add({ shape: FlashShape.CUBE, origin, direction, size, color: spell.color });
+  return CastOutcome.CAST;
+}
+
+function castCone(ctx, spell) {
+  const origin = ctx.viewer.eyePosition();
+  const size = feetToBlocks(spell.areaFeet);
+  const direction = ctx.viewer.lookDirection();
+  resolveAreaSave(ctx, spell, ctx.targets.within(origin, size + 1, coneArea(origin, direction, size)));
+  ctx.flashes.add({ shape: FlashShape.CONE, origin, direction, size, color: spell.color });
+  return CastOutcome.CAST;
+}
+
+function castHealing(ctx, spell) {
+  if (!ctx.isHurt()) {
+    ctx.report({ kind: CombatReport.FULL_HEALTH, spell });
+    return CastOutcome.NOT_CAST;
+  }
+  const healed = ctx.heal(rollDice(ctx.roll, spell.healing) + ctx.caster.modifier);
+  ctx.report({ kind: CombatReport.HEAL, spell, healed });
+  return CastOutcome.CAST;
+}
+
+function castMark(ctx, spell) {
+  const target = aimedTarget(ctx, spell);
+  if (target === null) return CastOutcome.NOT_CAST;
+  ctx.concentrate(spell, target);
+  ctx.report({ kind: CombatReport.MARKED, spell });
+  return CastOutcome.CAST;
+}
+
+function castProjectile(ctx, spell) {
+  launchSpell(ctx, spell);
+  return CastOutcome.CAST;
+}
+
+function primeEnsnare(ctx, spell) {
+  ctx.report({ kind: CombatReport.PRIMED, spell });
+  return CastOutcome.PRIMED;
+}
+
+export const SPELL_HANDLERS = Object.freeze({
+  [Resolution.RANGED_ATTACK]: castProjectile,
+  [Resolution.SAVE_SPHERE]: castProjectile,
+  [Resolution.MELEE_ATTACK]: castTouch,
+  [Resolution.DARTS]: castDarts,
+  [Resolution.SAVE_CUBE]: castCube,
+  [Resolution.SAVE_CONE]: castCone,
+  [Resolution.HEALING]: castHealing,
+  [Resolution.MARK]: castMark,
+  [Resolution.ENSNARE]: primeEnsnare,
+});
+
+export function explodeSphere(ctx, spell, center) {
+  const radius = feetToBlocks(spell.areaFeet);
+  resolveAreaSave(ctx, spell, ctx.targets.within(center, radius + 1, sphereArea(center, radius)));
+  ctx.flashes.add({ shape: FlashShape.SPHERE, origin: center, direction: { x: 0, y: 0, z: 1 }, size: radius, color: spell.color });
+}
+
+export const ENSNARING = Spell.ENSNARING_STRIKE;

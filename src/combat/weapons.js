@@ -1,16 +1,13 @@
 import { WeaponCategory } from '../character/classes.js';
 import { Item } from '../inventory/items.js';
+import { DamageType } from './damageTypes.js';
 
 export const WeaponKind = Object.freeze({
   MELEE: 'melee',
   RANGED: 'ranged',
 });
 
-export const DamageType = Object.freeze({
-  BLUDGEONING: 'bludgeoning',
-  PIERCING: 'piercing',
-  SLASHING: 'slashing',
-});
+export { DamageType };
 
 export const Mastery = Object.freeze({
   SAP: 'sap',

@@ -183,3 +183,17 @@ kbd {
 .combat-report[data-tone="miss"] {
   color: #b9c0cc;
 }
+
+.spell-status {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(40, 24, 72, 0.8);
+  color: #e6d7ff;
+  font-family: var(--pixel-font);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.spell-status[hidden] {
+  display: none;
+}

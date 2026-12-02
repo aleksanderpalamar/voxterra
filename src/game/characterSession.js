@@ -30,6 +30,7 @@ export class CharacterSession {
     this.rush = null;
     this.survival = null;
     this.published = { rush: undefined, vitals: undefined, stash: undefined };
+    this.listeners = { damaged: [], rested: [] };
   }
 
   activate(character) {
@@ -62,7 +63,11 @@ export class CharacterSession {
       roll: this.roll,
       respawn: this.respawn,
       isAtCamp: this.isAtCamp,
-      onRest: () => this.rush?.restore(),
+      onRest: (kind) => {
+        this.rush?.restore();
+        this.listeners.rested.forEach((listener) => listener(kind));
+      },
+      onDamage: (amount) => this.listeners.damaged.forEach((listener) => listener(amount)),
       onDeath: (position) => this.inventory.dropAll(position),
     });
     if (this.savedSurvival !== null) {
@@ -72,6 +77,25 @@ export class CharacterSession {
       this.savedSurvival = null;
     }
     return survival;
+  }
+
+  onDamaged(listener) {
+    this.listeners.damaged.push(listener);
+  }
+
+  onRested(listener) {
+    this.listeners.rested.push(listener);
+  }
+
+  heal(amount) {
+    const healed = this.survival?.vitals.heal(amount) ?? 0;
+    this.publish();
+    return healed;
+  }
+
+  isHurt() {
+    const vitals = this.survival?.vitals;
+    return vitals !== undefined && vitals.hitPoints < vitals.maxHitPoints;
   }
 
   canAct() {
