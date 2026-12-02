@@ -1,5 +1,5 @@
 import { EFFECT_STYLES, styleOfSpell } from './effectStyles.js';
-import { burstParticles, columnParticle, coneParticle, sparksAlong, spiralParticle, trailParticle, waveParticle } from './emitters.js';
+import { burstParticles, columnParticle, coneParticle, glowAlong, sparksAlong, spiralParticle, trailParticle, waveParticle } from './emitters.js';
 import { lightningPath } from './lightning.js';
 import { Particles } from './particles.js';
 
@@ -68,7 +68,9 @@ export class EffectDirector {
   }
 
   bolt(style, from, to) {
-    this.bolts.push({ style, from, to, age: 0, sinceFlicker: 0, points: lightningPath(from, to, BOLT.segments, BOLT.jitter, this.random) });
+    const points = lightningPath(from, to, BOLT.segments, BOLT.jitter, this.random);
+    this.bolts.push({ style, from, to, age: 0, sinceFlicker: 0, points });
+    this.spawnAll(glowAlong(style, points, this.random));
     this.spawnAll(burstParticles(style, to, this.random));
   }
 
@@ -117,6 +119,7 @@ export class EffectDirector {
     if (bolt.sinceFlicker < BOLT.flicker) return;
     bolt.sinceFlicker = 0;
     bolt.points = lightningPath(bolt.from, bolt.to, BOLT.segments, BOLT.jitter, this.random);
+    this.spawnAll(glowAlong(bolt.style, bolt.points, this.random));
     this.spawnAll(sparksAlong(bolt.style, bolt.points, this.random));
   }
 }

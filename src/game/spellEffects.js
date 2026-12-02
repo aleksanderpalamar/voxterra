@@ -1,7 +1,7 @@
 import { Ability } from '../character/abilities.js';
 import { coneArea, cubeArea, sphereArea } from '../combat/areas.js';
 import { CombatReport } from '../combat/combatReport.js';
-import { launchPath } from '../combat/launchPath.js';
+import { aimPoint, launchPath } from '../combat/launchPath.js';
 import { withinReach } from '../combat/reach.js';
 import { RollMode, rollDice } from '../combat/rolls.js';
 import { rollSave, saveDamage } from '../combat/savingThrow.js';
@@ -22,6 +22,7 @@ const DUMMY_SAVE_BONUS = 0;
 const BODY_CENTER = 0.9;
 const AIM_REACH = 6;
 const EFFECT_LEAD = 0.6;
+const TOUCH_START = 0.85;
 
 function ahead(point, direction, distance) {
   return { x: point.x + direction.x * distance, y: point.y + direction.y * distance, z: point.z + direction.z * distance };
@@ -66,6 +67,18 @@ function aimedTarget(ctx, spell) {
   return target;
 }
 
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+export function touchArc(ctx) {
+  const eye = ctx.viewer.eyePosition();
+  const to = aimPoint(eye, ctx.viewer.lookDirection(), AIM_REACH, ctx.targets.isSolidAt);
+  const muzzle = ctx.viewer.muzzle?.() ?? eye;
+  const ratio = Math.min(1, (distance(eye, to) * TOUCH_START) / (distance(eye, muzzle) || 1));
+  return { from: { x: eye.x + (muzzle.x - eye.x) * ratio, y: eye.y + (muzzle.y - eye.y) * ratio, z: eye.z + (muzzle.z - eye.z) * ratio }, to };
+}
+
 function castTouch(ctx, spell) {
   const target = ctx.targets.aimed(ctx.viewer.eyePosition(), ctx.viewer.lookDirection(), AIM_REACH);
   if (target === null || !withinReach(ctx.body, blockBox(target.x, target.y, target.z), spell.rangeFeet)) {
@@ -74,8 +87,7 @@ function castTouch(ctx, spell) {
   }
   const profile = { attackBonus: ctx.caster.attackBonus, damage: spell.damage, damageModifier: 0, damageType: spell.damageType };
   ctx.report({ kind: CombatReport.ATTACK, spell, ...ctx.targets.spellAttack(profile, target) });
-  const from = ctx.viewer.muzzle?.() ?? ctx.viewer.eyePosition();
-  ctx.visual({ kind: VisualKind.LIGHTNING, spell: spell.id, from, to: { x: target.x + 0.5, y: target.y + 0.5, z: target.z + 0.5 } });
+  ctx.visual({ kind: VisualKind.LIGHTNING, spell: spell.id, ...touchArc(ctx) });
   return CastOutcome.CAST;
 }
 

@@ -54,6 +54,7 @@ test('o diretor cria explosões, correntes por tempo, raios que piscam e rastros
   assert.equal(director.streams.length, 0);
   director.emit({ kind: VisualKind.LIGHTNING, spell: Spell.SHOCKING_GRASP, from: AT, to: { x: 2, y: 2, z: 3 } });
   const first = director.bolts[0].points;
+  assert.ok(director.particles.list.length >= 50 + 45, 'o raio brilha ao longo do caminho');
   director.update(0.06);
   assert.notDeepEqual(director.bolts[0].points, first, 'o raio muda de forma');
   director.update(0.5);

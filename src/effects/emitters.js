@@ -6,6 +6,8 @@ const WAVE_SECONDS = 0.4;
 const BODY_RADIUS = 0.55;
 const BODY_HEIGHT = 1.8;
 const TAU = Math.PI * 2;
+const BOLT_GLOW = Object.freeze({ life: [0.06, 0.1], size: [0.14, 0.22], endSize: 0.06, gravity: 0, drag: 0 });
+const GLOW_PER_SEGMENT = 5;
 
 function between(random, [min, max]) {
   return min + random() * (max - min);
@@ -101,6 +103,17 @@ export function spiralParticle(styleId, center, phase, random) {
     position: { x: center.x + Math.cos(angle) * BODY_RADIUS, y: center.y - 0.5 + phase, z: center.z + Math.sin(angle) * BODY_RADIUS },
     velocity: { x: 0, y: trail.rise, z: 0 },
   };
+}
+
+export function glowAlong(styleId, points, random) {
+  return points.slice(1).flatMap((to, index) => {
+    const from = points[index];
+    return Array.from({ length: GLOW_PER_SEGMENT }, (_, step) => {
+      const t = step / GLOW_PER_SEGMENT;
+      const position = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t, z: from.z + (to.z - from.z) * t };
+      return { ...base(styleId, random, BOLT_GLOW), position, velocity: { x: 0, y: 0, z: 0 } };
+    });
+  });
 }
 
 export function sparksAlong(styleId, points, random) {

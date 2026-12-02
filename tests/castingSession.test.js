@@ -214,7 +214,8 @@ test('cada magia emite o seu efeito visual: impacto, raio, cura, marca, cone, es
   selectSpell(touch.combat, Spell.SHOCKING_GRASP);
   touch.combat.cast(VIEWER);
   assert.equal(touch.visuals[0].kind, 'lightning');
-  assert.deepEqual(touch.visuals[0].to, { x: 1.5, y: 0.5, z: 0.5 });
+  assert.ok(Math.abs(touch.visuals[0].to.x - 1.05) < 1e-9, 'o raio termina na superfície mirada');
+  assert.deepEqual(touch.visuals[0].from, VIEWER.eyePosition(), 'sem a ponta do cajado, sai do olho');
   const burn = setup(WIZARD);
   selectSpell(burn.combat, Spell.BURNING_HANDS);
   burn.combat.cast(VIEWER);
@@ -236,4 +237,16 @@ test('cada magia emite o seu efeito visual: impacto, raio, cura, marca, cone, es
   hunter.combat.cast(VIEWER);
   hunter.combat.useHeld(VIEWER, { position: { x: 1, y: 0, z: 0 } });
   assert.equal(hunter.visuals.at(-1).kind, 'ensnare');
+});
+
+test('se a ponta do cajado passa do alvo, o raio começa mais perto do olho', async () => {
+  const { touchArc } = await import('../src/game/spellEffects.js');
+  const isSolidAt = (x) => x === 1;
+  const ctx = {
+    viewer: { eyePosition: () => ({ x: 0.5, y: 0.5, z: 0.5 }), lookDirection: () => ({ x: 1, y: 0, z: 0 }), muzzle: () => ({ x: 1.9, y: 0.5, z: 0.5 }) },
+    targets: { isSolidAt },
+  };
+  const { from, to } = touchArc(ctx);
+  assert.ok(from.x < to.x, 'o início fica antes da superfície');
+  assert.ok(from.x > 0.5, 'mas na direção do cajado');
 });
