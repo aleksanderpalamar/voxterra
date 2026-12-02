@@ -9,7 +9,7 @@ import { RANGER } from './characterFixtures.js';
 const ORC = { ...RANGER, species: Species.ORC, lineage: null, skillChoice: null };
 
 function setup({ saved = null, atCamp = false, savedInventory = null, loadFactor = 1 } = {}) {
-  const calls = { statuses: [], settings: [], multipliers: [], vitals: [] };
+  const calls = { statuses: [], settings: [], multipliers: [], vitals: [], eyes: [] };
   const hud = {
     setCharacter: (character) => { calls.character = character; },
     setAbilityStatus: (text) => calls.statuses.push(text),
@@ -24,6 +24,7 @@ function setup({ saved = null, atCamp = false, savedInventory = null, loadFactor
     currentMedium: () => Medium.AIR,
     headMedium: () => Medium.AIR,
     setSettings: (settings) => calls.settings.push(settings),
+    setEyeHeight: (height) => calls.eyes.push(height),
     setSpeedMultiplier: (value) => calls.multipliers.push(value),
   };
   const inventory = {
@@ -173,4 +174,17 @@ test('salvar e recarregar debaixo d’água mantém a Exaustão como sufocamento
   reloaded.session.activate(RANGER);
   reloaded.session.update(0.1, { moving: false });
   assert.equal(reloaded.session.survival.vitals.exhaustion, 0);
+});
+
+test('a altura dos olhos em primeira pessoa acompanha o porte da espécie', () => {
+  const heights = {};
+  for (const [species, lineage, size] of [['human', null, 'medium'], ['halfling', null, 'small'], ['dwarf', null, 'medium'], ['tiefling', 'infernal', 'small']]) {
+    const { session, calls } = setup();
+    session.activate({ ...RANGER, species, lineage, size, skillChoice: null, spellAbility: lineage === null ? null : 'charisma' });
+    heights[species] = calls.eyes.at(-1);
+  }
+  assert.ok(Math.abs(heights.human - 1.62) < 1e-9);
+  assert.ok(heights.halfling < 1, 'o halfling enxerga quase na altura de um bloco');
+  assert.ok(heights.dwarf < heights.human && heights.dwarf > heights.halfling);
+  assert.ok(heights.tiefling < 1.1);
 });

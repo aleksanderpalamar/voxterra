@@ -31,6 +31,10 @@ export class Player {
     this.settings = settings;
   }
 
+  setEyeHeight(eyeHeight) {
+    this.dimensions = Object.freeze({ ...this.dimensions, eyeHeight });
+  }
+
   setSpeedMultiplier(multiplier) {
     this.speedMultiplier = multiplier;
   }
