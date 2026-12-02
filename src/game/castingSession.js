@@ -17,7 +17,7 @@ import { CastOutcome, SPELL_HANDLERS, explodeSphere } from './spellEffects.js';
 export const WEAPON_OPTION = 'weapon';
 
 function hasRangedWeapon(character) {
-  return weaponOfItem(classWeaponOf(character.subclass))?.kind === WeaponKind.RANGED;
+  return weaponOfItem(classWeaponOf(character))?.kind === WeaponKind.RANGED;
 }
 
 export const ArcaneRecovery = Object.freeze({ NONE: 'none', AVAILABLE: 'available', USED: 'used' });

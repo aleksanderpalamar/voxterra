@@ -44,8 +44,8 @@ test('um save com o kit antigo ganha o que falta uma única vez', () => {
   assert.equal(session.inventory.count(Item.LONGBOW), 1);
   assert.deepEqual(session.hotbar.snapshot(), [Item.CAMPFIRE, Item.LONGBOW, Item.TRAINING_DUMMY, null, null]);
   assert.equal(session.inventory.count(Item.ARROWS), 20);
-  assert.equal(session.snapshot().kit, KitEdition.ARROWS);
-  const current = { ...legacy, kit: KitEdition.ARROWS };
+  assert.equal(session.snapshot().kit, KitEdition.DWARVEN_AXE);
+  const current = { ...legacy, kit: KitEdition.DWARVEN_AXE };
   assert.equal(setup({}, current).session.inventory.count(Item.LONGBOW), 0);
 });
 
@@ -126,7 +126,7 @@ test('carga acima de FOR × 15 deixa o personagem a 5 pés', () => {
 test('snapshot devolve inventário e atalhos para salvar', () => {
   const { session } = setup();
   assert.deepEqual(session.snapshot(), {
-    kit: KitEdition.ARROWS,
+    kit: KitEdition.DWARVEN_AXE,
     inventory: { hasBag: true, slots: [{ item: Item.CAMPFIRE, count: 1 }, { item: Item.LONGBOW, count: 1 }, { item: Item.TRAINING_DUMMY, count: 1 }, { item: Item.ARROWS, count: 20 }, null, null, null, null, null, null] },
     hotbar: [Item.CAMPFIRE, Item.LONGBOW, Item.TRAINING_DUMMY, null, null],
     stashes: [],

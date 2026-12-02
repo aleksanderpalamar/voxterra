@@ -25,3 +25,8 @@ test('sameEquipment compara a mão e o que está guardado', () => {
   assert.equal(sameEquipment(sword, equippedGear({ held: null, carried: [Item.LONGSWORD] })), false);
   assert.equal(sameEquipment(NO_EQUIPMENT, equippedGear({ held: Item.STONE, carried: [Item.STONE] })), true);
 });
+
+test('o Battleaxe na mão vira o equipamento visual de machado', () => {
+  assert.equal(gearOfItem(Item.BATTLEAXE), Gear.BATTLEAXE);
+  assert.deepEqual(equippedGear({ held: Item.CAMPFIRE, carried: [Item.BATTLEAXE] }), { held: null, stowed: [Gear.BATTLEAXE] });
+});

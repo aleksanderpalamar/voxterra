@@ -6,6 +6,7 @@ const WEAPON_GEAR = Object.freeze({
   [Item.DRUIDIC_STAFF]: Gear.GNARLED_STAFF,
   [Item.LONGBOW]: Gear.BOW,
   [Item.LONGSWORD]: Gear.SWORD,
+  [Item.BATTLEAXE]: Gear.BATTLEAXE,
 });
 
 export const NO_EQUIPMENT = Object.freeze({ held: null, stowed: Object.freeze([]) });

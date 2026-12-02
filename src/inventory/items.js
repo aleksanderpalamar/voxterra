@@ -22,6 +22,7 @@ export const Item = Object.freeze({
   DRUIDIC_STAFF: 'druidic-staff',
   LONGBOW: 'longbow',
   LONGSWORD: 'longsword',
+  BATTLEAXE: 'battleaxe',
   ARROWS: 'arrows',
 });
 
@@ -55,6 +56,7 @@ export const ITEMS = Object.freeze({
   [Item.DRUIDIC_STAFF]: gearItem(Item.DRUIDIC_STAFF, 'Druidic Staff', 4),
   [Item.LONGBOW]: gearItem(Item.LONGBOW, 'Longbow', 2),
   [Item.LONGSWORD]: gearItem(Item.LONGSWORD, 'Longsword', 3),
+  [Item.BATTLEAXE]: gearItem(Item.BATTLEAXE, 'Battleaxe', 4),
   [Item.ARROWS]: Object.freeze({ id: Item.ARROWS, name: 'Arrows', weight: 0.05, maxStack: ARROW_STACK, block: null }),
 });
 

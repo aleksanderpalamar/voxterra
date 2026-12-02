@@ -110,3 +110,13 @@ test('sem a arma no inventário, o modelo não mostra arma nenhuma', () => {
   assert.equal(ids.some((id) => id.startsWith('sword')), false);
   assert.ok(ids.includes('shield'));
 });
+
+test('o Battleaxe tem cabo e duas lâminas na mão direita e vai para as costas quando guardado', () => {
+  const look = lookOf(Species.DWARF, null, CharacterClass.FIGHTER);
+  const held = partsById(avatarBlueprint(look, { held: Gear.BATTLEAXE, stowed: [] }));
+  for (const id of ['axe-handle', 'axe-head', 'axe-blade-upper', 'axe-blade-lower']) assert.equal(held.get(id).joint, Joint.RIGHT_ARM, id);
+  assert.ok(held.get('axe-blade-upper').position[1] > held.get('axe-blade-lower').position[1], 'lâminas dos dois lados');
+  const stowed = avatarBlueprint(look, { held: null, stowed: [Gear.BATTLEAXE] }).parts.filter(({ id }) => id.startsWith('axe'));
+  assert.equal(stowed.length, 4);
+  assert.ok(stowed.every(({ joint, position }) => joint === Joint.BODY && position[2] > 0.12));
+});

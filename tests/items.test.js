@@ -10,7 +10,7 @@ test('pesos seguem a tabela aprovada, em libras', () => {
     [Item.STONE]: 6, [Item.ICE]: 3, [Item.CACTUS]: 2,
     [Item.OAK_WOOD]: 3, [Item.SPRUCE_WOOD]: 3, [Item.ACACIA_WOOD]: 3, [Item.JUNGLE_WOOD]: 3,
     [Item.OAK_LEAVES]: 0.5, [Item.CAMPFIRE]: 5, [Item.TRAINING_DUMMY]: 10, [Item.BAG]: 5,
-    [Item.ARCANE_STAFF]: 4, [Item.DRUIDIC_STAFF]: 4, [Item.LONGBOW]: 2, [Item.LONGSWORD]: 3, [Item.ARROWS]: 0.05,
+    [Item.ARCANE_STAFF]: 4, [Item.DRUIDIC_STAFF]: 4, [Item.LONGBOW]: 2, [Item.LONGSWORD]: 3, [Item.BATTLEAXE]: 4, [Item.ARROWS]: 0.05,
   });
 });
 
@@ -21,7 +21,7 @@ test('blocos empilham até 32 por espaço; a bolsa não empilha', () => {
 });
 
 test('as armas de classe não empilham e não colocam bloco', () => {
-  for (const item of [Item.ARCANE_STAFF, Item.DRUIDIC_STAFF, Item.LONGBOW, Item.LONGSWORD]) {
+  for (const item of [Item.ARCANE_STAFF, Item.DRUIDIC_STAFF, Item.LONGBOW, Item.LONGSWORD, Item.BATTLEAXE]) {
     assert.equal(ITEMS[item].maxStack, 1, item);
     assert.equal(ITEMS[item].block, null, item);
   }

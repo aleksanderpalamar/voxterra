@@ -6,9 +6,10 @@ export const KitEdition = Object.freeze({
   CLASS_WEAPON: 2,
   TRAINING_DUMMY: 3,
   ARROWS: 4,
+  DWARVEN_AXE: 5,
 });
 
-export const CURRENT_KIT = KitEdition.ARROWS;
+export const CURRENT_KIT = KitEdition.DWARVEN_AXE;
 
 export const Shortcut = Object.freeze({
   ASSIGN: 'assign',
@@ -19,10 +20,21 @@ function grant(item, count = 1, shortcut = Shortcut.ASSIGN) {
   return Object.freeze({ item, count, shortcut });
 }
 
+function upgrade(edition, grants, migrate = (inventory, shortcuts, weapon) => applyGrants(inventory, shortcuts, grants(weapon))) {
+  return Object.freeze({ edition, grants, migrate });
+}
+
+function swapForBattleaxe(inventory, shortcuts, weapon) {
+  if (weapon !== Item.BATTLEAXE) return shortcuts;
+  if (inventory.replace(Item.LONGSWORD, Item.BATTLEAXE) === 0) return applyGrants(inventory, shortcuts, [grant(Item.BATTLEAXE)]);
+  return shortcuts.map((entry) => (entry === Item.LONGSWORD ? Item.BATTLEAXE : entry));
+}
+
 const KIT_UPGRADES = Object.freeze([
-  Object.freeze({ edition: KitEdition.CLASS_WEAPON, grants: (weapon) => (weapon === null ? [] : [grant(weapon)]) }),
-  Object.freeze({ edition: KitEdition.TRAINING_DUMMY, grants: () => [grant(Item.TRAINING_DUMMY)] }),
-  Object.freeze({ edition: KitEdition.ARROWS, grants: (weapon) => (weapon === Item.LONGBOW ? [grant(Item.ARROWS, ARROW_STACK, Shortcut.NONE)] : []) }),
+  upgrade(KitEdition.CLASS_WEAPON, (weapon) => (weapon === null ? [] : [grant(weapon)])),
+  upgrade(KitEdition.TRAINING_DUMMY, () => [grant(Item.TRAINING_DUMMY)]),
+  upgrade(KitEdition.ARROWS, (weapon) => (weapon === Item.LONGBOW ? [grant(Item.ARROWS, ARROW_STACK, Shortcut.NONE)] : [])),
+  upgrade(KitEdition.DWARVEN_AXE, () => [], swapForBattleaxe),
 ]);
 
 const STARTING_GRANTS = (weapon) => [grant(Item.CAMPFIRE), ...KIT_UPGRADES.flatMap((upgrade) => upgrade.grants(weapon))];
@@ -51,10 +63,10 @@ export function grantItem(inventory, shortcuts, { item, count, shortcut }) {
 
 function applyUpgrades(inventory, shortcuts, edition, weapon) {
   let state = { shortcuts, kit: edition };
-  for (const upgrade of KIT_UPGRADES.filter((candidate) => candidate.edition > edition)) {
-    const applied = applyGrants(inventory, state.shortcuts, upgrade.grants(weapon));
+  for (const pending of KIT_UPGRADES.filter((candidate) => candidate.edition > edition)) {
+    const applied = pending.migrate(inventory, state.shortcuts, weapon);
     if (applied === null) return state;
-    state = { shortcuts: applied, kit: upgrade.edition };
+    state = { shortcuts: applied, kit: pending.edition };
   }
   return state;
 }

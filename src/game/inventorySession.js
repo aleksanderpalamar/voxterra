@@ -67,7 +67,7 @@ export class InventorySession {
 
   activate(character, saved) {
     this.strength = character.abilityScores[Ability.STRENGTH];
-    const { inventory, stashes, shortcuts, kit } = openingKit(saved, classWeaponOf(character.subclass));
+    const { inventory, stashes, shortcuts, kit } = openingKit(saved, classWeaponOf(character));
     this.kit = kit;
     this.inventory = inventory;
     this.stashes = stashes;

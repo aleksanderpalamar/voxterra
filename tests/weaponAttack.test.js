@@ -77,3 +77,14 @@ test('o alcance de 5 pés é medido entre o corpo e o bloco', () => {
   assert.equal(withinReach(body, blockBox(2, 0, 0), 5), true);
   assert.equal(withinReach(body, blockBox(3, 0, 0), 5), false);
 });
+
+test('o Battleaxe segue o SRD: marcial, 1d8 cortante, versátil 1d10, Topple', () => {
+  const axe = weaponOfItem(Item.BATTLEAXE);
+  assert.equal(axe.category, WeaponCategory.MARTIAL);
+  assert.equal(axe.kind, WeaponKind.MELEE);
+  assert.deepEqual(axe.damage, { count: 1, sides: 8 });
+  assert.deepEqual(axe.versatile, { count: 1, sides: 10 });
+  assert.equal(axe.damageType, DamageType.SLASHING);
+  assert.equal(axe.mastery, 'topple');
+  assert.equal(axe.reachFeet, 5);
+});

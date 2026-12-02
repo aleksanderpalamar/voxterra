@@ -1,3 +1,4 @@
+import { Species } from '../character/species.js';
 import { Item } from './items.js';
 
 const SUBCLASS_WEAPONS = Object.freeze({
@@ -7,6 +8,11 @@ const SUBCLASS_WEAPONS = Object.freeze({
   champion: Item.LONGSWORD,
 });
 
-export function classWeaponOf(subclass) {
-  return SUBCLASS_WEAPONS[subclass] ?? null;
+const SPECIES_WEAPONS = Object.freeze({
+  [Species.DWARF]: Object.freeze({ [Item.LONGSWORD]: Item.BATTLEAXE }),
+});
+
+export function classWeaponOf({ species, subclass }) {
+  const weapon = SUBCLASS_WEAPONS[subclass] ?? null;
+  return SPECIES_WEAPONS[species]?.[weapon] ?? weapon;
 }

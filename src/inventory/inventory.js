@@ -79,6 +79,12 @@ export class Inventory {
     return count - remaining;
   }
 
+  replace(item, replacement) {
+    const replaced = this.slots.filter((slot) => slot?.item === item).length;
+    this.slots = this.slots.map((slot) => (slot?.item === item ? { item: replacement, count: slot.count } : slot));
+    return replaced;
+  }
+
   takeFromSlot(index, count) {
     const slot = this.slots[index] ?? null;
     if (slot === null) return null;

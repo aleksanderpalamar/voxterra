@@ -43,6 +43,17 @@ export const LONGSWORD = Object.freeze({
   mastery: Mastery.SAP,
 });
 
+export const BATTLEAXE = Object.freeze({
+  name: 'Battleaxe',
+  category: WeaponCategory.MARTIAL,
+  kind: WeaponKind.MELEE,
+  damage: dice(1, 8),
+  versatile: dice(1, 10),
+  damageType: DamageType.SLASHING,
+  reachFeet: MELEE_REACH_FEET,
+  mastery: Mastery.TOPPLE,
+});
+
 export const LONGBOW = Object.freeze({
   name: 'Longbow',
   category: WeaponCategory.MARTIAL,
@@ -58,6 +69,7 @@ const ITEM_WEAPONS = Object.freeze({
   [Item.ARCANE_STAFF]: QUARTERSTAFF,
   [Item.DRUIDIC_STAFF]: QUARTERSTAFF,
   [Item.LONGSWORD]: LONGSWORD,
+  [Item.BATTLEAXE]: BATTLEAXE,
   [Item.LONGBOW]: LONGBOW,
 });
 

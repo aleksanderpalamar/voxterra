@@ -13,6 +13,7 @@ export const Gear = Object.freeze({
   BOW: 'bow',
   QUIVER: 'quiver',
   SWORD: 'sword',
+  BATTLEAXE: 'battleaxe',
   SHIELD: 'shield',
 });
 

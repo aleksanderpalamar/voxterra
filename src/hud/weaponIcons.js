@@ -95,6 +95,25 @@ const ARROWS_PIXELS = Object.freeze([
   '................',
 ]);
 
+const AXE_PIXELS = Object.freeze([
+  '.........##.....',
+  '........#ee#.##.',
+  '.......#eEE##ee#',
+  '......#eEEE#eEe#',
+  '......#eEEgeEEe#',
+  '.......#eegEEe#.',
+  '........#gw##...',
+  '.......#w#ee#...',
+  '......#w#.#e#...',
+  '.....#w#...#....',
+  '....#w#.........',
+  '...#w#..........',
+  '..#w#...........',
+  '.#w#............',
+  '.##.............',
+  '................',
+]);
+
 const WOOD = Object.freeze({ '#': '#3b2714', w: '#8a5a2b', k: '#5a3a1e' });
 
 export const WEAPON_ART = Object.freeze({
@@ -102,5 +121,6 @@ export const WEAPON_ART = Object.freeze({
   [Item.DRUIDIC_STAFF]: Object.freeze({ pixels: DRUIDIC_PIXELS, colors: { ...WOOD, l: '#3f6b25', L: '#9cbf5a' } }),
   [Item.LONGBOW]: Object.freeze({ pixels: BOW_PIXELS, colors: { ...WOOD, g: '#6b4426', s: '#e8e0d0' } }),
   [Item.ARROWS]: Object.freeze({ pixels: ARROWS_PIXELS, colors: { ...WOOD, f: '#e8e0d0', h: '#b23a2e', s: '#9aa1ab' } }),
+  [Item.BATTLEAXE]: Object.freeze({ pixels: AXE_PIXELS, colors: { ...WOOD, e: '#c7ccd4', E: '#f4f6f8', g: '#6b4426' } }),
   [Item.LONGSWORD]: Object.freeze({ pixels: SWORD_PIXELS, colors: { '#': '#2b2f36', e: '#c7ccd4', E: '#f4f6f8', g: '#6b4426', r: '#a33b32' } }),
 });
