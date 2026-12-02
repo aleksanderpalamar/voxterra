@@ -46,18 +46,20 @@ export function appearanceProblem({ species, lineage, appearance }) {
   return null;
 }
 
-export function appearanceOf(character) {
-  const palette = paletteFor(character.species, character.lineage);
-  const features = SPECIES_FEATURES[character.species];
-  const build = buildOf(character.species, character.size);
-  const { outfit, headwear } = CLASS_OUTFITS[character.characterClass];
+export function lookOf(person, { outfit, headwear, gear }) {
+  const palette = paletteFor(person.species, person.lineage);
   return Object.freeze({
-    build,
-    features,
-    skin: findOption(palette.skin, character.appearance.skinTone).color,
-    hair: findOption(palette.hair, character.appearance.hairColor).color,
+    build: buildOf(person.species, person.size),
+    features: SPECIES_FEATURES[person.species],
+    skin: findOption(palette.skin, person.appearance.skinTone).color,
+    hair: findOption(palette.hair, person.appearance.hairColor).color,
     outfit,
     headwear,
-    gear: SUBCLASS_GEAR[character.subclass] ?? [],
+    gear,
   });
+}
+
+export function appearanceOf(character) {
+  const { outfit, headwear } = CLASS_OUTFITS[character.characterClass];
+  return lookOf(character, { outfit, headwear, gear: SUBCLASS_GEAR[character.subclass] ?? [] });
 }

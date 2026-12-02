@@ -30,6 +30,7 @@ import { CameraRig } from './src/camera/cameraRig.js';
 import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
 import { WorldClock } from './src/time/worldClock.js';
+import { createResidentsSession } from './src/game/residentWiring.js';
 import { createRespawner } from './src/game/respawner.js';
 import { createExecutor } from './src/workers/createExecutor.js';
 import { loadSavedWorld, openWorldStore } from './src/persistence/openWorldStore.js';
@@ -160,6 +161,7 @@ async function buildGame(context, startScreen) {
     combat,
     leafDecay: new LeafDecay({ world }),
     clock,
+    residents: createResidentsSession({ scene: context.scene, world, builder: inspector.settlements, document, requireElement }),
     targeting: new BlockTargeting(createTargetQuery(world)),
     ...createInput(context.canvas),
     ...createHudComponents({ document, requireElement, storage: localStorageOrUndefined(), tiles, inspector, world, inventory, clock }),

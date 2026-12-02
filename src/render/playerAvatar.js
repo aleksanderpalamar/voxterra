@@ -37,6 +37,12 @@ export class PlayerAvatar {
     });
   }
 
+  dispose() {
+    this.meshes.forEach(disposePartMesh);
+    this.meshes = [];
+    this.body.removeFromParent();
+  }
+
   setHeldItem(mesh) {
     this.heldItem?.removeFromParent();
     this.heldItem = mesh;

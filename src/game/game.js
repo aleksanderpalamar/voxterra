@@ -35,6 +35,7 @@ export class Game {
     this.characterGate = dependencies.characterGate;
     this.leafDecay = dependencies.leafDecay;
     this.clock = dependencies.clock;
+    this.residents = dependencies.residents;
     this.state = GameState.LOADING;
   }
 
@@ -176,10 +177,17 @@ export class Game {
     this.refreshTarget();
     this.targetInfo.update(this.targeting.current);
     this.characterView.update(dt, this.player, this.cameraRig.mode);
+    this.residents.update(dt, this.residentContext());
     this.view.update(dt, this.cameraRig.viewpoint(this.player), this.player.position, this.targeting.current);
     this.view.render();
     this.debugOverlay.update(this.player.position);
     this.reportFps(elapsed);
+  }
+
+  residentContext() {
+    const inWorld = this.isInWorld();
+    const playing = this.state === GameState.PLAYING;
+    return { inWorld, playing, player: this.player, hour: this.clock.hour, blockTarget: this.targeting.current };
   }
 
   reportFps(elapsed) {

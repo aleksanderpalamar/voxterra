@@ -1,0 +1,100 @@
+import { BuildingKind } from '../settlement/architectureStyles.js';
+import { Profession } from '../society/professions.js';
+import { hashText } from '../society/seeding.js';
+import { Place } from './schedule.js';
+
+const PLAZA_RADII = Object.freeze([3, 4, 5]);
+const PERIMETER_MARGIN = 2;
+const OUTDOOR_TRIES = 8;
+const BUILDING_MARGIN = 1;
+const SLOTS_PER_HOUR = 2;
+
+function interiorCells(building) {
+  const cells = [];
+  for (let lz = 1; lz < building.depth - 1; lz += 1) for (let lx = 1; lx < building.width - 1; lx += 1) cells.push([lx, lz]);
+  return cells;
+}
+
+function indoorPoint(building, slot) {
+  const cells = interiorCells(building);
+  const [lx, lz] = cells[(slot * 4 + 1) % cells.length];
+  return Object.freeze({
+    x: building.minX + lx + 0.5,
+    z: building.minZ + lz + 0.5,
+    y: building.padY + building.style.raise + 1,
+    building,
+  });
+}
+
+function outdoorPoint(x, z) {
+  return Object.freeze({ x: x + 0.5, z: z + 0.5, y: null, building: null });
+}
+
+export function homeOf(plan, npc) {
+  return plan.buildings.find((building) => building.household === npc.household)
+    ?? plan.buildings.find((building) => building.kind === BuildingKind.HALL)
+    ?? null;
+}
+
+function shrineOf(plan) {
+  return plan.buildings.find((building) => building.kind === BuildingKind.SHRINE) ?? null;
+}
+
+function insideAnyBuilding(plan, x, z) {
+  return plan.buildings.some((b) => x >= b.minX - BUILDING_MARGIN && z >= b.minZ - BUILDING_MARGIN
+    && x < b.minX + b.width + BUILDING_MARGIN && z < b.minZ + b.depth + BUILDING_MARGIN);
+}
+
+function wellCenter(plan) {
+  return { x: plan.well.minX + 1, z: plan.well.minZ + 1 };
+}
+
+function ringPoint(center, angle, radius) {
+  return { x: Math.round(center.x + Math.cos(angle) * radius), z: Math.round(center.z + Math.sin(angle) * radius) };
+}
+
+function plazaPoint(plan, npc, hour) {
+  const turn = hashText(`${npc.id}:${Math.floor(hour * SLOTS_PER_HOUR)}`);
+  const radius = PLAZA_RADII[turn % PLAZA_RADII.length];
+  const spot = ringPoint(wellCenter(plan), (turn % 360) * (Math.PI / 180), radius);
+  return outdoorPoint(spot.x, spot.z);
+}
+
+function fieldPoint(plan, npc, hour) {
+  const { bounds } = plan;
+  const center = wellCenter(plan);
+  const reach = Math.max(4, Math.min(bounds.maxX - center.x, center.x - bounds.minX, bounds.maxZ - center.z, center.z - bounds.minZ) - 1);
+  const seed = hashText(npc.id);
+  for (let attempt = 0; attempt < OUTDOOR_TRIES; attempt += 1) {
+    const spot = ringPoint(center, ((seed + attempt * 47) % 360) * (Math.PI / 180), reach);
+    if (!insideAnyBuilding(plan, spot.x, spot.z)) return outdoorPoint(spot.x, spot.z);
+  }
+  return plazaPoint(plan, npc, hour);
+}
+
+function perimeterPoint(plan, npc, hour) {
+  const { minX, minZ, maxX, maxZ } = plan.bounds;
+  const corners = [[minX, minZ], [maxX, minZ], [maxX, maxZ], [minX, maxZ]]
+    .map(([x, z]) => [x + Math.sign(x - minX - 0.5) * PERIMETER_MARGIN, z + Math.sign(z - minZ - 0.5) * PERIMETER_MARGIN]);
+  const [x, z] = corners[(Math.floor(hour * SLOTS_PER_HOUR) + npc.index) % corners.length];
+  return outdoorPoint(x, z);
+}
+
+function workplacePoint(plan, npc, hour) {
+  if (npc.profession === Profession.PRIEST) {
+    const shrine = shrineOf(plan);
+    if (shrine !== null) return indoorPoint(shrine, npc.index);
+  }
+  if (npc.profession === Profession.MERCHANT) return plazaPoint(plan, npc, Math.floor(hour / 6) * 6);
+  return fieldPoint(plan, npc, hour);
+}
+
+export function placePoint(plan, npc, place, hour) {
+  if (place === Place.HOME) {
+    const home = homeOf(plan, npc);
+    return home === null ? plazaPoint(plan, npc, hour) : indoorPoint(home, npc.index);
+  }
+  if (place === Place.WORKPLACE) return workplacePoint(plan, npc, hour);
+  if (place === Place.PERIMETER) return perimeterPoint(plan, npc, hour);
+  return plazaPoint(plan, npc, hour);
+}

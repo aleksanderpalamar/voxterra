@@ -1,0 +1,71 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { VoxelCollider } from '../src/physics/voxelCollider.js';
+import { createCollisionQuery } from '../src/world/worldQueries.js';
+import { BlockType } from '../src/world/blockTypes.js';
+import { Species } from '../src/character/species.js';
+import { ResidentAgent, Presence, STUCK_SECONDS } from '../src/npc/residentAgent.js';
+import { Routine } from '../src/npc/schedule.js';
+import { pickResident } from '../src/npc/residentPicker.js';
+import { createFlatWorld } from './helpers.js';
+
+const GROUND = 5;
+const PLAN = Object.freeze({ settlementId: 's:0:0:0', buildings: [], well: { minX: 0, minZ: 0, padY: GROUND } });
+
+function setup(blocks = []) {
+  const world = createFlatWorld({ groundY: GROUND - 1 });
+  blocks.forEach(([x, y, z]) => world.setBlock(x, y, z, BlockType.STONE));
+  const collider = new VoxelCollider(createCollisionQuery(world));
+  const npc = { id: 'n', species: Species.HUMAN, size: 'medium' };
+  const agent = new ResidentAgent(npc, PLAN, { x: 2.5, y: GROUND, z: 2.5 });
+  return { world, collider, agent, groundAt: () => GROUND };
+}
+
+function run(agent, collider, groundAt, seconds) {
+  for (let t = 0; t < seconds; t += 0.05) agent.step(0.05, collider, groundAt);
+}
+
+test('o morador caminha até o destino e para', () => {
+  const { agent, collider, groundAt } = setup();
+  agent.assign(Routine.WORK, { x: 9.5, z: 2.5 }, [{ x: 9.5, z: 2.5 }]);
+  run(agent, collider, groundAt, 5);
+  assert.ok(Math.abs(agent.position.x - 9.5) < 0.5);
+  assert.equal(agent.walking, false);
+  assert.ok(agent.yaw !== 0 || agent.position.x > 9);
+});
+
+test('o morador pula um degrau de um bloco no caminho', () => {
+  const { agent, collider, groundAt } = setup([...Array(16).keys()].map((z) => [6, GROUND, z]));
+  agent.assign(Routine.WORK, { x: 9.5, z: 2.5 }, [{ x: 9.5, z: 2.5 }]);
+  run(agent, collider, groundAt, 6);
+  assert.ok(agent.position.x > 8.5, `parou em ${agent.position.x}`);
+});
+
+test('se ficar preso atrás de um muro alto, ele passa para o próximo ponto da rota', () => {
+  const wall = [];
+  for (let z = 0; z < 16; z += 1) for (let y = GROUND; y < GROUND + 4; y += 1) wall.push([6, y, z]);
+  const { agent, collider, groundAt } = setup(wall);
+  agent.assign(Routine.WORK, { x: 9.5, z: 2.5 }, [{ x: 9.5, z: 2.5 }]);
+  run(agent, collider, groundAt, STUCK_SECONDS + 2);
+  assert.ok(agent.position.x > 9, `parou em ${agent.position.x}`);
+});
+
+test('quem dorme em casa fica fora de vista; acordado ou a caminho, aparece', () => {
+  const { agent } = setup();
+  agent.assign(Routine.SLEEP, { x: 2.5, z: 2.5 }, []);
+  assert.equal(agent.presence, Presence.ASLEEP);
+  agent.assign(Routine.SLEEP, { x: 5.5, z: 2.5 }, [{ x: 5.5, z: 2.5 }]);
+  assert.equal(agent.presence, Presence.VISIBLE);
+  agent.assign(Routine.WORK, { x: 2.5, z: 2.5 }, []);
+  assert.equal(agent.presence, Presence.VISIBLE);
+});
+
+test('o jogador mira o morador mais próximo, sem atravessar blocos', () => {
+  const { agent } = setup();
+  const eye = { x: 2.5, y: GROUND + 1.6, z: 6 };
+  const forward = { x: 0, y: 0, z: -1 };
+  assert.equal(pickResident([agent], eye, forward), agent);
+  assert.equal(pickResident([agent], eye, forward, 1.5), null, 'bloco na frente');
+  assert.equal(pickResident([agent], eye, { x: 0, y: 0, z: 1 }), null, 'de costas');
+  assert.equal(pickResident([agent], { ...eye, z: 20 }, forward), null, 'longe demais');
+});

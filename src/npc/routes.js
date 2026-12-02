@@ -1,0 +1,33 @@
+import { doorCell } from '../settlement/buildingShape.js';
+import { doorstep } from '../settlement/settlementPaths.js';
+
+const HUB_OFFSET = 2;
+const DIRECT_DISTANCE = 12;
+
+function centerOf(x, z) {
+  return { x: x + 0.5, z: z + 0.5 };
+}
+
+function doorPoints(building) {
+  const door = doorCell(building);
+  const [stepX, stepZ] = doorstep(building);
+  return [centerOf(building.minX + door.lx, building.minZ + door.lz), centerOf(stepX, stepZ)];
+}
+
+export function buildingAt(plan, x, z) {
+  const cellX = Math.floor(x);
+  const cellZ = Math.floor(z);
+  return plan.buildings.find((b) => cellX >= b.minX && cellZ >= b.minZ && cellX < b.minX + b.width && cellZ < b.minZ + b.depth) ?? null;
+}
+
+export function planRoute(plan, from, target) {
+  const origin = buildingAt(plan, from.x, from.z);
+  if (origin !== null && origin === target.building) return [target];
+  if (origin === null && target.building === null && Math.hypot(target.x - from.x, target.z - from.z) < DIRECT_DISTANCE) return [target];
+  const hubX = plan.well.minX + 1 + HUB_OFFSET + 0.5;
+  const waypoints = origin === null ? [] : doorPoints(origin);
+  const start = waypoints.at(-1) ?? from;
+  const arrival = target.building === null ? [target] : [...doorPoints(target.building).reverse(), target];
+  const approach = arrival[0];
+  return [...waypoints, { x: hubX, z: start.z }, { x: hubX, z: approach.z }, ...arrival];
+}

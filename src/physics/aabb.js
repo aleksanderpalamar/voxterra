@@ -33,3 +33,23 @@ export function anyCellInBox(box, predicate) {
   }
   return false;
 }
+
+function slab(origin, direction, min, max) {
+  if (Math.abs(direction) < 1e-9) return origin >= min && origin <= max ? [-Infinity, Infinity] : null;
+  const first = (min - origin) / direction;
+  const second = (max - origin) / direction;
+  return first < second ? [first, second] : [second, first];
+}
+
+export function rayBoxDistance(origin, direction, box) {
+  let near = 0;
+  let far = Infinity;
+  for (const [axis, low, high] of [['x', 'minX', 'maxX'], ['y', 'minY', 'maxY'], ['z', 'minZ', 'maxZ']]) {
+    const range = slab(origin[axis], direction[axis], box[low], box[high]);
+    if (range === null) return null;
+    near = Math.max(near, range[0]);
+    far = Math.min(far, range[1]);
+    if (near > far) return null;
+  }
+  return near;
+}
