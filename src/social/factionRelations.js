@@ -43,6 +43,10 @@ export class FactionRelations {
     this.relations.set(pairKey(first, second), relation(clamped, stateForScore(clamped)));
   }
 
+  has(first, second) {
+    return this.relations.has(pairKey(first, second));
+  }
+
   between(first, second) {
     return this.relations.get(pairKey(first, second)) ?? NEUTRAL;
   }
