@@ -66,6 +66,13 @@ test('saveNow grava o horário do mundo informado pela fonte de tempo', async ()
   assert.equal(parseWorldMetadata(await store.loadMetadata()).time, 900);
 });
 
+test('a memória social entra no save quando há uma fonte', async () => {
+  const { store, autosave } = setup();
+  autosave.setSocialSource(() => ({ reputation: [], lockouts: [], favors: [], serviceUses: [], lodging: null }));
+  await autosave.saveNow();
+  assert.deepEqual(parseWorldMetadata(await store.loadMetadata()).social.reputation, []);
+});
+
 test('update só salva depois do intervalo configurado', async () => {
   const { world, store, autosave } = setup();
   world.setBlock(1, 1, 1, BlockType.OAK_WOOD);

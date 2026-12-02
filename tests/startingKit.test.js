@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { classWeaponOf } from '../src/inventory/classWeapons.js';
 import { Inventory } from '../src/inventory/inventory.js';
+import { BACKGROUNDS, Background } from '../src/character/backgrounds.js';
 import { CURRENT_KIT, KitEdition, Shortcut, createStartingInventory, grantItem, openingKit, startingShortcuts } from '../src/inventory/startingKit.js';
 import { Item } from '../src/inventory/items.js';
 import { Species } from '../src/character/species.js';
@@ -32,7 +33,25 @@ test('o kit inicial traz a bolsa, uma fogueira, a arma da classe e um boneco de 
 test('fogueira, arma e boneco ocupam os três primeiros atalhos', () => {
   assert.deepEqual(startingShortcuts(Item.LONGBOW), [Item.CAMPFIRE, Item.LONGBOW, Item.TRAINING_DUMMY]);
   assert.deepEqual(startingShortcuts(null), [Item.CAMPFIRE, Item.TRAINING_DUMMY]);
-  assert.equal(CURRENT_KIT, KitEdition.DWARVEN_AXE);
+  assert.equal(CURRENT_KIT, KitEdition.BACKGROUND_GOLD);
+});
+
+test('o personagem começa com o ouro do antecedente (SRD, equipamento A), sem atalho', () => {
+  const inventory = createStartingInventory(Item.LONGSWORD, 14);
+  assert.equal(inventory.count(Item.GOLD_PIECE), 14);
+  assert.deepEqual(startingShortcuts(Item.LONGSWORD, 14), [Item.CAMPFIRE, Item.LONGSWORD, Item.TRAINING_DUMMY]);
+  assert.deepEqual(Object.values(BACKGROUNDS).map((background) => [background.id, background.startingGold]), [
+    [Background.ACOLYTE, 8], [Background.CRIMINAL, 16], [Background.SAGE, 8], [Background.SOLDIER, 14],
+  ]);
+});
+
+test('um save anterior ao ouro recebe o ouro do antecedente uma única vez', () => {
+  const saved = savedKit(KitEdition.DWARVEN_AXE, [{ item: Item.CAMPFIRE, count: 1 }], [Item.CAMPFIRE, null, null, null, null]);
+  const opened = openingKit(saved, Item.LONGSWORD, 8);
+  assert.equal(opened.inventory.count(Item.GOLD_PIECE), 8);
+  assert.equal(opened.kit, KitEdition.BACKGROUND_GOLD);
+  const again = openingKit({ ...saved, inventory: opened.inventory.snapshot(), kit: opened.kit }, Item.LONGSWORD, 8);
+  assert.equal(again.inventory.count(Item.GOLD_PIECE), 8);
 });
 
 test('grantItem dá o item no primeiro atalho livre, sem duplicar', () => {

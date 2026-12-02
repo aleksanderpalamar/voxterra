@@ -46,3 +46,18 @@ test('R usa o sopro do Dragonborn (Shift+R em linha) e, sem sopro, a Adrenaline 
   actions[KeyBinding.SPECIES_ABILITY]();
   assert.deepEqual(shapes, ['cone', 'line', 'rush']);
 });
+
+test('E abre a conversa com o morador mirado; sem morador, nada acontece', () => {
+  const opened = [];
+  let aimed = 'agent';
+  const actions = createKeyActions({
+    characterSession: { canAct: () => true },
+    residents: { lookedAtNow: () => aimed },
+    town: { conversationWith: (agent) => (agent === null ? null : `talk:${agent}`) },
+    openScreen: (screen) => opened.push(screen),
+  });
+  actions[KeyBinding.TALK]();
+  aimed = null;
+  actions[KeyBinding.TALK]();
+  assert.deepEqual(opened, ['talk:agent']);
+});

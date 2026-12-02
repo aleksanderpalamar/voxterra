@@ -12,6 +12,7 @@ export const Background = Object.freeze({
 export const BACKGROUNDS = Object.freeze({
   [Background.ACOLYTE]: {
     id: Background.ACOLYTE,
+    startingGold: 8,
     name: 'Acolyte',
     abilities: [Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA],
     feat: OriginFeat.MAGIC_INITIATE_CLERIC,
@@ -19,6 +20,7 @@ export const BACKGROUNDS = Object.freeze({
   },
   [Background.CRIMINAL]: {
     id: Background.CRIMINAL,
+    startingGold: 16,
     name: 'Criminal',
     abilities: [Ability.DEXTERITY, Ability.CONSTITUTION, Ability.INTELLIGENCE],
     feat: OriginFeat.ALERT,
@@ -26,6 +28,7 @@ export const BACKGROUNDS = Object.freeze({
   },
   [Background.SAGE]: {
     id: Background.SAGE,
+    startingGold: 8,
     name: 'Sage',
     abilities: [Ability.CONSTITUTION, Ability.INTELLIGENCE, Ability.WISDOM],
     feat: OriginFeat.MAGIC_INITIATE_WIZARD,
@@ -33,6 +36,7 @@ export const BACKGROUNDS = Object.freeze({
   },
   [Background.SOLDIER]: {
     id: Background.SOLDIER,
+    startingGold: 14,
     name: 'Soldier',
     abilities: [Ability.STRENGTH, Ability.DEXTERITY, Ability.CONSTITUTION],
     feat: OriginFeat.SAVAGE_ATTACKER,

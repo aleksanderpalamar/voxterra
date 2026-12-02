@@ -6,6 +6,7 @@ import { MAX_PHYSICS_STEP } from '../player/movement.js';
 import { appearanceOf } from '../appearance/appearance.js';
 import { PointerActions } from './pointerActions.js';
 import { createViewer } from './viewer.js';
+import { ScreenExit, inventoryOverlay } from './screenOverlay.js';
 
 const MOUSE_SENSITIVITY = 0.0022;
 
@@ -36,6 +37,8 @@ export class Game {
     this.leafDecay = dependencies.leafDecay;
     this.clock = dependencies.clock;
     this.residents = dependencies.residents;
+    this.town = dependencies.town;
+    this.screen = null;
     this.state = GameState.LOADING;
   }
 
@@ -58,7 +61,8 @@ export class Game {
     this.mouse.onScroll((direction) => this.inventory.hotbar.cycle(direction));
     this.keyboard.onKeyPressed((code) => this.handleKey(code));
     this.viewer = createViewer(this);
-    this.keyActions = createKeyActions({ ...this, openInventory: () => this.openInventory() });
+    const inventoryScreen = inventoryOverlay(this);
+    this.keyActions = createKeyActions({ ...this, openInventory: () => this.openScreen(inventoryScreen), openScreen: (screen) => this.openScreen(screen) });
     this.pointerActions = new PointerActions(this);
   }
 
@@ -67,21 +71,24 @@ export class Game {
       this.enterPlaying();
       return;
     }
-    if (this.state === GameState.INVENTORY) return;
+    if (this.state === GameState.SCREEN) return;
     this.enterMenu();
   }
 
-  openInventory() {
+  openScreen(screen) {
     if (!this.characterSession.canAct()) return;
-    this.state = GameState.INVENTORY;
+    this.state = GameState.SCREEN;
+    this.screen = screen;
     this.keyboard.clear();
-    this.inventoryScreen.open();
+    screen.open((exit) => this.closeScreen(exit));
     this.pointerLock.release();
   }
 
-  closeInventory(destination) {
-    this.inventoryScreen.close();
-    if (destination === GameState.MENU) {
+  closeScreen(exit) {
+    if (this.state !== GameState.SCREEN) return;
+    this.screen.close();
+    this.screen = null;
+    if (exit === ScreenExit.TO_MENU) {
       this.enterMenu();
       return;
     }
@@ -89,13 +96,9 @@ export class Game {
     this.pointerLock.request();
   }
 
-  handleInventoryKey(code) {
-    if (code === KeyBinding.INVENTORY || code === KeyBinding.ESCAPE) {
-      this.closeInventory(code === KeyBinding.ESCAPE ? GameState.MENU : GameState.PLAYING);
-      return;
-    }
-    const slot = hotbarSlotFromKey(code, this.inventory.hotbar.size);
-    if (slot !== null) this.inventoryScreen.assignShortcut(slot);
+  handleScreenKey(code) {
+    const exit = this.screen.key(code);
+    if (exit !== ScreenExit.STAY) this.closeScreen(exit);
   }
 
   enterPlaying() {
@@ -109,7 +112,7 @@ export class Game {
   }
 
   isInWorld() {
-    return this.state === GameState.PLAYING || this.state === GameState.INVENTORY;
+    return this.state === GameState.PLAYING || this.state === GameState.SCREEN;
   }
 
   enterMenu() {
@@ -123,8 +126,8 @@ export class Game {
   }
 
   handleKey(code) {
-    if (this.state === GameState.INVENTORY) {
-      this.handleInventoryKey(code);
+    if (this.state === GameState.SCREEN) {
+      this.handleScreenKey(code);
       return;
     }
     if (this.state !== GameState.PLAYING) return;
@@ -185,9 +188,7 @@ export class Game {
   }
 
   residentContext() {
-    const inWorld = this.isInWorld();
-    const playing = this.state === GameState.PLAYING;
-    return { inWorld, playing, player: this.player, hour: this.clock.hour, blockTarget: this.targeting.current };
+    return { inWorld: this.isInWorld(), playing: this.state === GameState.PLAYING, player: this.player, hour: this.clock.hour, blockTarget: this.targeting.current };
   }
 
   reportFps(elapsed) {

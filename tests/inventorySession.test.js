@@ -44,14 +44,15 @@ test('um save com o kit antigo ganha o que falta uma única vez', () => {
   assert.equal(session.inventory.count(Item.LONGBOW), 1);
   assert.deepEqual(session.hotbar.snapshot(), [Item.CAMPFIRE, Item.LONGBOW, Item.TRAINING_DUMMY, null, null]);
   assert.equal(session.inventory.count(Item.ARROWS), 20);
-  assert.equal(session.snapshot().kit, KitEdition.DWARVEN_AXE);
-  const current = { ...legacy, kit: KitEdition.DWARVEN_AXE };
+  assert.equal(session.inventory.count(Item.GOLD_PIECE), 14);
+  assert.equal(session.snapshot().kit, KitEdition.BACKGROUND_GOLD);
+  const current = { ...legacy, kit: KitEdition.BACKGROUND_GOLD };
   assert.equal(setup({}, current).session.inventory.count(Item.LONGBOW), 0);
 });
 
 test('equipment informa o item na mão e tudo o que é carregado', () => {
   const { session } = setup();
-  assert.deepEqual(session.equipment(), { held: Item.CAMPFIRE, carried: [Item.CAMPFIRE, Item.LONGBOW, Item.TRAINING_DUMMY, Item.ARROWS] });
+  assert.deepEqual(session.equipment(), { held: Item.CAMPFIRE, carried: [Item.CAMPFIRE, Item.LONGBOW, Item.TRAINING_DUMMY, Item.ARROWS, Item.GOLD_PIECE] });
   session.hotbar.select(1);
   assert.equal(session.equipment().held, Item.LONGBOW);
   session.hotbar.select(3);
@@ -94,7 +95,7 @@ test('folhas naturais quebram sem render item', () => {
   const { world, session } = setup({ '1,5,1': BlockType.SPRUCE_LEAVES });
   session.breakAt({ x: 1, y: 5, z: 1 });
   assert.equal(world.getBlock(1, 5, 1), BlockType.AIR);
-  assert.equal(session.inventory.weight(), 23);
+  assert.equal(session.inventory.weight(), 23 + 14 / 50);
 });
 
 test('colocar gasta o item do atalho selecionado', () => {
@@ -126,8 +127,8 @@ test('carga acima de FOR × 15 deixa o personagem a 5 pés', () => {
 test('snapshot devolve inventário e atalhos para salvar', () => {
   const { session } = setup();
   assert.deepEqual(session.snapshot(), {
-    kit: KitEdition.DWARVEN_AXE,
-    inventory: { hasBag: true, slots: [{ item: Item.CAMPFIRE, count: 1 }, { item: Item.LONGBOW, count: 1 }, { item: Item.TRAINING_DUMMY, count: 1 }, { item: Item.ARROWS, count: 20 }, null, null, null, null, null, null] },
+    kit: KitEdition.BACKGROUND_GOLD,
+    inventory: { hasBag: true, slots: [{ item: Item.CAMPFIRE, count: 1 }, { item: Item.LONGBOW, count: 1 }, { item: Item.TRAINING_DUMMY, count: 1 }, { item: Item.ARROWS, count: 20 }, { item: Item.GOLD_PIECE, count: 14 }, null, null, null, null, null] },
     hotbar: [Item.CAMPFIRE, Item.LONGBOW, Item.TRAINING_DUMMY, null, null],
     stashes: [],
   });
@@ -148,7 +149,7 @@ test('ao morrer, tudo vira um saco no local e os atalhos ficam vazios', () => {
   session.dropAll({ x: 4.5, y: 30, z: 7.5 });
   assert.equal(session.inventory.capacity, 5);
   assert.equal(session.inventory.weight(), 0);
-  assert.deepEqual(session.stashes, [{ position: { x: 4.5, y: 30, z: 7.5 }, hasBag: true, stacks: [{ item: Item.CAMPFIRE, count: 1 }, { item: Item.LONGBOW, count: 1 }, { item: Item.TRAINING_DUMMY, count: 1 }, { item: Item.ARROWS, count: 20 }, { item: Item.STONE, count: 5 }] }]);
+  assert.deepEqual(session.stashes, [{ position: { x: 4.5, y: 30, z: 7.5 }, hasBag: true, stacks: [{ item: Item.CAMPFIRE, count: 1 }, { item: Item.LONGBOW, count: 1 }, { item: Item.TRAINING_DUMMY, count: 1 }, { item: Item.ARROWS, count: 20 }, { item: Item.GOLD_PIECE, count: 14 }, { item: Item.STONE, count: 5 }] }]);
   assert.equal(session.hotbar.selectedItem, null);
   assert.deepEqual(notices, [InventoryNotice.ITEMS_DROPPED]);
 });
@@ -185,9 +186,9 @@ const LOOKING_NORTH = Object.freeze({ position: { x: 0.5, y: 30, z: 0.5 }, lookD
 test('soltar a pilha inteira ou só 1 tira do espaço e põe o item na frente do personagem', () => {
   const { session } = setup();
   session.inventory.add(Item.STONE, 5);
-  session.dropFromSlot(4, DropAmount.ONE, LOOKING_NORTH);
+  session.dropFromSlot(5, DropAmount.ONE, LOOKING_NORTH);
   assert.equal(session.inventory.count(Item.STONE), 4);
-  session.dropFromSlot(4, DropAmount.ALL, LOOKING_NORTH);
+  session.dropFromSlot(5, DropAmount.ALL, LOOKING_NORTH);
   assert.equal(session.inventory.count(Item.STONE), 0);
   const counts = session.droppedItems.list.map(({ item, count }) => `${item}:${count}`);
   assert.deepEqual(counts, ['stone:1', 'stone:4']);
@@ -209,7 +210,7 @@ const DOWN_NORTH = (() => {
 })();
 
 function dropAndSettle(session) {
-  session.dropFromSlot(4, DropAmount.ALL, LOOKING_NORTH);
+  session.dropFromSlot(5, DropAmount.ALL, LOOKING_NORTH);
   for (let t = 0; t < 2; t += 0.05) session.update(0.05);
 }
 
@@ -272,9 +273,9 @@ test('quando um item acaba, o atalho dele fica vazio; sobrando algum, o atalho c
   const { session } = setup({ '1,4,1': BlockType.STONE });
   session.inventory.add(Item.STONE, 3);
   session.hotbar.assign(1, Item.STONE);
-  session.dropFromSlot(4, DropAmount.ONE, LOOKING_NORTH);
+  session.dropFromSlot(5, DropAmount.ONE, LOOKING_NORTH);
   assert.equal(session.hotbar.snapshot()[1], Item.STONE);
-  session.dropFromSlot(4, DropAmount.ALL, LOOKING_NORTH);
+  session.dropFromSlot(5, DropAmount.ALL, LOOKING_NORTH);
   assert.equal(session.hotbar.snapshot()[1], null);
   const hit = { position: { x: 1, y: 4, z: 1 }, normal: { x: 0, y: 1, z: 0 } };
   session.placeAt(hit, FAR_BOX);

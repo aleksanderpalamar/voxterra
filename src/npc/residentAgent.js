@@ -9,6 +9,11 @@ const PROGRESS_EPSILON = 0.05;
 const JUMP_INTENT = Object.freeze({ jump: true });
 const STAY_INTENT = Object.freeze({ jump: false });
 
+export const Engagement = Object.freeze({
+  FREE: 'free',
+  TALKING: 'talking',
+});
+
 export const Presence = Object.freeze({
   VISIBLE: 'visible',
   ASLEEP: 'asleep',
@@ -31,6 +36,7 @@ export class ResidentAgent {
     this.route = [];
     this.stuckFor = 0;
     this.bestDistance = Infinity;
+    this.engagement = Engagement.FREE;
   }
 
   get presence() {
@@ -53,8 +59,18 @@ export class ResidentAgent {
     this.bestDistance = Infinity;
   }
 
+  engage(position) {
+    this.engagement = Engagement.TALKING;
+    this.yaw = Math.atan2(-(position.x - this.position.x), -(position.z - this.position.z));
+  }
+
+  release() {
+    this.engagement = Engagement.FREE;
+    this.resetProgress();
+  }
+
   step(dt, collider, groundAt) {
-    const waypoint = this.route[0];
+    const waypoint = this.engagement === Engagement.TALKING ? undefined : this.route[0];
     if (waypoint !== undefined) this.steer(dt, waypoint, groundAt);
     else this.velocity.x = this.velocity.z = 0;
     const intent = this.blocked && this.grounded && waypoint !== undefined ? JUMP_INTENT : STAY_INTENT;

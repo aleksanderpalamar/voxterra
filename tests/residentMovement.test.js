@@ -69,3 +69,15 @@ test('o jogador mira o morador mais próximo, sem atravessar blocos', () => {
   assert.equal(pickResident([agent], eye, { x: 0, y: 0, z: 1 }), null, 'de costas');
   assert.equal(pickResident([agent], { ...eye, z: 20 }, forward), null, 'longe demais');
 });
+
+test('conversando, o morador para no lugar e olha para o jogador; liberado, segue a rota', () => {
+  const { agent, collider, groundAt } = setup();
+  agent.assign(Routine.WORK, { x: 9.5, z: 2.5 }, [{ x: 9.5, z: 2.5 }]);
+  agent.engage({ x: 2.5, y: GROUND, z: 6 });
+  run(agent, collider, groundAt, 2);
+  assert.ok(Math.abs(agent.position.x - 2.5) < 0.01);
+  assert.ok(Math.abs(Math.abs(agent.yaw) - Math.PI) < 0.01);
+  agent.release();
+  run(agent, collider, groundAt, 5);
+  assert.ok(agent.position.x > 9);
+});

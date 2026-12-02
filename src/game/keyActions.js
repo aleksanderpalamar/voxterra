@@ -9,6 +9,12 @@ function useSpeciesAbility({ characterSession, combat, keyboard, viewer }) {
   characterSession.triggerRush();
 }
 
+function talk({ characterSession, residents, town, openScreen }) {
+  if (!characterSession.canAct()) return;
+  const screen = town.conversationWith(residents.lookedAtNow());
+  if (screen !== null) openScreen(screen);
+}
+
 export function createKeyActions(game) {
   const { statsPanel, debugOverlay, characterSession, inventory, cameraRig, combat, openInventory } = game;
   return Object.freeze({
@@ -21,6 +27,7 @@ export function createKeyActions(game) {
     [KeyBinding.INVENTORY]: () => openInventory(),
     [KeyBinding.CAMERA]: () => cameraRig.cycle(),
     [KeyBinding.NEXT_SPELL]: () => combat.nextSpell(),
+    [KeyBinding.TALK]: () => talk(game),
     [KeyBinding.PICK_UP]: () => {
       if (characterSession.canAct()) inventory.pickUpAimed();
     },

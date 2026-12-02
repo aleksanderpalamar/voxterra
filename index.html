@@ -60,7 +60,8 @@
           <span><kbd>1</kbd>–<kbd>5</kbd> / roda: atalho</span>
           <span><kbd>I</kbd> inventário · <kbd>F</kbd> pegar · <kbd>C</kbd> ficha</span>
           <span><kbd>R</kbd> habilidade da espécie (Orc, Dragonborn)</span>
-          <span><kbd>Z</kbd> descanso curto · <kbd>X</kbd> longo (fogueira)</span>
+          <span><kbd>Z</kbd> descanso curto · <kbd>X</kbd> longo (fogueira ou estalagem)</span>
+          <span><kbd>E</kbd> conversar com um morador</span>
           <span><kbd>F2</kbd> ocultar este painel</span>
           <span><kbd>F3</kbd> depuração</span>
           <span><kbd>Q</kbd> troca magia</span>
@@ -100,7 +101,8 @@
         <li><kbd>I</kbd> inventário · <kbd>F</kbd> pegar item</li>
         <li><kbd>C</kbd> ficha do personagem</li>
         <li><kbd>R</kbd> Adrenaline Rush (Orc)</li>
-        <li><kbd>Z</kbd> / <kbd>X</kbd> descanso curto / longo (fogueira)</li>
+        <li><kbd>Z</kbd> / <kbd>X</kbd> descanso curto / longo (fogueira ou estalagem)</li>
+        <li><kbd>E</kbd> conversar, negociar e contratar serviços</li>
         <li><kbd>F2</kbd> mostrar/ocultar FPS</li>
         <li><kbd>F5</kbd> primeira / terceira pessoa</li>
         <li><kbd>Esc</kbd> voltar ao menu</li>
@@ -116,6 +118,10 @@
       <p class="inventory-help">Clique num item e escolha um atalho (ou aperte 1–5) · arraste para fora da janela para soltar (<kbd>Shift</kbd>: só 1) · <kbd>I</kbd> volta ao jogo · <kbd>Esc</kbd> menu</p>
       <div id="inventory-shortcuts" class="inventory-shortcuts"></div>
     </div>
+  </div>
+
+  <div id="conversation-screen" class="overlay conversation-overlay" hidden>
+    <div id="conversation-panel" class="menu-panel conversation-panel" role="dialog" aria-modal="true"></div>
   </div>
 
   <div id="character-creator" class="overlay" hidden>

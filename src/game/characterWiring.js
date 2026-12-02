@@ -47,7 +47,7 @@ function createCharacterCreator(document, requireElement, random) {
   return new CharacterCreator({ view, random });
 }
 
-export function createCharacterComponents({ document, requireElement, random, saved, menu, autosave, world, player, inventory, respawn }) {
+export function createCharacterComponents({ document, requireElement, random, saved, menu, autosave, world, player, inventory, respawn, isSheltered = () => false }) {
   const character = saved?.character ?? null;
   const characterSession = new CharacterSession({
     hud: createCharacterHud(document, requireElement),
@@ -55,7 +55,7 @@ export function createCharacterComponents({ document, requireElement, random, sa
     inventory,
     roll: createRoll(random),
     respawn,
-    isAtCamp: () => isNearCampfire((x, y, z) => world.getBlock(x, y, z), player.position),
+    isAtCamp: () => isNearCampfire((x, y, z) => world.getBlock(x, y, z), player.position) || isSheltered(player.position),
     savedSurvival: saved?.survival ?? null,
     savedInventory: saved?.inventory ?? null,
   });

@@ -29,6 +29,9 @@ export const Item = Object.freeze({
   THATCH: 'thatch',
   MUD_BRICK: 'mud-brick',
   HIDE: 'hide',
+  COPPER_PIECE: 'copper-piece',
+  SILVER_PIECE: 'silver-piece',
+  GOLD_PIECE: 'gold-piece',
 });
 
 function blockItem(id, name, weight, block) {
@@ -40,6 +43,12 @@ function gearItem(id, name, weight) {
 }
 
 export const ARROW_STACK = 20;
+export const COIN_STACK = 500;
+export const COIN_WEIGHT = 1 / 50;
+
+function coinItem(id, name) {
+  return Object.freeze({ id, name, weight: COIN_WEIGHT, maxStack: COIN_STACK, block: null });
+}
 
 export const ITEMS = Object.freeze({
   [Item.GRASS]: blockItem(Item.GRASS, 'Grass', 4, BlockType.GRASS),
@@ -68,6 +77,9 @@ export const ITEMS = Object.freeze({
   [Item.LONGSWORD]: gearItem(Item.LONGSWORD, 'Longsword', 3),
   [Item.BATTLEAXE]: gearItem(Item.BATTLEAXE, 'Battleaxe', 4),
   [Item.ARROWS]: Object.freeze({ id: Item.ARROWS, name: 'Arrows', weight: 0.05, maxStack: ARROW_STACK, block: null }),
+  [Item.COPPER_PIECE]: coinItem(Item.COPPER_PIECE, 'Copper Piece'),
+  [Item.SILVER_PIECE]: coinItem(Item.SILVER_PIECE, 'Silver Piece'),
+  [Item.GOLD_PIECE]: coinItem(Item.GOLD_PIECE, 'Gold Piece'),
 });
 
 const BLOCK_DROPS = new Map(

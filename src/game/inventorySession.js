@@ -1,4 +1,5 @@
 import { Ability } from '../character/abilities.js';
+import { BACKGROUNDS } from '../character/backgrounds.js';
 import { Hotbar } from '../hotbar/hotbar.js';
 import { BreakResult, PlacementResult, breakBlock, evaluateBreak, placeBlock } from '../interaction/blockInteraction.js';
 import { loadOf, loadSpeedFactor } from '../inventory/carrying.js';
@@ -67,7 +68,8 @@ export class InventorySession {
 
   activate(character, saved) {
     this.strength = character.abilityScores[Ability.STRENGTH];
-    const { inventory, stashes, shortcuts, kit } = openingKit(saved, classWeaponOf(character));
+    const gold = BACKGROUNDS[character.background].startingGold;
+    const { inventory, stashes, shortcuts, kit } = openingKit(saved, classWeaponOf(character), gold);
     this.kit = kit;
     this.inventory = inventory;
     this.stashes = stashes;
@@ -105,6 +107,13 @@ export class InventorySession {
 
   count(item) {
     return this.inventory.count(item);
+  }
+
+  transact(exchange) {
+    const result = exchange({ inventory: this.inventory, strength: this.strength });
+    this.forgetMissingShortcuts();
+    this.notifyChange();
+    return result;
   }
 
   spend(item) {
