@@ -5,8 +5,8 @@ import { ChestOverlay } from './chestOverlay.js';
 const SPILL_LIFT = 0.5;
 
 export class ChestSession {
-  constructor({ storage, inventory, world, view, ownerAt, onNotice, onTheft }) {
-    Object.assign(this, { storage, inventory, world, view, ownerAt, onNotice, onTheft });
+  constructor({ storage, inventory, world, view, ownerAt, witnessesAt, onNotice, onTheft }) {
+    Object.assign(this, { storage, inventory, world, view, ownerAt, witnessesAt, onNotice, onTheft });
     this.warned = null;
     inventory.onBlockBroken((block, position) => this.spill(block, position));
   }
@@ -17,7 +17,7 @@ export class ChestSession {
     if (this.world.getBlock(x, y, z) !== BlockType.CHEST) return null;
     const owner = this.ownerAt(target.position);
     if (owner !== null && !this.insists(target.position)) return null;
-    if (owner !== null) this.onTheft(owner, { x, y, z });
+    if (owner !== null && this.witnessesAt({ x, y, z }).length > 0) this.onTheft(owner, { x, y, z });
     return new ChestOverlay({ storage: this.storage, inventory: this.inventory, position: { x, y, z }, view: this.view });
   }
 
