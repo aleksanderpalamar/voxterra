@@ -34,6 +34,7 @@ export const Item = Object.freeze({
   TABLE: 'table',
   BENCH: 'bench',
   WORKBENCH: 'workbench',
+  WHEAT: 'wheat',
   COPPER_PIECE: 'copper-piece',
   SILVER_PIECE: 'silver-piece',
   GOLD_PIECE: 'gold-piece',
@@ -87,16 +88,23 @@ export const ITEMS = Object.freeze({
   [Item.LONGSWORD]: gearItem(Item.LONGSWORD, 'Longsword', 3),
   [Item.BATTLEAXE]: gearItem(Item.BATTLEAXE, 'Battleaxe', 4),
   [Item.ARROWS]: Object.freeze({ id: Item.ARROWS, name: 'Arrows', weight: 0.05, maxStack: ARROW_STACK, block: null }),
+  [Item.WHEAT]: Object.freeze({ id: Item.WHEAT, name: 'Wheat', weight: 1, maxStack: MAX_STACK, block: null }),
   [Item.COPPER_PIECE]: coinItem(Item.COPPER_PIECE, 'Copper Piece'),
   [Item.SILVER_PIECE]: coinItem(Item.SILVER_PIECE, 'Silver Piece'),
   [Item.GOLD_PIECE]: coinItem(Item.GOLD_PIECE, 'Gold Piece'),
 });
 
-const BLOCK_DROPS = new Map(
-  Object.values(ITEMS)
+const HARVESTS = Object.freeze([
+  [BlockType.WHEAT, Item.WHEAT],
+  [BlockType.FARMLAND, Item.DIRT],
+]);
+
+const BLOCK_DROPS = new Map([
+  ...Object.values(ITEMS)
     .filter(({ block }) => block !== null)
     .map(({ id, block }) => [block, id]),
-);
+  ...HARVESTS,
+]);
 
 export function itemForBlock(blockType) {
   return BLOCK_DROPS.get(blockType) ?? null;

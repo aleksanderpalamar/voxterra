@@ -29,6 +29,8 @@ export const BlockType = Object.freeze({
   TABLE: 27,
   BENCH: 28,
   WORKBENCH: 29,
+  FARMLAND: 30,
+  WHEAT: 31,
 });
 
 export const RenderLayer = Object.freeze({
@@ -73,6 +75,8 @@ const BLOCK_NAMES = Object.freeze({
   [BlockType.TABLE]: 'Table',
   [BlockType.BENCH]: 'Bench',
   [BlockType.WORKBENCH]: 'Workbench',
+  [BlockType.FARMLAND]: 'Farmland',
+  [BlockType.WHEAT]: 'Wheat',
 });
 
 const SOLID_BLOCK = Object.freeze({
@@ -92,6 +96,7 @@ const BLOCK_PROPERTIES = Object.freeze({
   [BlockType.ACACIA_LEAVES]: LEAVES_BLOCK,
   [BlockType.JUNGLE_LEAVES]: LEAVES_BLOCK,
   [BlockType.PERSISTENT_LEAVES]: LEAVES_BLOCK,
+  [BlockType.WHEAT]: LEAVES_BLOCK,
   [BlockType.WATER]: Object.freeze({
     solid: false,
     opaque: false,

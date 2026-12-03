@@ -30,6 +30,7 @@ export const ITEM_PRICES = Object.freeze({
   [Item.BENCH]: voxterra(silver(5)),
   [Item.WORKBENCH]: voxterra(gold(2)),
   [Item.HIDE]: voxterra(silver(2)),
+  [Item.WHEAT]: srd(1),
   [Item.THATCH]: voxterra(2),
   [Item.PLANKS]: voxterra(3),
   [Item.OAK_WOOD]: voxterra(5),

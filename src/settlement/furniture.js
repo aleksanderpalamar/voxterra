@@ -16,6 +16,7 @@ const FURNISHINGS = Object.freeze({
   [BuildingKind.SHED]: Object.freeze([WORKBENCH, CHEST, BENCH]),
   [BuildingKind.PEN]: Object.freeze([]),
   [BuildingKind.GUARD_POST]: Object.freeze([]),
+  [BuildingKind.FIELD]: Object.freeze([]),
 });
 
 function backRow({ width, depth, door }) {

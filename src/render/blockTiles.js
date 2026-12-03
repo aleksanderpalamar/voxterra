@@ -46,6 +46,9 @@ export const Tile = Object.freeze({
   BENCH_SIDE: 40,
   WORKBENCH_TOP: 41,
   WORKBENCH_SIDE: 42,
+  FARMLAND_TOP: 43,
+  WHEAT_SIDE: 44,
+  WHEAT_TOP: 45,
 });
 
 export const TILE_COUNT = Object.keys(Tile).length;
@@ -89,6 +92,8 @@ const BLOCK_TILES = Object.freeze({
   [BlockType.TABLE]: Object.freeze({ top: Tile.TABLE_TOP, bottom: Tile.PLANKS, side: Tile.TABLE_SIDE }),
   [BlockType.BENCH]: Object.freeze({ top: Tile.BENCH_TOP, bottom: Tile.PLANKS, side: Tile.BENCH_SIDE }),
   [BlockType.WORKBENCH]: Object.freeze({ top: Tile.WORKBENCH_TOP, bottom: Tile.PLANKS, side: Tile.WORKBENCH_SIDE }),
+  [BlockType.FARMLAND]: Object.freeze({ top: Tile.FARMLAND_TOP, bottom: Tile.DIRT, side: Tile.DIRT }),
+  [BlockType.WHEAT]: Object.freeze({ top: Tile.WHEAT_TOP, bottom: Tile.WHEAT_TOP, side: Tile.WHEAT_SIDE }),
 });
 
 const MISSING_TILES = uniformTiles(Tile.STONE);

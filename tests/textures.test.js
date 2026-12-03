@@ -15,6 +15,7 @@ function averageColor(pixels) {
 }
 
 const LEAF_TILES = [Tile.OAK_LEAVES, Tile.SPRUCE_LEAVES, Tile.ACACIA_LEAVES, Tile.JUNGLE_LEAVES];
+const CROP_TILES = [Tile.WHEAT_SIDE, Tile.WHEAT_TOP];
 
 function alphaValues(pixels) {
   return Array.from({ length: pixels.length / 4 }, (_, index) => pixels[index * 4 + 3]);
@@ -25,7 +26,7 @@ test('tiles sólidos são opacos e do tamanho esperado', () => {
   assert.equal(tiles.length, TILE_COUNT);
   tiles.forEach((pixels, tile) => {
     assert.equal(pixels.length, TILE_SIZE * TILE_SIZE * 4);
-    if (LEAF_TILES.includes(tile)) return;
+    if (LEAF_TILES.includes(tile) || CROP_TILES.includes(tile)) return;
     assert.ok(alphaValues(pixels).every((alpha) => alpha === 255));
   });
 });
@@ -154,5 +155,13 @@ test('tileUvRect aponta para o centro da célula, longe dos vizinhos', () => {
     assert.ok(Math.abs(rect.u0 - (tile + 0.25) * cellWidth) < 1e-12);
     assert.ok(Math.abs(rect.u1 - (tile + 0.75) * cellWidth) < 1e-12);
     assert.deepEqual([rect.v0, rect.v1], [0.25, 0.75]);
+  });
+});
+
+test('o trigo tem hastes com vãos transparentes entre elas', () => {
+  CROP_TILES.forEach((tile) => {
+    const alphas = alphaValues(paintTile(tile));
+    assert.ok(alphas.every((alpha) => alpha === 0 || alpha === 255));
+    assert.ok(alphas.some((alpha) => alpha === 0) && alphas.some((alpha) => alpha === 255));
   });
 });

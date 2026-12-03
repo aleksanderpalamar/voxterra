@@ -18,6 +18,7 @@ export const BuildingKind = Object.freeze({
   SHOP: 'shop',
   SHED: 'shed',
   GUARD_POST: 'guard-post',
+  FIELD: 'field',
 });
 
 const DEFAULT_SIZES = Object.freeze({
@@ -30,6 +31,7 @@ const DEFAULT_SIZES = Object.freeze({
   [BuildingKind.SHOP]: Object.freeze([5, 5]),
   [BuildingKind.SHED]: Object.freeze([5, 5]),
   [BuildingKind.GUARD_POST]: Object.freeze([3, 3]),
+  [BuildingKind.FIELD]: Object.freeze([7, 7]),
 });
 
 const TOWER_EXTRA_HEIGHT = 3;
@@ -80,11 +82,16 @@ export const ARCHITECTURE_STYLES = Object.freeze({
   }),
 });
 
-const KIND_FORMS = Object.freeze({
-  [BuildingKind.PEN]: (style) => ({
-    wall: style.corner, floor: BlockType.GRASS, foundation: BlockType.DIRT, roofShape: RoofShape.NONE,
+function fencedPlot(style, floor) {
+  return {
+    wall: style.corner, floor, foundation: BlockType.DIRT, roofShape: RoofShape.NONE,
     wallHeight: 1, raise: 0, keepTerrainAbove: false,
-  }),
+  };
+}
+
+const KIND_FORMS = Object.freeze({
+  [BuildingKind.PEN]: (style) => fencedPlot(style, BlockType.GRASS),
+  [BuildingKind.FIELD]: (style) => fencedPlot(style, BlockType.FARMLAND),
   [BuildingKind.GUARD_POST]: (style) => ({
     wallHeight: style.wallHeight + TOWER_EXTRA_HEIGHT, roofShape: style.roofShape === RoofShape.TENT ? RoofShape.TENT : RoofShape.FLAT,
   }),

@@ -47,8 +47,16 @@ const WORKPLACE_KINDS = Object.freeze({
   [Activity.GATHERING]: BuildingKind.SHED,
 });
 
+const GROUNDS = Object.freeze({
+  [Activity.FARMING]: BuildingKind.FIELD,
+});
+
 function workplaces(activities) {
-  return activities.map((activity) => ({ kind: WORKPLACE_KINDS[activity], household: null, activity }));
+  return activities.flatMap((activity) => {
+    const workplace = { kind: WORKPLACE_KINDS[activity], household: null, activity };
+    const ground = GROUNDS[activity];
+    return ground === undefined ? [workplace] : [workplace, { kind: ground, household: null }];
+  });
 }
 
 export function buildingRoster(settlement) {

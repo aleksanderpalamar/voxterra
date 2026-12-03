@@ -2,6 +2,7 @@ import { ITEMS, Item } from '../inventory/items.js';
 import { createBlockIconFactory } from './blockIcons.js';
 import { WEAPON_ART } from './weaponIcons.js';
 import { COIN_ART } from './coinIcons.js';
+import { PRODUCE_ART } from './produceIcons.js';
 
 const ICON_SIZE = 48;
 const BAG_PIXELS = Object.freeze([
@@ -28,6 +29,7 @@ const PIXEL_ART = Object.freeze({
   [Item.BAG]: Object.freeze({ pixels: BAG_PIXELS, colors: BAG_COLORS }),
   ...WEAPON_ART,
   ...COIN_ART,
+  ...PRODUCE_ART,
 });
 
 function paintPixelIcon(document, { pixels, colors }) {

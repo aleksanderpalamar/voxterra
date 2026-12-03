@@ -5,6 +5,7 @@ import { CLEARANCE_ABOVE, buildingBlockAt, buildingTop, wellBlockAt } from './bu
 import { WELL_SIZE } from './settlementLayout.js';
 import { doorstep } from './settlementPaths.js';
 import { furnitureOf } from './furniture.js';
+import { cropsOf } from './crops.js';
 
 const WELL_DEPTH = 1;
 const ENTRANCE_HEADROOM = 3;
@@ -64,7 +65,7 @@ export class SettlementStamper {
 
   furnish(target, building) {
     const floorY = building.padY + building.style.raise + 1;
-    furnitureOf(building).forEach(({ lx, lz, block }) => {
+    [...furnitureOf(building), ...cropsOf(building)].forEach(({ lx, lz, block }) => {
       const x = building.minX + lx;
       const z = building.minZ + lz;
       if (overlap(target, { minX: x, minZ: z, width: 1, depth: 1 }) === null) return;

@@ -5,6 +5,7 @@ import { ChunkGenerator } from '../src/world/chunkGenerator.js';
 import { CHUNK_SIZE, chunkCoordinate } from '../src/world/chunkLayout.js';
 import { Side, doorCell } from '../src/settlement/buildingShape.js';
 import { furnitureOf, isFurnished } from '../src/settlement/furniture.js';
+import { cropsOf } from '../src/settlement/crops.js';
 import { whereabouts } from '../src/npc/residentSimulation.js';
 import { SITE_CELL_SIZE, SITE_MARGIN, siteCells } from '../src/society/regions.js';
 
@@ -115,4 +116,17 @@ test('os moradores nunca têm um móvel como destino dentro de casa', () => {
     if (point.building === null) return;
     assert.equal(isFurnished(point.building, Math.floor(point.x) - point.building.minX, Math.floor(point.z) - point.building.minZ), false, npc.id);
   }));
+});
+
+test('a lavoura aparece no mundo com trigo plantado sobre terra arada', () => {
+  const farming = settlements.find((candidate) => generator.settlements.plan(candidate).buildings.some((building) => building.kind === 'field'));
+  assert.ok(farming !== undefined, 'nenhum povoado com lavoura por perto');
+  const plan = generator.settlements.plan(farming);
+  const { getBlock } = chunkWorld(generator, plan.bounds);
+  const field = plan.buildings.find((building) => building.kind === 'field');
+  const floorY = field.padY + field.style.raise;
+  cropsOf(field).forEach(({ lx, lz }) => {
+    assert.equal(getBlock(field.minX + lx, floorY + 1, field.minZ + lz), BlockType.WHEAT);
+    assert.equal(getBlock(field.minX + lx, floorY, field.minZ + lz), BlockType.FARMLAND);
+  });
 });

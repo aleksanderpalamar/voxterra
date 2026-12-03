@@ -1,3 +1,4 @@
+import { farmlandTopPainter, wheatSidePainter, wheatTopPainter } from './cropPainters.js';
 import { createRandom } from '../core/random.js';
 import { Tile, TILE_COUNT } from './blockTiles.js';
 import { OPAQUE, TILE_SIZE } from './paintKit.js';
@@ -76,6 +77,9 @@ const TILE_PAINTERS = Object.freeze({
   [Tile.BENCH_SIDE]: benchSidePainter,
   [Tile.WORKBENCH_TOP]: workbenchTopPainter,
   [Tile.WORKBENCH_SIDE]: workbenchSidePainter,
+  [Tile.FARMLAND_TOP]: farmlandTopPainter,
+  [Tile.WHEAT_SIDE]: wheatSidePainter,
+  [Tile.WHEAT_TOP]: wheatTopPainter,
 });
 
 export function paintTile(tile, seed = DEFAULT_TEXTURE_SEED) {
