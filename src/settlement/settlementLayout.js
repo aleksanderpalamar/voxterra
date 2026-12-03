@@ -6,7 +6,8 @@ import { Salt, seededRandom } from '../society/seeding.js';
 import { ARCHITECTURE_STYLES, BuildingKind, styleFor } from './architectureStyles.js';
 import { Activity } from '../society/economy.js';
 import { Side, buildingTop } from './buildingShape.js';
-import { entranceCells, pathCells } from './settlementPaths.js';
+import { doorstep, entranceCells, pathCells } from './settlementPaths.js';
+import { fallbackOffsets, isLotFree } from './fallbackLots.js';
 
 export const LOT_SPACING = 10;
 export const MAX_RINGS = 3;
@@ -88,10 +89,14 @@ function settleOnTerrain(inspector, draft, worldHeight) {
 }
 
 function draftAt(settlement, entry, slot, baseStyle) {
+  return draftAtOffset(settlement, entry, [slot[0] * LOT_SPACING, slot[1] * LOT_SPACING], baseStyle);
+}
+
+function draftAtOffset(settlement, entry, [offsetX, offsetZ], baseStyle) {
   const style = styleFor(baseStyle, entry.kind);
   const [width, depth] = style.sizes[entry.kind];
-  const centerX = settlement.position.x + slot[0] * LOT_SPACING;
-  const centerZ = settlement.position.z + slot[1] * LOT_SPACING;
+  const centerX = settlement.position.x + offsetX;
+  const centerZ = settlement.position.z + offsetZ;
   return {
     ...entry,
     style,
@@ -99,7 +104,7 @@ function draftAt(settlement, entry, slot, baseStyle) {
     depth,
     minX: centerX - Math.floor(width / 2),
     minZ: centerZ - Math.floor(depth / 2),
-    door: doorFacing(slot[0], slot[1]),
+    door: doorFacing(offsetX, offsetZ),
   };
 }
 
@@ -116,7 +121,31 @@ function placeBuildings(settlement, inspector, worldHeight, random) {
       pending.shift();
     }
   }
-  return placed;
+  const pen = pending.find((entry) => entry.kind === BuildingKind.PEN);
+  const fallback = pen === undefined ? null : fallbackLot(settlement, inspector, worldHeight, pen, placed);
+  return fallback === null ? placed : [...placed, fallback];
+}
+
+function wellRectOf(settlement) {
+  return { minX: settlement.position.x - 1, minZ: settlement.position.z - 1, width: WELL_SIZE, depth: WELL_SIZE };
+}
+
+function hasOpenDoorstep(inspector, building, occupied) {
+  const [x, z] = doorstep(building);
+  const free = occupied.every((rect) => x < rect.minX || z < rect.minZ || x >= rect.minX + rect.width || z >= rect.minZ + rect.depth);
+  return free && Math.abs(inspector.columnAt(x, z).surfaceY - building.padY) <= 1;
+}
+
+function fallbackLot(settlement, inspector, worldHeight, entry, placed) {
+  const style = ARCHITECTURE_STYLES[settlement.architecture];
+  const occupied = [...placed, wellRectOf(settlement)];
+  for (const offset of fallbackOffsets()) {
+    const draft = draftAtOffset(settlement, entry, offset, style);
+    if (!isLotFree(draft, occupied)) continue;
+    const building = settleOnTerrain(inspector, draft, worldHeight);
+    if (building !== null && hasOpenDoorstep(inspector, building, occupied)) return building;
+  }
+  return null;
 }
 
 function wellOf(settlement, inspector) {
