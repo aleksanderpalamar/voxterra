@@ -45,6 +45,7 @@ export const TRADE_TEXT = Object.freeze({
   [TradeOutcome.WORTHLESS]: 'Não vale nada para quem compra.',
   [TradeOutcome.NOTHING_TO_SELL]: 'Você não tem isso.',
   [TradeOutcome.SOLD_OUT]: 'Já foi usado hoje. Volte amanhã.',
+  [TradeOutcome.ALREADY_EQUIPPED]: 'Você já carrega uma mochila.',
 });
 
 export function checkText(check) {

@@ -129,3 +129,31 @@ test('dados sociais corrompidos viram memória vazia, sem derrubar o save', () =
     assert.equal(memory.lodging.validAt(0), null);
   }
 });
+
+test('quando o troco ocupa o último espaço, a compra não acontece e nada é cobrado', () => {
+  const inventory = new Inventory();
+  [[Item.GOLD_PIECE, 1], [Item.STONE, 1], [Item.SAND, 1], [Item.SNOW, 1]].forEach(([item, count]) => inventory.add(item, count));
+  const desk = new TradeDesk({ goods: goods(inventory), serviceUses: new SocialMemory().serviceUses });
+  const result = desk.buy(npc(Profession.WOODCUTTER), Item.PLANKS, 1, NEUTRAL);
+  assert.equal(result.outcome, TradeOutcome.NO_ROOM);
+  assert.equal(inventory.count(Item.GOLD_PIECE), 1);
+  assert.equal(purseValue(inventory), gold(1));
+});
+
+test('comprar uma mochila sem ter uma a equipa e devolve os cinco espaços extras', () => {
+  const inventory = new Inventory();
+  [[Item.GOLD_PIECE, 3], [Item.STONE, 1], [Item.SAND, 1], [Item.SNOW, 1], [Item.DIRT, 1]].forEach(([item, count]) => inventory.add(item, count));
+  const desk = new TradeDesk({ goods: goods(inventory), serviceUses: new SocialMemory().serviceUses });
+  assert.equal(desk.buy(npc(Profession.MERCHANT), Item.BAG, 1, NEUTRAL).outcome, TradeOutcome.DONE);
+  assert.equal(inventory.hasBag, true);
+  assert.equal(inventory.capacity, 10);
+  assert.equal(inventory.count(Item.BAG), 0);
+  assert.equal(purseValue(inventory), gold(1));
+});
+
+test('quem já tem mochila não compra outra', () => {
+  const inventory = wallet(5);
+  const desk = new TradeDesk({ goods: goods(inventory), serviceUses: new SocialMemory().serviceUses });
+  assert.equal(desk.buy(npc(Profession.MERCHANT), Item.BAG, 1, NEUTRAL).outcome, TradeOutcome.ALREADY_EQUIPPED);
+  assert.equal(purseValue(inventory), gold(5));
+});
