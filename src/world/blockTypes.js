@@ -39,12 +39,24 @@ export const BlockType = Object.freeze({
   BED_HEAD_SOUTH: 37,
   BED_HEAD_WEST: 38,
   TORCH: 39,
-  SIGN: 40,
-  WEAPON_RACK: 41,
+  LEGACY_SIGN: 40,
+  LEGACY_WEAPON_RACK: 41,
   BARREL: 42,
   ALTAR: 43,
   TROUGH: 44,
-  LANTERN: 45,
+  LEGACY_LANTERN: 45,
+  SIGN_NORTH: 46,
+  SIGN_EAST: 47,
+  SIGN_SOUTH: 48,
+  SIGN_WEST: 49,
+  LANTERN_NORTH: 50,
+  LANTERN_EAST: 51,
+  LANTERN_SOUTH: 52,
+  LANTERN_WEST: 53,
+  WEAPON_RACK_NORTH: 54,
+  WEAPON_RACK_EAST: 55,
+  WEAPON_RACK_SOUTH: 56,
+  WEAPON_RACK_WEST: 57,
 });
 
 export const RenderLayer = Object.freeze({
@@ -57,6 +69,11 @@ export const Medium = Object.freeze({
   AIR: 'air',
   WATER: 'water',
 });
+
+const WALL_PROP_KINDS = Object.freeze({ SIGN: 'Sign', LANTERN: 'Lantern', WEAPON_RACK: 'Weapon Rack' });
+const WALL_SIDES = Object.freeze(['NORTH', 'EAST', 'SOUTH', 'WEST']);
+const WALL_PROP_NAMES = Object.freeze(Object.fromEntries(Object.entries(WALL_PROP_KINDS)
+  .flatMap(([kind, name]) => WALL_SIDES.map((side) => [BlockType[`${kind}_${side}`], name]))));
 
 const BLOCK_NAMES = Object.freeze({
   [BlockType.AIR]: 'Air',
@@ -99,12 +116,13 @@ const BLOCK_NAMES = Object.freeze({
   [BlockType.BED_HEAD_SOUTH]: 'Bed',
   [BlockType.BED_HEAD_WEST]: 'Bed',
   [BlockType.TORCH]: 'Torch',
-  [BlockType.SIGN]: 'Sign',
-  [BlockType.WEAPON_RACK]: 'Weapon Rack',
+  [BlockType.LEGACY_SIGN]: 'Sign',
+  [BlockType.LEGACY_WEAPON_RACK]: 'Weapon Rack',
   [BlockType.BARREL]: 'Barrel',
   [BlockType.ALTAR]: 'Altar',
   [BlockType.TROUGH]: 'Trough',
-  [BlockType.LANTERN]: 'Lantern',
+  [BlockType.LEGACY_LANTERN]: 'Lantern',
+  ...WALL_PROP_NAMES,
 });
 
 const SOLID_BLOCK = Object.freeze({
@@ -141,6 +159,7 @@ const BLOCK_PROPERTIES = Object.freeze({
   [BlockType.BARREL]: FURNITURE_BLOCK,
   [BlockType.ALTAR]: FURNITURE_BLOCK,
   [BlockType.TROUGH]: FURNITURE_BLOCK,
+  ...Object.fromEntries(Object.keys(WALL_PROP_NAMES).map((type) => [type, FURNITURE_BLOCK])),
   [BlockType.WATER]: Object.freeze({
     solid: false,
     opaque: false,

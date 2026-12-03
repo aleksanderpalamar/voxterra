@@ -24,7 +24,7 @@ export function raycastVoxels(origin, direction, maxDistance, isTarget) {
   let distance = 0;
 
   while (distance <= maxDistance) {
-    if (isTarget(cell[0], cell[1], cell[2])) {
+    if (isTarget(cell[0], cell[1], cell[2], origin, direction)) {
       return { position: toVector(cell), normal: toVector(normal), distance };
     }
     const axis = smallestAxis(tMax);

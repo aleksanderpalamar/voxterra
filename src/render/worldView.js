@@ -9,6 +9,7 @@ import { buildChunkMesh } from './chunkMesher.js';
 import { createChunkTint } from './chunkTint.js';
 import { chunkBounds, chunkCoordinate } from '../world/chunkLayout.js';
 import { mediumAt } from '../world/fluids.js';
+import { shapeBounds, shapeOf } from '../world/blockShapes.js';
 
 export class WorldView {
   constructor({ context, document, source, height, materials, tileUv, sampleClimate, seed, mesher, lighting, onError }) {
@@ -79,7 +80,8 @@ export class WorldView {
       this.highlight.hide();
       return;
     }
-    this.highlight.show(target.position);
+    const { x, y, z } = target.position;
+    this.highlight.show(target.position, shapeBounds(shapeOf(this.source.getBlock(x, y, z))));
   }
 
   render() {

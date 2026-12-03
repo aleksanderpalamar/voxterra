@@ -6,7 +6,6 @@ const IRON = [84, 84, 90];
 const STEEL = [196, 200, 208];
 const FLAME = [255, 196, 72];
 const FLAME_CORE = [255, 244, 170];
-const INK = [40, 28, 18];
 const STONE = [128, 128, 132];
 const CLOTH = [118, 44, 120];
 const GOLD = [222, 182, 66];
@@ -35,8 +34,7 @@ export function signPainter(random) {
   const wood = grain(random);
   return (x, y) => {
     if (x === 0 || y === 0 || x === LAST || y === LAST) return jitter(WOOD_DARK, random, 0.05);
-    const line = (y === 5 || y === 8 || y === 11) && x > 2 && x < 13 && (x * 7 + y) % 5 !== 0;
-    return line ? jitter(INK, random, 0.05) : wood(x, y);
+    return wood(x, y);
   };
 }
 

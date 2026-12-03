@@ -140,3 +140,18 @@ test('falhas de geração são reportadas e o chunk volta para a fila', async ()
   }
   assert.equal(world.hasChunk(failed.chunkX, failed.chunkZ), true);
 });
+
+test('chunk salvo com a placa antiga dentro da parede é atualizado pelo gerador, sem perder os blocos do jogador', async () => {
+  const store = new MemoryWorldStore();
+  const saved = new Uint8Array(chunkVolume(HEIGHT));
+  saved[chunkBlockIndex(1, 1, 1)] = BlockType.LEGACY_SIGN;
+  saved[chunkBlockIndex(3, 2, 3)] = BlockType.OAK_WOOD;
+  await store.saveChunk(0, 0, saved);
+  const context = setup(store);
+  const loading = context.streamer.loadAround(at(0, 0));
+  await context.generator.resolveAll();
+  await loading;
+  assert.equal(context.world.getBlock(1, 1, 1), BlockType.AIR, 'célula volta ao que o gerador põe ali');
+  assert.equal(context.world.getBlock(1, 0, 1), BlockType.AIR, 'o resto do chunk continua sendo o do save');
+  assert.equal(context.world.getBlock(3, 2, 3), BlockType.OAK_WOOD);
+});

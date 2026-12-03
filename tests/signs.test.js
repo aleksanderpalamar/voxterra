@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ChunkGenerator } from '../src/world/chunkGenerator.js';
 import { chunkCoordinate } from '../src/world/chunkLayout.js';
-import { BlockType } from '../src/world/blockTypes.js';
+import { WallProp, wallPropOf } from '../src/world/wallProps.js';
 import { signTextAt } from '../src/settlement/signs.js';
 
 const generator = new ChunkGenerator(47, 96);
@@ -11,11 +11,11 @@ const plan = generator.settlements.plan(village);
 
 function signCells(building) {
   const cells = [];
-  for (let x = building.minX; x < building.minX + building.width; x += 1) {
-    for (let z = building.minZ; z < building.minZ + building.depth; z += 1) {
+  for (let x = building.minX - 1; x <= building.minX + building.width; x += 1) {
+    for (let z = building.minZ - 1; z <= building.minZ + building.depth; z += 1) {
       for (let y = building.padY; y < building.padY + 12; y += 1) {
         const chunk = generator.generate(chunkCoordinate(x), chunkCoordinate(z));
-        if (chunk.getBlock(x, y, z) === BlockType.SIGN) cells.push({ x, y, z });
+        if (wallPropOf(chunk.getBlock(x, y, z))?.prop === WallProp.SIGN) cells.push({ x, y, z });
       }
     }
   }

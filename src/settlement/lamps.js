@@ -1,5 +1,6 @@
 import { SEA_LEVEL } from '../world/terrainShape.js';
 import { doorstep } from './settlementPaths.js';
+import { buildingProps } from './buildingProps.js';
 
 const PLAZA_OFFSETS = Object.freeze([[-4, -4], [4, -4], [4, 4], [-4, 4]]);
 const PATH_SPACING = 8;
@@ -7,6 +8,7 @@ const MIN_PATH_REACH = 7;
 const MIN_GAP = 5;
 const NEIGHBOURS = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1]]);
 const WELL_MARGIN = 2;
+const LAMP_HEIGHT = 1;
 
 function key(x, z) {
   return `${x},${z}`;
@@ -46,6 +48,10 @@ function pathCandidates({ center, paths }, isOpen) {
     .filter((cell) => cell !== undefined);
 }
 
+function clashes(lamp, prop) {
+  return lamp.x === prop.x && lamp.z === prop.z && prop.y >= lamp.y && prop.y <= lamp.y + LAMP_HEIGHT;
+}
+
 function farFromAll(cell, chosen) {
   return chosen.every(([x, z]) => Math.hypot(x - cell[0], z - cell[1]) >= MIN_GAP);
 }
@@ -56,5 +62,8 @@ export function lampPosts(layout, columnAt) {
   [...plazaCandidates(layout), ...pathCandidates(layout, isOpen)].forEach((cell) => {
     if (isOpen(...cell) && farFromAll(cell, chosen)) chosen.push(cell);
   });
-  return Object.freeze(chosen.map(([x, z]) => Object.freeze({ x, z, y: columnAt(x, z).surfaceY + 1 })));
+  const props = layout.buildings.flatMap(buildingProps);
+  return Object.freeze(chosen
+    .map(([x, z]) => Object.freeze({ x, z, y: columnAt(x, z).surfaceY + 1 }))
+    .filter((lamp) => !props.some((prop) => clashes(lamp, prop))));
 }

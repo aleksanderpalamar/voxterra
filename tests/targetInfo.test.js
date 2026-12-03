@@ -65,12 +65,12 @@ test('esconde quando não há alvo e volta a mostrar ao mirar de novo', () => {
 
 test('uma placa mostra o que está escrito nela', () => {
   const label = new FakeLabel();
-  const blocks = { '1,2,3': BlockType.SIGN, '4,2,3': BlockType.SIGN };
+  const blocks = { '1,2,3': BlockType.SIGN_SOUTH, '4,2,3': BlockType.SIGN_SOUTH };
   const blockAt = ({ x, y, z }) => blocks[`${x},${y},${z}`] ?? BlockType.AIR;
   const signAt = ({ x }) => (x === 1 ? 'Posto da Guarda' : null);
   const info = new TargetInfo(label, blockAt, signAt);
   info.update(targetAt(1, 2, 3));
-  assert.deepEqual(label.calls.at(-1), ['show', BlockType.SIGN, 'Posto da Guarda']);
+  assert.deepEqual(label.calls.at(-1), ['show', BlockType.SIGN_SOUTH, 'Posto da Guarda']);
   info.update(targetAt(4, 2, 3));
-  assert.deepEqual(label.calls.at(-1), ['show', BlockType.SIGN, 'Sign']);
+  assert.deepEqual(label.calls.at(-1), ['show', BlockType.SIGN_SOUTH, 'Sign']);
 });

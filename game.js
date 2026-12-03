@@ -19,6 +19,8 @@ import { createInventoryComponents } from './src/game/inventoryWiring.js';
 import { createHudComponents } from './src/game/hudWiring.js';
 import { createCombatComponents } from './src/game/combatWiring.js';
 import { StashMarkers } from './src/render/stashMarkers.js';
+import { SignBoardsView } from './src/render/signBoardsView.js';
+import { SignBoards } from './src/game/signBoards.js';
 import { DroppedItemsView } from './src/render/droppedItemsView.js';
 import { CharacterView } from './src/render/characterView.js';
 import { ProjectilesView } from './src/render/projectilesView.js';
@@ -173,6 +175,7 @@ async function buildGame(context, startScreen) {
     clock,
     residents,
     sleep,
+    signBoards: new SignBoards({ world, plansAround: (x, z) => inspector.settlements.plansAround(x, z), view: new SignBoardsView(context.scene, document) }),
     town,
     beds: new BedSession({ inventory, world }),
     animals: createAnimalsSession({ scene: context.scene, world, builder: inspector.settlements, saved, autosave, inventory, clock }),

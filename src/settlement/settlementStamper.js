@@ -6,6 +6,7 @@ import { WELL_SIZE } from './settlementLayout.js';
 import { doorstep } from './settlementPaths.js';
 import { furnitureOf } from './furniture.js';
 import { cropsOf } from './crops.js';
+import { buildingProps } from './buildingProps.js';
 
 const WELL_DEPTH = 1;
 const ENTRANCE_HEADROOM = 3;
@@ -50,6 +51,7 @@ export class SettlementStamper {
     plan.paths.forEach(([x, z]) => this.pave(target, x, z, plan.style.path));
     plan.buildings.filter((building) => building.style.raise > 0).forEach((building) => this.stampStep(target, building));
     plan.lamps.forEach((lamp) => this.stampLamp(target, lamp, plan.style.lampPost));
+    plan.buildings.flatMap(buildingProps).forEach((prop) => this.stampProp(target, prop));
   }
 
   stampBuilding(target, building) {
@@ -78,6 +80,12 @@ export class SettlementStamper {
     if (overlap(target, { minX: x, minZ: z, width: 1, depth: 1 }) === null) return;
     target.setBlock(x, y, z, post);
     target.setBlock(x, y + 1, z, BlockType.TORCH);
+  }
+
+  stampProp(target, { x, y, z, block }) {
+    if (overlap(target, { minX: x, minZ: z, width: 1, depth: 1 }) === null) return;
+    if (target.getBlock(x, y, z) !== BlockType.AIR) return;
+    target.setBlock(x, y, z, block);
   }
 
   stampWell(target, { well, style }) {

@@ -128,11 +128,9 @@ test('todo povoado tem um curral com animais; sem pastores, ele entra por últim
   assert.equal(herders.filter((entry) => entry.kind === BuildingKind.PEN).length, 1);
 });
 
-test('o posto da guarda tem placa sobre a porta, suporte de armas, seteiras no alto e ameias', () => {
+test('o posto da guarda tem seteiras no alto e ameias no terraço', () => {
   const post = building(Architecture.STONE_TOWNS, Side.SOUTH, BuildingKind.GUARD_POST);
   const top = post.style.wallHeight;
-  assert.equal(buildingBlockAt(post, 1, 3, 2), BlockType.SIGN, 'placa sobre a porta');
-  assert.equal(buildingBlockAt(post, 1, 2, 0), BlockType.WEAPON_RACK, 'suporte de armas na parede do fundo');
   [[1, 0], [0, 1], [2, 1], [1, 2]].forEach(([lx, lz]) => assert.equal(buildingBlockAt(post, lx, top - 1, lz), BlockType.AIR, `seteira ${lx},${lz}`));
   assert.equal(buildingBlockAt(post, 0, top - 1, 0), post.style.corner, 'cantos firmes');
   assert.equal(buildingBlockAt(post, 1, top + 1, 1), post.style.roof, 'plataforma');
@@ -143,18 +141,5 @@ test('o posto da guarda tem placa sobre a porta, suporte de armas, seteiras no a
 test('a tenda de vigia das culturas nômades mantém o teto de couro, sem ameias', () => {
   const tent = building(Architecture.HIDE_TENTS, Side.SOUTH, BuildingKind.GUARD_POST);
   assert.equal(tent.style.roofShape, 'tent');
-  assert.equal(buildingBlockAt(tent, 1, 3, 2), BlockType.SIGN);
   assert.notEqual(buildingBlockAt(tent, 0, buildingTop(tent) + 1, 0), tent.style.corner);
-});
-
-test('prédios públicos têm uma lanterna na parede ao lado da porta; casas e tendas baixas não', () => {
-  const hall = building(Architecture.TIMBER_HOUSES, Side.SOUTH, BuildingKind.HALL);
-  const door = doorCell(hall);
-  assert.equal(buildingBlockAt(hall, door.lx + 1, 2, door.lz), BlockType.LANTERN);
-  assert.equal(buildingBlockAt(hall, door.lx, 1, door.lz), BlockType.AIR, 'a porta continua livre');
-  const house = building(Architecture.TIMBER_HOUSES);
-  const houseDoor = doorCell(house);
-  assert.notEqual(buildingBlockAt(house, houseDoor.lx + 1, 2, houseDoor.lz), BlockType.LANTERN);
-  const tent = building(Architecture.HIDE_TENTS, Side.SOUTH, BuildingKind.SHOP);
-  for (let ly = 0; ly < 6; ly += 1) for (let lx = 0; lx < tent.width; lx += 1) assert.notEqual(buildingBlockAt(tent, lx, ly, tent.depth - 1), BlockType.LANTERN);
 });

@@ -10,7 +10,7 @@ import { CULTURES } from '../society/cultures.js';
 import { TargetInfo } from '../hud/targetInfo.js';
 import { TargetLabel } from '../hud/targetLabel.js';
 import { signTextAt } from '../settlement/signs.js';
-import { BlockType } from '../world/blockTypes.js';
+import { WallProp, wallPropOf } from '../world/wallProps.js';
 import { StatsPanel } from '../hud/statsPanel.js';
 import { bindHotbarDisplay } from '../hud/hotbarPresenter.js';
 import { createStoredFlag } from '../persistence/storedFlag.js';
@@ -32,7 +32,7 @@ function describeSettlement(settlement) {
 }
 
 function readSign(world, inspector, position) {
-  if (world.getBlock(position.x, position.y, position.z) !== BlockType.SIGN) return null;
+  if (wallPropOf(world.getBlock(position.x, position.y, position.z))?.prop !== WallProp.SIGN) return null;
   return signTextAt(inspector.settlements.plansAround(position.x, position.z), position);
 }
 

@@ -12,8 +12,6 @@ export const CLEARANCE_ABOVE = 4;
 const WINDOW_LEVEL = 2;
 const DOOR_HEIGHT = 2;
 const MIN_WINDOW_WALL = 5;
-const SIGN_LEVEL = DOOR_HEIGHT + 1;
-const LANTERN_LEVEL = 2;
 
 export function doorCell({ width, depth, door }) {
   const midX = Math.floor(width / 2);
@@ -62,28 +60,8 @@ export function buildingTop(building) {
   return building.style.raise + building.style.wallHeight + roofLayers(building);
 }
 
-function isBesideDoor(building, lx, lz) {
-  const door = doorCell(building);
-  const besideX = (building.door === Side.NORTH || building.door === Side.SOUTH) && lz === door.lz && lx === door.lx + 1;
-  const besideZ = (building.door === Side.EAST || building.door === Side.WEST) && lx === door.lx && lz === door.lz + 1;
-  return besideX || besideZ;
-}
-
-function isBackWallMiddle({ width, depth, door }, lx, lz) {
-  const back = {
-    [Side.SOUTH]: [Math.floor(width / 2), 0],
-    [Side.NORTH]: [Math.floor(width / 2), depth - 1],
-    [Side.EAST]: [0, Math.floor(depth / 2)],
-    [Side.WEST]: [width - 1, Math.floor(depth / 2)],
-  }[door];
-  return lx === back[0] && lz === back[1];
-}
-
 function detailBlock(building, lx, level, lz) {
   const { style, width, depth } = building;
-  if (style.signboard && level === SIGN_LEVEL && isDoorway(building, lx, lz, 0)) return BlockType.SIGN;
-  if (style.armory && level === WINDOW_LEVEL && isBackWallMiddle(building, lx, lz)) return BlockType.WEAPON_RACK;
-  if (style.lantern && level === LANTERN_LEVEL && isBesideDoor(building, lx, lz)) return BlockType.LANTERN;
   if (style.lookout && level === style.wallHeight - 1 && !isCorner(lx, lz, width, depth)) return BlockType.AIR;
   return null;
 }

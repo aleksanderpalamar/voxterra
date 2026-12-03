@@ -1,5 +1,7 @@
 import { BlockType } from './blockTypes.js';
 import { BedPart, Facing, bedPartOf } from './beds.js';
+import { wallPropOf } from './wallProps.js';
+import { wallPropShape } from './wallPropShapes.js';
 
 const UNIT = 1 / 16;
 
@@ -39,17 +41,33 @@ const FIXED_SHAPES = Object.freeze({
   [BlockType.TROUGH]: Object.freeze([box([1, 0, 1], [15, 6, 15])]),
 });
 
-const BED_SHAPES = new Map();
+const ORIENTED_SHAPES = new Map();
+
+function orientedShape(block) {
+  const prop = wallPropOf(block);
+  if (prop !== null) return wallPropShape(prop.prop, prop.facing);
+  const piece = bedPartOf(block);
+  return piece === null ? null : bedShape(piece);
+}
 
 export function shapeOf(block) {
   const fixed = FIXED_SHAPES[block];
   if (fixed !== undefined) return fixed;
-  const piece = bedPartOf(block);
-  if (piece === null) return null;
-  if (!BED_SHAPES.has(block)) BED_SHAPES.set(block, bedShape(piece));
-  return BED_SHAPES.get(block);
+  if (!ORIENTED_SHAPES.has(block)) ORIENTED_SHAPES.set(block, orientedShape(block));
+  return ORIENTED_SHAPES.get(block);
 }
 
 export function hasShape(block) {
   return shapeOf(block) !== null;
+}
+
+const FULL_BOUNDS = Object.freeze({ min: Object.freeze([0, 0, 0]), max: Object.freeze([1, 1, 1]) });
+
+export function shapeBounds(shape) {
+  if (shape === null) return FULL_BOUNDS;
+  const axes = [0, 1, 2];
+  return Object.freeze({
+    min: axes.map((axis) => Math.min(...shape.map((part) => part.min[axis]))),
+    max: axes.map((axis) => Math.max(...shape.map((part) => part.max[axis]))),
+  });
 }

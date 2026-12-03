@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BlockType } from '../src/world/blockTypes.js';
 import { CHUNK_SIZE } from '../src/world/chunkLayout.js';
+import { BlockTargeting } from '../src/interaction/blockTargeting.js';
+import { WallProp, wallPropBlock } from '../src/world/wallProps.js';
+import { createFlatWorld } from './helpers.js';
 import {
   createCollisionQuery,
   createMeshSource,
@@ -83,4 +86,14 @@ test('água não bloqueia colisão nem a mira', () => {
   assert.equal(createTargetQuery(world)(1, 1, 1), false);
   assert.equal(createOpacityQuery(world)(1, 1, 1), false);
   assert.equal(createOcclusionQuery(world)(1, 1, 1), false);
+});
+
+test('a mira atravessa o vão do suporte de armas e acerta a parede atrás; no poste, acerta o suporte', () => {
+  const world = createFlatWorld({ groundY: 0 });
+  world.setBlock(2, 3, 0, BlockType.STONE);
+  world.setBlock(2, 3, 1, wallPropBlock(WallProp.WEAPON_RACK, 'south'));
+  const targeting = new BlockTargeting(createTargetQuery(world));
+  const north = { x: 0, y: 0, z: -1 };
+  assert.deepEqual(targeting.update({ x: 2 + 6.5 / 16, y: 3.5, z: 4 }, north).position, { x: 2, y: 3, z: 0 });
+  assert.deepEqual(targeting.update({ x: 2 + 2 / 16, y: 3.5, z: 4 }, north).position, { x: 2, y: 3, z: 1 });
 });

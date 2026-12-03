@@ -1,3 +1,4 @@
+import { hasLegacyProps, upgradeLegacyProps } from './legacyProps.js';
 import { Chunk } from './chunk.js';
 import { chunkCoordinate, chunkKey } from './chunkLayout.js';
 import { chunksOutsideRadius, chunksWithinRadius } from './chunkStreaming.js';
@@ -83,9 +84,15 @@ export class ChunkStreamer {
   async fetchBlocks(chunkX, chunkZ, scheduling) {
     if (this.store.hasChunk(chunkX, chunkZ)) {
       const stored = await this.store.loadChunk(chunkX, chunkZ);
-      if (stored !== null) return stored;
+      if (stored !== null) return this.upgradeStored(chunkX, chunkZ, stored, scheduling);
     }
     return this.generator.generate(chunkX, chunkZ, scheduling);
+  }
+
+  async upgradeStored(chunkX, chunkZ, stored, scheduling) {
+    if (!hasLegacyProps(stored)) return stored;
+    const fresh = await this.generator.generate(chunkX, chunkZ, scheduling);
+    return fresh === null ? null : upgradeLegacyProps(stored, fresh);
   }
 
   receive(chunkX, chunkZ, blocks) {

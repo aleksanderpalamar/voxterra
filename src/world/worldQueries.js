@@ -1,5 +1,6 @@
 import { isOpaqueBlock, isSolidBlock } from './blockTypes.js';
 import { hasShape, shapeOf } from './blockShapes.js';
+import { rayHitsShape } from './shapeRay.js';
 
 export function createCollisionQuery(world) {
   return (x, y, z) => {
@@ -44,5 +45,11 @@ export function createRenderSource(world) {
 }
 
 export function createTargetQuery(world) {
-  return (x, y, z) => isSolidBlock(world.getBlock(x, y, z));
+  return (x, y, z, origin, direction) => {
+    const block = world.getBlock(x, y, z);
+    if (!isSolidBlock(block)) return false;
+    const shape = shapeOf(block);
+    if (shape === null || origin === undefined) return true;
+    return rayHitsShape(shape, [x, y, z], origin, direction);
+  };
 }

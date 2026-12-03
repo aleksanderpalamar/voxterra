@@ -1,4 +1,5 @@
 import { BlockType } from '../world/blockTypes.js';
+import { WALL_PROP_BLOCKS, WallProp, wallPropOf } from '../world/wallProps.js';
 import { FaceDirection } from './faceDefinitions.js';
 import { tileUvRect } from './atlasLayout.js';
 import { BED_PART_BLOCKS, BedPart, bedPartOf } from '../world/beds.js';
@@ -107,11 +108,11 @@ const BLOCK_TILES = Object.freeze({
   [BlockType.FARMLAND]: Object.freeze({ top: Tile.FARMLAND_TOP, bottom: Tile.DIRT, side: Tile.DIRT }),
   [BlockType.WHEAT]: Object.freeze({ top: Tile.WHEAT_TOP, bottom: Tile.WHEAT_TOP, side: Tile.WHEAT_SIDE }),
   [BlockType.TORCH]: Object.freeze({ top: Tile.TORCH_TOP, bottom: Tile.PLANKS, side: Tile.TORCH_SIDE }),
-  [BlockType.SIGN]: Object.freeze({ top: Tile.PLANKS, bottom: Tile.PLANKS, side: Tile.SIGN }),
-  [BlockType.WEAPON_RACK]: Object.freeze({ top: Tile.PLANKS, bottom: Tile.PLANKS, side: Tile.WEAPON_RACK }),
+  [BlockType.LEGACY_SIGN]: Object.freeze({ top: Tile.PLANKS, bottom: Tile.PLANKS, side: Tile.SIGN }),
+  [BlockType.LEGACY_WEAPON_RACK]: Object.freeze({ top: Tile.PLANKS, bottom: Tile.PLANKS, side: Tile.WEAPON_RACK }),
   [BlockType.BARREL]: Object.freeze({ top: Tile.BARREL_TOP, bottom: Tile.BARREL_TOP, side: Tile.BARREL_SIDE }),
   [BlockType.ALTAR]: Object.freeze({ top: Tile.ALTAR_TOP, bottom: Tile.ALTAR_SIDE, side: Tile.ALTAR_SIDE }),
-  [BlockType.LANTERN]: Object.freeze({ top: Tile.PLANKS, bottom: Tile.PLANKS, side: Tile.LANTERN }),
+  [BlockType.LEGACY_LANTERN]: Object.freeze({ top: Tile.PLANKS, bottom: Tile.PLANKS, side: Tile.LANTERN }),
   [BlockType.TROUGH]: Object.freeze({ top: Tile.TROUGH_TOP, bottom: Tile.TROUGH_SIDE, side: Tile.TROUGH_SIDE }),
 });
 
@@ -120,8 +121,15 @@ const BED_TILES = Object.freeze({
   [BedPart.HEAD]: Object.freeze({ top: Tile.BED_HEAD_TOP, bottom: Tile.PLANKS, side: Tile.BED_SIDE }),
 });
 
+const WALL_PROP_TILES = Object.freeze({
+  [WallProp.SIGN]: uniformTiles(Tile.SIGN),
+  [WallProp.LANTERN]: Object.freeze({ top: Tile.PLANKS, bottom: Tile.PLANKS, side: Tile.LANTERN }),
+  [WallProp.WEAPON_RACK]: uniformTiles(Tile.WEAPON_RACK),
+});
+
 const ALL_TILES = Object.freeze({
   ...BLOCK_TILES,
+  ...Object.fromEntries(WALL_PROP_BLOCKS.map((block) => [block, WALL_PROP_TILES[wallPropOf(block).prop]])),
   ...Object.fromEntries(BED_PART_BLOCKS.map((block) => [block, BED_TILES[bedPartOf(block).part]])),
 });
 

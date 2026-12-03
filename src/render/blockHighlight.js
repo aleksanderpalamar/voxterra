@@ -30,8 +30,10 @@ export class BlockHighlight {
     scene.add(this.group);
   }
 
-  show(position) {
-    this.group.position.set(position.x + 0.5, position.y + 0.5, position.z + 0.5);
+  show(position, { min, max }) {
+    const center = min.map((low, axis) => (low + max[axis]) / 2);
+    this.group.position.set(position.x + center[0], position.y + center[1], position.z + center[2]);
+    this.group.scale.set(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
     this.group.visible = true;
   }
 

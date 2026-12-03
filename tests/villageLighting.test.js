@@ -9,6 +9,8 @@ import { createShapeQuery } from '../src/world/worldQueries.js';
 import { doorstep } from '../src/settlement/settlementPaths.js';
 import { ResidentSimulation } from '../src/npc/residentSimulation.js';
 import { Routine } from '../src/npc/schedule.js';
+import { buildingProps } from '../src/settlement/buildingProps.js';
+import { WallProp, wallPropOf } from '../src/world/wallProps.js';
 
 const HEIGHT = 96;
 const generator = new ChunkGenerator(47, HEIGHT);
@@ -26,7 +28,7 @@ const world = {
 
 test('tochas e lanternas iluminam como a fogueira', () => {
   assert.equal(lightClassOf(BlockType.TORCH), LightClass.EMISSIVE);
-  assert.equal(lightClassOf(BlockType.LANTERN), LightClass.EMISSIVE);
+  assert.equal(lightClassOf(BlockType.LANTERN_EAST), LightClass.EMISSIVE);
 });
 
 test('a praça e os caminhos de Boldddeep têm postes com tocha, sem bloquear porta, caminho ou poço', () => {
@@ -42,13 +44,13 @@ test('a praça e os caminhos de Boldddeep têm postes com tocha, sem bloquear po
   });
 });
 
-test('os prédios públicos de Boldddeep têm lanterna junto à porta', () => {
+test('os prédios públicos de Boldddeep têm lanterna pendurada do lado de fora da porta, sem trocar a parede', () => {
   const hall = plan.buildings.find((building) => building.kind === 'hall');
-  let found = false;
-  for (let x = hall.minX; x < hall.minX + hall.width; x += 1) for (let z = hall.minZ; z < hall.minZ + hall.depth; z += 1) {
-    if (world.getBlock(x, hall.padY + hall.style.raise + 2, z) === BlockType.LANTERN) found = true;
-  }
-  assert.ok(found);
+  const lantern = buildingProps(hall).find(({ prop }) => prop === WallProp.LANTERN);
+  assert.equal(world.getBlock(lantern.x, lantern.y, lantern.z), lantern.block);
+  const { facing } = wallPropOf(lantern.block);
+  const back = { north: [0, 1], south: [0, -1], east: [-1, 0], west: [1, 0] }[facing];
+  assert.ok(isSolidBlock(world.getBlock(lantern.x + back[0], lantern.y, lantern.z + back[1])), 'parede atrás da lanterna');
 });
 
 function arrivals(builder) {
@@ -73,4 +75,12 @@ test('os postes da praça e dos caminhos não atrapalham os moradores a chegar a
   const without = arrivals({ atlas: generator.settlements.atlas, plan: () => unlit });
   assert.ok(withLamps.workers > 5);
   assert.ok(withLamps.arrived >= without.arrived, `${withLamps.arrived} com postes contra ${without.arrived} sem`);
+});
+
+test('nenhum poste ocupa a célula de uma placa, lanterna ou rack', () => {
+  const props = plan.buildings.flatMap(buildingProps);
+  plan.lamps.forEach((lamp) => props.forEach((prop) => {
+    const sameColumn = lamp.x === prop.x && lamp.z === prop.z;
+    assert.equal(sameColumn && prop.y >= lamp.y && prop.y <= lamp.y + 1, false, `poste em ${lamp.x},${lamp.z}`);
+  }));
 });
