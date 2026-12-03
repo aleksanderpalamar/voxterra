@@ -9,7 +9,9 @@ import { Engagement } from '../src/npc/residentAgent.js';
 import { Service } from '../src/trade/services.js';
 import { ScreenExit } from '../src/game/screenOverlay.js';
 import { KeyBinding } from '../src/input/keyBindings.js';
-import { createTownSession, restShelter } from '../src/game/townWiring.js';
+import { createTownSession } from '../src/game/townWiring.js';
+import { createBedRules } from '../src/game/bedRules.js';
+import { BedOwnership } from '../src/survival/bedOwnership.js';
 import { BlockType } from '../src/world/blockTypes.js';
 import { WorldClock } from '../src/time/worldClock.js';
 import { socialStats } from './socialFixtures.js';
@@ -80,8 +82,8 @@ test('Healing Word cura 2d4 + 2 e só uma vez por dia', () => {
 
 test('a hospedagem libera o descanso longo dentro do povoado por 24 horas', () => {
   const { town, agent, view, memory, clock } = setup(Profession.LEADER);
-  const shelter = restShelter({ memory, clock, builder, getBlock: () => BlockType.AIR });
-  const inside = { x: settlement.position.x, z: settlement.position.z };
+  const { shelters: shelter } = createBedRules({ ownership: new BedOwnership(), memory, clock, builder, getBlock: () => BlockType.AIR });
+  const inside = { x: settlement.position.x, y: 30, z: settlement.position.z };
   assert.equal(shelter(inside), false);
   town.conversationWith(agent).open(() => {});
   view.handlers.hire(Service.LODGING);
@@ -118,10 +120,12 @@ test('o painel de facções lista facções, relações e crônica; P volta ao j
   assert.equal(panel.key(KeyBinding.ESCAPE), ScreenExit.TO_MENU);
 });
 
-test('a sua cama libera o descanso longo fora dos povoados, mas não dentro deles', () => {
+test('uma cama posta fora dos povoados libera o descanso longo', () => {
   const { memory, clock } = setup(Profession.LEADER);
-  const getBlock = (x, y, z) => (y === 30 ? BlockType.BED : BlockType.AIR);
-  const shelter = restShelter({ memory, clock, builder, getBlock });
-  assert.equal(shelter({ x: settlement.position.x + 500, y: 30, z: settlement.position.z }), true);
-  assert.equal(shelter({ x: settlement.position.x, y: 30, z: settlement.position.z }), false);
+  const farX = settlement.position.x + 500;
+  const bed = new Map([[`${farX},30,${settlement.position.z}`, BlockType.BED_FOOT_EAST], [`${farX + 1},30,${settlement.position.z}`, BlockType.BED_HEAD_EAST]]);
+  const getBlock = (x, y, z) => bed.get(`${x},${y},${z}`) ?? BlockType.AIR;
+  const { shelters } = createBedRules({ ownership: new BedOwnership(), memory, clock, builder, getBlock });
+  assert.equal(shelters({ x: farX, y: 30, z: settlement.position.z }), true);
+  assert.equal(shelters({ x: farX + 20, y: 30, z: settlement.position.z }), false);
 });

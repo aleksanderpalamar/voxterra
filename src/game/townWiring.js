@@ -4,21 +4,13 @@ import { TradeDesk } from '../trade/tradeDesk.js';
 import { ConversationView } from '../ui/conversationView.js';
 import { FactionsView } from '../ui/factionsView.js';
 import { Statecraft } from '../society/statecraft.js';
-import { PLAYER_SUBJECT, TownSession, isLodgedAt } from './townSession.js';
-import { hasPrivateBed } from '../survival/restSites.js';
-import { bedAccess } from '../survival/sleep.js';
+import { PLAYER_SUBJECT, TownSession } from './townSession.js';
 import { SleepSession } from './sleepSession.js';
 
 export function createSocialMemory({ saved, autosave }) {
   const memory = SocialMemory.fromJSON(saved?.social ?? null);
   autosave.setSocialSource(() => memory.toJSON());
   return memory;
-}
-
-export function restShelter({ memory, clock, builder, getBlock }) {
-  const town = { memory, clock, builder };
-  const insideSettlement = (position) => builder.isCleared(Math.floor(position.x), Math.floor(position.z), 0);
-  return (position) => isLodgedAt(town, position) || hasPrivateBed(getBlock, insideSettlement, position);
 }
 
 export function createTownSession({ memory, clock, builder, characterSession, inventory, player, document, requireElement, createIcon, roll }) {
@@ -39,14 +31,12 @@ export function createTownSession({ memory, clock, builder, characterSession, in
   });
 }
 
-export function createSleepSession({ memory, clock, builder, world, characterSession, inventory, residents }) {
-  const town = { memory, clock, builder };
-  const insideSettlement = (position) => builder.isCleared(Math.floor(position.x), Math.floor(position.z), 0);
+export function createSleepSession({ clock, world, bedRules, characterSession, inventory, residents }) {
   return new SleepSession({
     characterSession,
     clock,
     world,
-    accessAt: (position) => bedAccess({ insideSettlement: insideSettlement(position), lodged: isLodgedAt(town, position) }),
+    accessAt: (position) => bedRules.accessAt(position),
     onNotice: (notice) => inventory.onNotice(notice),
     onWake: (hour) => residents.relocate(hour),
   });

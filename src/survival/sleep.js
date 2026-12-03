@@ -10,8 +10,8 @@ export const BedAccess = Object.freeze({
   RESIDENT: 'resident',
 });
 
-export function bedAccess({ insideSettlement, lodged }) {
-  if (!insideSettlement) return BedAccess.OWN;
+export function bedAccess({ ownedByPlayer, residentBed, lodged }) {
+  if (ownedByPlayer || !residentBed) return BedAccess.OWN;
   return lodged ? BedAccess.LODGED : BedAccess.RESIDENT;
 }
 

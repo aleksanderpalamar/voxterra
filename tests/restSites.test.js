@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BED_RADIUS, CAMP_RADIUS, hasPrivateBed, isNearBed, isNearCampfire } from '../src/survival/restSites.js';
+import { BED_RADIUS, CAMP_RADIUS, bedsNear, isNearCampfire } from '../src/survival/restSites.js';
 import { BlockType } from '../src/world/blockTypes.js';
 
 function worldWith(campfires) {
@@ -29,13 +29,6 @@ function worldWithBed(beds) {
 
 test('a cama vale como lugar de descanso a até 2 blocos', () => {
   assert.equal(BED_RADIUS, 2);
-  assert.equal(isNearBed(worldWithBed([{ x: 12, y: 20, z: -4 }]), PLAYER), true);
-  assert.equal(isNearBed(worldWithBed([{ x: 13, y: 20, z: -4 }]), PLAYER), false);
-});
-
-test('só a sua cama conta: as camas dos povoados pertencem aos moradores', () => {
-  const getBlock = worldWithBed([{ x: 11, y: 20, z: -3 }]);
-  assert.equal(hasPrivateBed(getBlock, () => false, PLAYER), true);
-  assert.equal(hasPrivateBed(getBlock, () => true, PLAYER), false);
-  assert.equal(hasPrivateBed(worldWithBed([]), () => false, PLAYER), false);
+  assert.deepEqual(bedsNear(worldWithBed([{ x: 12, y: 20, z: -4 }]), PLAYER), [{ x: 12, y: 20, z: -4 }]);
+  assert.deepEqual(bedsNear(worldWithBed([{ x: 13, y: 20, z: -4 }]), PLAYER), []);
 });

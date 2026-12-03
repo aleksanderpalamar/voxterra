@@ -5,10 +5,18 @@ import { SECONDS_PER_HOUR, WorldClock } from '../src/time/worldClock.js';
 
 const at = (day, hour) => ((day - 1) * 24 + hour) * SECONDS_PER_HOUR;
 
-test('a cama fora de povoado é do jogador; dentro, só com hospedagem paga', () => {
-  assert.equal(bedAccess({ insideSettlement: false, lodged: false }), BedAccess.OWN);
-  assert.equal(bedAccess({ insideSettlement: true, lodged: true }), BedAccess.LODGED);
-  assert.equal(bedAccess({ insideSettlement: true, lodged: false }), BedAccess.RESIDENT);
+test('a cama do jogador vale antes de qualquer regra de hospedagem', () => {
+  assert.equal(bedAccess({ ownedByPlayer: true, residentBed: true, lodged: false }), BedAccess.OWN);
+  assert.equal(bedAccess({ ownedByPlayer: true, residentBed: false, lodged: false }), BedAccess.OWN);
+});
+
+test('a cama gerada para um morador só serve com hospedagem paga', () => {
+  assert.equal(bedAccess({ ownedByPlayer: false, residentBed: true, lodged: true }), BedAccess.LODGED);
+  assert.equal(bedAccess({ ownedByPlayer: false, residentBed: true, lodged: false }), BedAccess.RESIDENT);
+});
+
+test('uma cama que o povoado não gerou só pode ter sido posta pelo jogador', () => {
+  assert.equal(bedAccess({ ownedByPlayer: false, residentBed: false, lodged: false }), BedAccess.OWN);
 });
 
 test('dormir à noite acorda no amanhecer seguinte', () => {

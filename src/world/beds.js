@@ -62,3 +62,10 @@ export function facingOfLook(direction) {
   if (Math.abs(direction.x) > Math.abs(direction.z)) return direction.x > 0 ? Facing.EAST : Facing.WEST;
   return direction.z > 0 ? Facing.SOUTH : Facing.NORTH;
 }
+
+export function bedAnchor(block, position) {
+  const piece = bedPartOf(block);
+  if (piece === null) return null;
+  if (piece.part === BedPart.FOOT) return { x: position.x, y: position.y, z: position.z };
+  return bedPartner(block, position).position;
+}

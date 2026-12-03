@@ -23,11 +23,11 @@ export function isNearCampfire(getBlock, position) {
   return isNear(getBlock, position, CAMP_OFFSETS, (block) => block === BlockType.CAMPFIRE);
 }
 
-export function isNearBed(getBlock, position) {
-  return isNear(getBlock, position, BED_OFFSETS, isBedBlock);
-}
-
-export function hasPrivateBed(getBlock, isInsideSettlement, position) {
-  if (isInsideSettlement(position)) return false;
-  return isNearBed(getBlock, position);
+export function bedsNear(getBlock, position) {
+  const x = Math.floor(position.x);
+  const y = Math.floor(position.y);
+  const z = Math.floor(position.z);
+  return BED_OFFSETS
+    .map(([dx, dy, dz]) => ({ x: x + dx, y: y + dy, z: z + dz }))
+    .filter((cell) => isBedBlock(getBlock(cell.x, cell.y, cell.z)));
 }

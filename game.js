@@ -33,7 +33,8 @@ import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
 import { WorldClock } from './src/time/worldClock.js';
 import { createResidentsSession } from './src/game/residentWiring.js';
-import { createSleepSession, createSocialMemory, createTownSession, restShelter } from './src/game/townWiring.js';
+import { createSleepSession, createSocialMemory, createTownSession } from './src/game/townWiring.js';
+import { createBedOwnership, createBedRules } from './src/game/bedRules.js';
 import { createChestSession } from './src/game/chestWiring.js';
 import { createAnimalsSession } from './src/game/animalWiring.js';
 import { BedSession } from './src/game/bedSession.js';
@@ -113,6 +114,8 @@ async function buildGame(context, startScreen) {
   const clock = WorldClock.fromSaved(saved?.time);
   autosave.setTimeSource(() => clock.snapshot());
   const social = createSocialMemory({ saved, autosave });
+  const bedOwnership = createBedOwnership({ saved, autosave });
+  const bedRules = createBedRules({ ownership: bedOwnership, builder: inspector.settlements, memory: social, clock, getBlock: (x, y, z) => world.getBlock(x, y, z) });
   if (saved === null) await autosave.saveNow();
   saveOnPageExit(window, document, autosave);
   const createItemIcon = createItemIconFactory(document, tiles, TILE_SIZE);
@@ -147,12 +150,12 @@ async function buildGame(context, startScreen) {
     player,
     inventory,
     respawn: createRespawner({ world, streamer, inspector, player }),
-    isSheltered: restShelter({ memory: social, clock, builder: inspector.settlements, getBlock: (x, y, z) => world.getBlock(x, y, z) }),
+    isSheltered: bedRules.shelters,
   });
   const { characterSession } = characterComponents;
   const town = createTownSession({ memory: social, clock, builder: inspector.settlements, characterSession, inventory, player, document, requireElement, createIcon: createItemIcon, roll: characterSession.roll });
   const residents = createResidentsSession({ scene: context.scene, world, builder: inspector.settlements, document, requireElement });
-  const sleep = createSleepSession({ memory: social, clock, builder: inspector.settlements, world, characterSession, inventory, residents });
+  const sleep = createSleepSession({ clock, world, bedRules, characterSession, inventory, residents });
   const effects = new EffectDirector();
   const { combat } = createCombatComponents({ window, requireElement, world, inventory, characterSession, onSwing: (style) => characterView.swing(style), onVisual: (event) => effects.emit(event), random: Math.random });
   const projectilesView = new ProjectilesView(context.scene);
@@ -177,7 +180,7 @@ async function buildGame(context, startScreen) {
     sleep,
     signBoards: new SignBoards({ world, plansAround: (x, z) => inspector.settlements.plansAround(x, z), view: new SignBoardsView(context.scene, document) }),
     town,
-    beds: new BedSession({ inventory, world }),
+    beds: new BedSession({ inventory, world, ownership: bedOwnership }),
     animals: createAnimalsSession({ scene: context.scene, world, builder: inspector.settlements, saved, autosave, inventory, clock }),
     chests: createChestSession({ saved, autosave, inventory, world, builder: inspector.settlements, memory: social, document, requireElement, createIcon: createItemIcon }),
     targeting: new BlockTargeting(createTargetQuery(world)),
