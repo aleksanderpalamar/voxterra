@@ -57,6 +57,8 @@ export const BlockType = Object.freeze({
   WEAPON_RACK_EAST: 55,
   WEAPON_RACK_SOUTH: 56,
   WEAPON_RACK_WEST: 57,
+  STICKS: 58,
+  LOOSE_STONE: 59,
 });
 
 export const RenderLayer = Object.freeze({
@@ -122,11 +124,14 @@ const BLOCK_NAMES = Object.freeze({
   [BlockType.ALTAR]: 'Altar',
   [BlockType.TROUGH]: 'Trough',
   [BlockType.LEGACY_LANTERN]: 'Lantern',
+  [BlockType.STICKS]: 'Sticks',
+  [BlockType.LOOSE_STONE]: 'Loose Stone',
   ...WALL_PROP_NAMES,
 });
 
 const SOLID_BLOCK = Object.freeze({
   solid: true,
+  targetable: true,
   opaque: true,
   replaceable: false,
   layer: RenderLayer.SOLID,
@@ -135,9 +140,12 @@ const SOLID_BLOCK = Object.freeze({
 
 const LEAVES_BLOCK = Object.freeze({ ...SOLID_BLOCK, opaque: false });
 const FURNITURE_BLOCK = LEAVES_BLOCK;
+const LOOSE_BLOCK = Object.freeze({ ...LEAVES_BLOCK, solid: false });
 
 const BLOCK_PROPERTIES = Object.freeze({
-  [BlockType.AIR]: Object.freeze({ ...SOLID_BLOCK, solid: false, opaque: false, replaceable: true, layer: RenderLayer.NONE }),
+  [BlockType.AIR]: Object.freeze({ ...SOLID_BLOCK, solid: false, targetable: false, opaque: false, replaceable: true, layer: RenderLayer.NONE }),
+  [BlockType.STICKS]: LOOSE_BLOCK,
+  [BlockType.LOOSE_STONE]: LOOSE_BLOCK,
   [BlockType.OAK_LEAVES]: LEAVES_BLOCK,
   [BlockType.SPRUCE_LEAVES]: LEAVES_BLOCK,
   [BlockType.ACACIA_LEAVES]: LEAVES_BLOCK,
@@ -162,6 +170,7 @@ const BLOCK_PROPERTIES = Object.freeze({
   ...Object.fromEntries(Object.keys(WALL_PROP_NAMES).map((type) => [type, FURNITURE_BLOCK])),
   [BlockType.WATER]: Object.freeze({
     solid: false,
+    targetable: false,
     opaque: false,
     replaceable: true,
     layer: RenderLayer.WATER,
@@ -204,6 +213,10 @@ export function blockName(type) {
 
 export function isSolidBlock(type) {
   return propertiesOf(type).solid;
+}
+
+export function isTargetableBlock(type) {
+  return propertiesOf(type).targetable;
 }
 
 export function isOpaqueBlock(type) {

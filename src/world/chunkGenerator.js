@@ -10,6 +10,7 @@ import { Biome, mayBeBeach, resolveBiome } from './biomes.js';
 import { surfaceLayers, waterSurfaceBlock } from './surfaceRules.js';
 import { createNoiseField } from './noiseField.js';
 import { SettlementBuilder } from '../settlement/settlementBuilder.js';
+import { scatterLooseResources } from './looseResources.js';
 
 const CEILING_MARGIN = 10;
 const SURFACE_VARIATION = Object.freeze({
@@ -72,21 +73,25 @@ export class ChunkGenerator {
 
   generate(chunkX, chunkZ) {
     const chunk = new Chunk(chunkX, chunkZ, this.height);
-    this.fillTerrain(chunk);
+    const grounds = this.fillTerrain(chunk);
     this.plantFlora(chunk);
+    scatterLooseResources(chunk, this.seed, grounds, (x, z) => this.settlements.isCleared(x, z, 1));
     this.settlements.stamp(chunk, CHUNK_SIZE);
     return chunk;
   }
 
   fillTerrain(chunk) {
+    const grounds = [];
     for (let localZ = 0; localZ < CHUNK_SIZE; localZ++) {
       for (let localX = 0; localX < CHUNK_SIZE; localX++) {
         const x = chunk.originX + localX;
         const z = chunk.originZ + localZ;
         const column = this.columnAt(x, z);
         fillColumn(chunk, x, z, column.surfaceY, column.surface, { level: SEA_LEVEL, surfaceBlock: column.waterSurface });
+        if (column.surfaceY >= SEA_LEVEL) grounds.push({ x, y: column.surfaceY, z });
       }
     }
+    return grounds;
   }
 
   plantFlora(chunk) {

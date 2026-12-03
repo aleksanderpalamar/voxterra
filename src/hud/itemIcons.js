@@ -4,6 +4,7 @@ import { WEAPON_ART } from './weaponIcons.js';
 import { COIN_ART } from './coinIcons.js';
 import { PRODUCE_ART } from './produceIcons.js';
 import { ANIMAL_ART } from './animalIcons.js';
+import { TOOL_ART } from './toolIcons.js';
 
 const ICON_SIZE = 48;
 const BAG_PIXELS = Object.freeze([
@@ -32,6 +33,7 @@ const PIXEL_ART = Object.freeze({
   ...COIN_ART,
   ...PRODUCE_ART,
   ...ANIMAL_ART,
+  ...TOOL_ART,
 });
 
 function paintPixelIcon(document, { pixels, colors }) {

@@ -52,6 +52,11 @@ export const ITEM_PRICES = Object.freeze({
   [Item.OAK_LEAVES]: voxterra(1),
   [Item.CAMPFIRE]: voxterra(silver(5)),
   [Item.TRAINING_DUMMY]: voxterra(gold(1)),
+  [Item.PICKAXE]: srd(gold(2)),
+  [Item.SHOVEL]: srd(gold(2)),
+  [Item.AXE]: voxterra(gold(1)),
+  [Item.STICK]: voxterra(1),
+  [Item.LOOSE_STONE]: voxterra(1),
 });
 
 export function priceOf(item) {

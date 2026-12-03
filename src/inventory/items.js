@@ -45,6 +45,11 @@ export const Item = Object.freeze({
   COPPER_PIECE: 'copper-piece',
   SILVER_PIECE: 'silver-piece',
   GOLD_PIECE: 'gold-piece',
+  AXE: 'axe',
+  PICKAXE: 'pickaxe',
+  SHOVEL: 'shovel',
+  STICK: 'stick',
+  LOOSE_STONE: 'loose-stone',
 });
 
 function blockItem(id, name, weight, block) {
@@ -98,11 +103,16 @@ export const ITEMS = Object.freeze({
   [Item.LONGBOW]: gearItem(Item.LONGBOW, 'Longbow', 2),
   [Item.LONGSWORD]: gearItem(Item.LONGSWORD, 'Longsword', 3),
   [Item.BATTLEAXE]: gearItem(Item.BATTLEAXE, 'Battleaxe', 4),
+  [Item.AXE]: gearItem(Item.AXE, 'Axe', 3),
+  [Item.PICKAXE]: gearItem(Item.PICKAXE, 'Pickaxe', 10),
+  [Item.SHOVEL]: gearItem(Item.SHOVEL, 'Shovel', 5),
   [Item.ARROWS]: Object.freeze({ id: Item.ARROWS, name: 'Arrows', weight: 0.05, maxStack: ARROW_STACK, block: null }),
   [Item.WHEAT]: produceItem(Item.WHEAT, 'Wheat', 1),
   [Item.WOOL]: produceItem(Item.WOOL, 'Wool', 1),
   [Item.MILK]: produceItem(Item.MILK, 'Milk', 2),
   [Item.EGG]: produceItem(Item.EGG, 'Egg', 0.1),
+  [Item.STICK]: produceItem(Item.STICK, 'Stick', 0.25),
+  [Item.LOOSE_STONE]: produceItem(Item.LOOSE_STONE, 'Loose Stone', 1),
   [Item.SHEEP]: gearItem(Item.SHEEP, 'Sheep', 1),
   [Item.COW]: gearItem(Item.COW, 'Cow', 1),
   [Item.CHICKEN]: gearItem(Item.CHICKEN, 'Chicken', 1),
@@ -114,6 +124,8 @@ export const ITEMS = Object.freeze({
 const HARVESTS = Object.freeze([
   [BlockType.WHEAT, Item.WHEAT],
   [BlockType.FARMLAND, Item.DIRT],
+  [BlockType.STICKS, Item.STICK],
+  [BlockType.LOOSE_STONE, Item.LOOSE_STONE],
   ...BED_PART_BLOCKS.map((block) => [block, Item.BED]),
 ]);
 

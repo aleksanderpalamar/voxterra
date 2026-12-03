@@ -15,6 +15,7 @@ test('pesos seguem a tabela aprovada, em libras', () => {
     [Item.BED]: 20, [Item.CHEST]: 25, [Item.TABLE]: 15, [Item.BENCH]: 8, [Item.WORKBENCH]: 25, [Item.WHEAT]: 1,
     [Item.WOOL]: 1, [Item.MILK]: 2, [Item.EGG]: 0.1, [Item.SHEEP]: 1, [Item.COW]: 1, [Item.CHICKEN]: 1,
     [Item.COPPER_PIECE]: 0.02, [Item.SILVER_PIECE]: 0.02, [Item.GOLD_PIECE]: 0.02,
+    [Item.AXE]: 3, [Item.PICKAXE]: 10, [Item.SHOVEL]: 5, [Item.STICK]: 0.25, [Item.LOOSE_STONE]: 1,
   });
 });
 

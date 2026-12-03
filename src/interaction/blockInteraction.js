@@ -1,4 +1,4 @@
-import { BlockType, isReplaceableBlock, isSolidBlock } from '../world/blockTypes.js';
+import { BlockType, isReplaceableBlock, isTargetableBlock } from '../world/blockTypes.js';
 import { blockBox, boxesOverlap } from '../physics/aabb.js';
 
 export const BreakResult = Object.freeze({
@@ -49,7 +49,7 @@ export function placeBlock(world, hit, blockType, occupiedBox) {
 export function evaluateBreak(world, position) {
   const { x, y, z } = position;
   if (y <= BEDROCK_LEVEL) return BreakResult.UNBREAKABLE;
-  if (!isSolidBlock(world.getBlock(x, y, z))) return BreakResult.EMPTY;
+  if (!isTargetableBlock(world.getBlock(x, y, z))) return BreakResult.EMPTY;
   return BreakResult.BROKEN;
 }
 

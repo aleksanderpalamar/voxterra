@@ -157,3 +157,15 @@ test('quem já tem mochila não compra outra', () => {
   assert.equal(desk.buy(npc(Profession.MERCHANT), Item.BAG, 1, NEUTRAL).outcome, TradeOutcome.ALREADY_EQUIPPED);
   assert.equal(purseValue(inventory), gold(5));
 });
+
+test('um personagem novo compra a primeira ferramenta com o ouro inicial e ela já serve para coletar', () => {
+  const inventory = wallet(8);
+  const desk = new TradeDesk({ goods: goods(inventory), serviceUses: new SocialMemory().serviceUses });
+  [Item.AXE, Item.PICKAXE, Item.SHOVEL].forEach((tool) => {
+    const result = desk.buy(npc(Profession.MERCHANT), tool, 1, NEUTRAL);
+    assert.equal(result.outcome, TradeOutcome.DONE, tool);
+    assert.equal(inventory.count(tool), 1);
+  });
+  assert.ok(purseValue(inventory) > 0, 'sobra troco');
+  assert.equal(desk.buy(npc(Profession.WOODCUTTER), Item.AXE, 1, NEUTRAL).outcome, TradeOutcome.DONE, 'o lenhador vende machado');
+});

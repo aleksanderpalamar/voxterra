@@ -6,7 +6,8 @@ import { loadOf, loadSpeedFactor } from '../inventory/carrying.js';
 import { CollectResult, collectFromBlock } from '../inventory/collect.js';
 import { Inventory } from '../inventory/inventory.js';
 import { InventoryNotice } from '../inventory/inventoryNotice.js';
-import { ITEMS } from '../inventory/items.js';
+import { ITEMS, Item } from '../inventory/items.js';
+import { missingTool } from '../inventory/gatheringTools.js';
 import { classWeaponOf } from '../inventory/classWeapons.js';
 import { CURRENT_KIT, openingKit } from '../inventory/startingKit.js';
 import { createStash, recoverStash } from '../inventory/stash.js';
@@ -17,6 +18,12 @@ import { isSolidBlock } from '../world/blockTypes.js';
 const COLLECT_NOTICES = Object.freeze({
   [CollectResult.NO_SPACE]: InventoryNotice.NO_SPACE,
   [CollectResult.TOO_HEAVY]: InventoryNotice.TOO_HEAVY,
+});
+
+const TOOL_NOTICES = Object.freeze({
+  [Item.AXE]: InventoryNotice.NEEDS_AXE,
+  [Item.PICKAXE]: InventoryNotice.NEEDS_PICKAXE,
+  [Item.SHOVEL]: InventoryNotice.NEEDS_SHOVEL,
 });
 
 const DROP_DISTANCE = 1.2;
@@ -85,6 +92,11 @@ export class InventorySession {
   breakAt(position) {
     if (evaluateBreak(this.world, position) !== BreakResult.BROKEN) return;
     const block = this.world.getBlock(position.x, position.y, position.z);
+    const tool = missingTool(block, this.heldItem());
+    if (tool !== null) {
+      this.onNotice(TOOL_NOTICES[tool]);
+      return;
+    }
     const result = collectFromBlock(this.inventory, block, this.strength);
     const notice = COLLECT_NOTICES[result];
     if (notice) {

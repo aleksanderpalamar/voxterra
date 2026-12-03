@@ -17,6 +17,9 @@ const NOTICE_TEXTS = Object.freeze({
   [InventoryNotice.BED_OWNED]: 'Esta cama é de um morador · pague hospedagem para dormir aqui',
   [InventoryNotice.ANIMAL_RESTING]: 'Este animal ainda não tem nada para dar',
   [InventoryNotice.ANIMAL_RELEASED]: 'O animal agora vive aqui',
+  [InventoryNotice.NEEDS_AXE]: 'Você precisa de um machado para cortar madeira',
+  [InventoryNotice.NEEDS_PICKAXE]: 'Você precisa de uma picareta para minerar pedra',
+  [InventoryNotice.NEEDS_SHOVEL]: 'Você precisa de uma pá para cavar terra',
 });
 
 function formatWeight(weight) {

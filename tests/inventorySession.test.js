@@ -77,17 +77,17 @@ test('com inventário salvo, restaura os espaços e os atalhos', () => {
 });
 
 test('quebrar recolhe o bloco para o inventário', () => {
-  const { world, session } = setup({ '1,5,1': BlockType.STONE });
+  const { world, session } = setup({ '1,5,1': BlockType.COBBLESTONE });
   session.breakAt({ x: 1, y: 5, z: 1 });
   assert.equal(world.getBlock(1, 5, 1), BlockType.AIR);
-  assert.equal(session.inventory.count(Item.STONE), 1);
+  assert.equal(session.inventory.count(Item.COBBLESTONE), 1);
 });
 
 test('sem espaço, o bloco não quebra e o jogador é avisado', () => {
-  const { world, notices, session } = setup({ '1,5,1': BlockType.STONE });
+  const { world, notices, session } = setup({ '1,5,1': BlockType.COBBLESTONE });
   [Item.DIRT, Item.SAND, Item.SNOW, Item.ICE, Item.CACTUS, Item.GRASS, Item.OAK_WOOD, Item.SPRUCE_WOOD, Item.ACACIA_WOOD].forEach((item) => session.inventory.add(item, 32));
   session.breakAt({ x: 1, y: 5, z: 1 });
-  assert.equal(world.getBlock(1, 5, 1), BlockType.STONE);
+  assert.equal(world.getBlock(1, 5, 1), BlockType.COBBLESTONE);
   assert.deepEqual(notices, [InventoryNotice.NO_SPACE]);
 });
 
@@ -135,7 +135,7 @@ test('snapshot devolve inventário e atalhos para salvar', () => {
 });
 
 test('avisa quem está ouvindo quando o inventário ou os atalhos mudam', () => {
-  const { session } = setup({ '1,5,1': BlockType.STONE });
+  const { session } = setup({ '1,5,1': BlockType.COBBLESTONE });
   let changes = 0;
   session.onChange(() => { changes += 1; });
   session.breakAt({ x: 1, y: 5, z: 1 });

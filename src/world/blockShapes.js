@@ -39,6 +39,8 @@ const FIXED_SHAPES = Object.freeze({
   [BlockType.BARREL]: Object.freeze([box([2, 0, 2], [14, 14, 14])]),
   [BlockType.ALTAR]: Object.freeze([box([1, 0, 1], [15, 12, 15])]),
   [BlockType.TROUGH]: Object.freeze([box([1, 0, 1], [15, 6, 15])]),
+  [BlockType.STICKS]: Object.freeze([box([2, 0, 7], [14, 1, 8], BlockType.OAK_WOOD), box([5, 1, 3], [6, 2, 13], BlockType.OAK_WOOD), box([9, 0, 10], [13, 1, 11], BlockType.SPRUCE_WOOD)]),
+  [BlockType.LOOSE_STONE]: Object.freeze([box([3, 0, 4], [9, 3, 9], BlockType.COBBLESTONE), box([8, 0, 8], [12, 2, 12], BlockType.STONE)]),
 });
 
 const ORIENTED_SHAPES = new Map();

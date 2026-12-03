@@ -10,15 +10,15 @@ export const CATALOGS = Object.freeze({
   [Profession.LEADER]: wares(),
   [Profession.GUARD]: wares(),
   [Profession.PRIEST]: wares(),
-  [Profession.FARMER]: wares(Item.DIRT, Item.GRASS, Item.THATCH),
+  [Profession.FARMER]: wares(Item.SHOVEL, Item.DIRT, Item.GRASS, Item.THATCH),
   [Profession.HERDER]: wares(Item.HIDE, Item.GRASS, Item.CHICKEN, Item.SHEEP, Item.COW, Item.WOOL, Item.MILK, Item.EGG),
-  [Profession.WOODCUTTER]: wares(Item.OAK_WOOD, Item.SPRUCE_WOOD, Item.PLANKS),
-  [Profession.MINER]: wares(Item.STONE, Item.COBBLESTONE),
+  [Profession.WOODCUTTER]: wares(Item.AXE, Item.OAK_WOOD, Item.SPRUCE_WOOD, Item.PLANKS),
+  [Profession.MINER]: wares(Item.PICKAXE, Item.STONE, Item.COBBLESTONE),
   [Profession.FISHER]: wares(Item.SAND),
   [Profession.HUNTER]: wares(Item.ARROWS, Item.LONGBOW, Item.HIDE),
   [Profession.FORAGER]: wares(Item.OAK_LEAVES),
-  [Profession.ARTISAN]: wares(Item.CAMPFIRE, Item.PLANKS, Item.MUD_BRICK, Item.TRAINING_DUMMY, Item.BED, Item.CHEST, Item.TABLE, Item.BENCH, Item.WORKBENCH),
-  [Profession.MERCHANT]: wares(Item.BAG, Item.LONGSWORD, Item.BATTLEAXE, Item.ARCANE_STAFF, Item.DRUIDIC_STAFF, Item.ARROWS, Item.CAMPFIRE),
+  [Profession.ARTISAN]: wares(Item.AXE, Item.PICKAXE, Item.SHOVEL, Item.CAMPFIRE, Item.PLANKS, Item.MUD_BRICK, Item.TRAINING_DUMMY, Item.BED, Item.CHEST, Item.TABLE, Item.BENCH, Item.WORKBENCH),
+  [Profession.MERCHANT]: wares(Item.AXE, Item.PICKAXE, Item.SHOVEL, Item.BAG, Item.LONGSWORD, Item.BATTLEAXE, Item.ARCANE_STAFF, Item.DRUIDIC_STAFF, Item.ARROWS, Item.CAMPFIRE),
 });
 
 const GENERAL_BUYERS = new Set([Profession.MERCHANT]);
