@@ -3,7 +3,8 @@ import { Presence, ResidentAgent } from './residentAgent.js';
 import { crowdPushes } from './crowding.js';
 import { planRoute } from './routes.js';
 import { placePoint } from './places.js';
-import { activityAt } from './schedule.js';
+import { Routine, activityAt } from './schedule.js';
+import { BedPlanner } from './bedPlanner.js';
 
 export const DETAIL_RADIUS = 72;
 export const RELEASE_RADIUS = 96;
@@ -16,11 +17,13 @@ export function whereabouts(plan, npc, hour) {
 }
 
 export class ResidentSimulation {
-  constructor({ builder, collider, groundAt, isLoaded }) {
+  constructor({ builder, collider, groundAt, isLoaded, isBedUsable = () => false }) {
     this.builder = builder;
     this.collider = collider;
     this.groundAt = groundAt;
     this.isLoaded = isLoaded;
+    this.beds = new BedPlanner(isBedUsable);
+    this.obstacles = [];
     this.agents = new Map();
     this.sinceThink = THINK_INTERVAL;
     this.listeners = { added: [], removed: [] };
@@ -39,6 +42,7 @@ export class ResidentSimulation {
   }
 
   update(dt, position, hour, obstacles = []) {
+    this.obstacles = obstacles;
     this.sinceThink += dt;
     if (this.sinceThink >= THINK_INTERVAL) {
       this.sinceThink = 0;
@@ -75,7 +79,9 @@ export class ResidentSimulation {
 
   populate(settlement, hour) {
     const plan = this.builder.plan(settlement);
-    for (const npc of this.builder.atlas.residents(settlement)) {
+    const residents = this.builder.atlas.residents(settlement);
+    this.beds.register(plan, residents);
+    for (const npc of residents) {
       if (this.agents.size >= MAX_ACTIVE_RESIDENTS) return;
       if (this.agents.has(npc.id)) continue;
       this.spawn(plan, npc, hour);
@@ -88,7 +94,7 @@ export class ResidentSimulation {
     const y = point.y ?? this.groundAt(point.x, point.z);
     if (y === null) return;
     const agent = new ResidentAgent(npc, plan, { x: point.x, y, z: point.z });
-    agent.assign(activity, point, []);
+    this.settleAt(agent, activity, point);
     this.agents.set(npc.id, agent);
     this.listeners.added.forEach((listener) => listener(agent));
   }
@@ -96,15 +102,43 @@ export class ResidentSimulation {
   relocate(hour) {
     this.agents.forEach((agent) => {
       const { activity, point } = whereabouts(agent.plan, agent.npc, hour);
+      agent.getUp(this.groundAt);
       agent.placeAt(point, this.groundAt);
-      agent.assign(activity, point, []);
+      this.settleAt(agent, activity, point);
     });
+  }
+
+  settleAt(agent, activity, point) {
+    const sleep = this.sleepingPlace(agent, activity);
+    if (sleep === null) {
+      agent.assign(activity, point, []);
+      return;
+    }
+    agent.assign(activity, sleep.bedside, [], sleep.bed);
+    agent.lieIn(sleep.bed);
+  }
+
+  sleepingPlace(agent, activity) {
+    if (activity !== Routine.SLEEP) return null;
+    return this.beds.bedFor(agent.settlementId, agent.id, this.obstacles);
   }
 
   think(agent, hour) {
     const next = whereabouts(agent.plan, agent.npc, hour);
+    const sleep = this.sleepingPlace(agent, next.activity);
+    if (agent.bed !== null && agent.bed === sleep?.bed) return;
+    agent.getUp(this.groundAt);
+    if (sleep !== null) {
+      this.headToBed(agent, sleep);
+      return;
+    }
     const sameGoal = agent.goal !== null && agent.goal.x === next.point.x && agent.goal.z === next.point.z;
-    if (sameGoal && agent.activity === next.activity) return;
+    if (sameGoal && agent.activity === next.activity && agent.bedToLieIn === null) return;
     agent.assign(next.activity, next.point, planRoute(agent.plan, agent.position, next.point));
+  }
+
+  headToBed(agent, { bed, bedside }) {
+    if (agent.bedToLieIn === bed) return;
+    agent.assign(Routine.SLEEP, bedside, planRoute(agent.plan, agent.position, bedside), bed);
   }
 }

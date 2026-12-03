@@ -3,6 +3,7 @@ import { MOVEMENT_SETTINGS, verticalVelocity } from '../player/movement.js';
 import { Routine } from './schedule.js';
 import { avoidanceDirection } from './avoidance.js';
 import { isFallenIntoWell, isInWellHazard, safeExit } from './plazaSafety.js';
+import { lyingPose } from './bedtime.js';
 
 export const RESIDENT_WALK_SPEED = 2.2;
 export const ARRIVAL_DISTANCE = 0.35;
@@ -40,6 +41,9 @@ export class ResidentAgent {
     this.stuckFor = 0;
     this.bestDistance = Infinity;
     this.engagement = Engagement.FREE;
+    this.bed = null;
+    this.bedside = null;
+    this.bedToLieIn = null;
   }
 
   get presence() {
@@ -50,11 +54,29 @@ export class ResidentAgent {
     return this.route.length > 0;
   }
 
-  assign(activity, goal, route) {
+  assign(activity, goal, route, bed = null) {
     this.activity = activity;
     this.goal = goal;
     this.route = route;
+    this.bedToLieIn = bed;
     this.resetProgress();
+  }
+
+  lieIn(bed) {
+    const pose = lyingPose(bed);
+    this.bed = bed;
+    this.bedside = this.goal;
+    this.bedToLieIn = null;
+    this.route = [];
+    this.position = { ...pose.position };
+    this.velocity = { x: 0, y: 0, z: 0 };
+    this.yaw = pose.yaw;
+  }
+
+  getUp(groundAt) {
+    if (this.bed === null) return;
+    this.bed = null;
+    this.placeAt(this.bedside, groundAt);
   }
 
   resetProgress() {
@@ -73,6 +95,11 @@ export class ResidentAgent {
   }
 
   step(dt, collider, groundAt, neighbours = []) {
+    if (this.bed !== null) return;
+    if (this.bedToLieIn !== null && this.route.length === 0) {
+      this.lieIn(this.bedToLieIn);
+      return;
+    }
     if (isFallenIntoWell(this.plan, this.position)) this.placeAt(safeExit(this.plan, this.position), groundAt);
     const waypoint = this.engagement === Engagement.TALKING ? undefined : this.route[0];
     if (waypoint !== undefined) this.steer(dt, waypoint, groundAt, neighbours);

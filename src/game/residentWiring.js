@@ -5,8 +5,9 @@ import { ResidentSimulation } from '../npc/residentSimulation.js';
 import { ResidentsView } from '../render/residentsView.js';
 import { ResidentLabel } from '../hud/residentLabel.js';
 import { ResidentsSession } from './residentsSession.js';
+import { isBedIntact } from '../settlement/residentBeds.js';
 
-export function createResidentsSession({ scene, world, builder, document, requireElement }) {
+export function createResidentsSession({ scene, world, builder, bedOwnership, document, requireElement }) {
   const groundAt = (x, z) => {
     const surface = world.findSurfaceY(Math.floor(x), Math.floor(z));
     return surface === null ? null : surface + 1;
@@ -16,6 +17,7 @@ export function createResidentsSession({ scene, world, builder, document, requir
     collider: new VoxelCollider(createCollisionQuery(world), createShapeQuery(world)),
     groundAt,
     isLoaded: (x, z) => world.getChunk(chunkCoordinate(x), chunkCoordinate(z)) !== null,
+    isBedUsable: (bed) => !bedOwnership.owns(bed.foot) && isBedIntact((x, y, z) => world.getBlock(x, y, z), bed),
   });
   return new ResidentsSession({
     simulation,

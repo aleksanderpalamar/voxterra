@@ -154,7 +154,7 @@ async function buildGame(context, startScreen) {
   });
   const { characterSession } = characterComponents;
   const town = createTownSession({ memory: social, clock, builder: inspector.settlements, characterSession, inventory, player, document, requireElement, createIcon: createItemIcon, roll: characterSession.roll });
-  const residents = createResidentsSession({ scene: context.scene, world, builder: inspector.settlements, document, requireElement });
+  const residents = createResidentsSession({ scene: context.scene, world, builder: inspector.settlements, bedOwnership, document, requireElement });
   const sleep = createSleepSession({ clock, world, bedRules, characterSession, inventory, residents });
   const effects = new EffectDirector();
   const { combat } = createCombatComponents({ window, requireElement, world, inventory, characterSession, onSwing: (style) => characterView.swing(style), onVisual: (event) => effects.emit(event), random: Math.random });

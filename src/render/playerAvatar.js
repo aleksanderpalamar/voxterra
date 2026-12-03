@@ -5,6 +5,8 @@ import { muzzleOf } from './muzzle.js';
 
 const HELD_ITEM_OFFSET = Object.freeze([0, HAND_Y - 0.1, -0.2]);
 const HELD_ITEM_TURN = Math.PI / 2;
+const LYING_TILT = Math.PI / 2;
+const STANDING_TILT = 0;
 
 function createJoints(figure) {
   return new Map(Object.values(Joint).map((joint) => {
@@ -61,7 +63,7 @@ export class PlayerAvatar {
     if (!visible) return;
     const { x, y, z } = player.position;
     this.body.position.set(x, y, z);
-    this.body.rotation.y = player.yaw;
+    this.body.rotation.set(player.lying ? LYING_TILT : STANDING_TILT, player.yaw, 0, 'YXZ');
     this.joints.get(Joint.HEAD).rotation.set(player.pitch, 0, 0);
     this.joints.get(Joint.LEFT_LEG).rotation.set(pose.leftLeg, 0, 0);
     this.joints.get(Joint.RIGHT_LEG).rotation.set(pose.rightLeg, 0, 0);

@@ -110,3 +110,41 @@ test('cercado sem passagem, o morador espera em vez de empurrar', () => {
   assert.ok(Math.abs(agent.position.x - 2.5) < 0.05, 'ficou parado');
   assert.equal(agent.walking, true, 'continua com a rota');
 });
+
+const BED = Object.freeze({ foot: { x: 6, y: GROUND, z: 2 }, head: { x: 6, y: GROUND, z: 1 }, facing: 'north' });
+const BEDSIDE = Object.freeze({ x: 7.5, y: GROUND, z: 2.5, building: null });
+
+test('casa → cama → sono: o morador vai até o lado da cama, deita e fica imóvel', () => {
+  const { agent, collider, groundAt } = setup();
+  agent.assign(Routine.SLEEP, BEDSIDE, [BEDSIDE], BED);
+  assert.equal(agent.presence, Presence.VISIBLE, 'a caminho da cama');
+  run(agent, collider, groundAt, 4);
+  assert.equal(agent.bed, BED);
+  assert.equal(agent.presence, Presence.ASLEEP, 'para a simulação ele dorme');
+  const lying = { ...agent.position };
+  run(agent, collider, groundAt, 3);
+  assert.deepEqual(agent.position, lying, 'não cai nem anda dormindo');
+  assert.ok(lying.y > GROUND + 0.5, 'deitado sobre o colchão');
+});
+
+test('ao acordar, ele levanta no ponto livre ao lado da cama e volta à rotina', () => {
+  const { agent, collider, groundAt } = setup();
+  agent.assign(Routine.SLEEP, BEDSIDE, [], BED);
+  run(agent, collider, groundAt, 0.1);
+  assert.equal(agent.bed, BED);
+  agent.getUp(groundAt);
+  assert.equal(agent.bed, null);
+  assert.deepEqual({ x: agent.position.x, y: agent.position.y, z: agent.position.z }, { x: 7.5, y: GROUND, z: 2.5 });
+  agent.assign(Routine.WORK, { x: 12.5, z: 2.5 }, [{ x: 12.5, z: 2.5 }]);
+  assert.equal(agent.presence, Presence.VISIBLE);
+  run(agent, collider, groundAt, 4);
+  assert.ok(agent.position.x > 12);
+});
+
+test('se a rota muda antes de chegar (cama sumiu), ele não deita em lugar nenhum', () => {
+  const { agent, collider, groundAt } = setup();
+  agent.assign(Routine.SLEEP, BEDSIDE, [BEDSIDE], BED);
+  agent.assign(Routine.SLEEP, { x: 3.5, y: GROUND, z: 2.5 }, [{ x: 3.5, z: 2.5 }]);
+  run(agent, collider, groundAt, 3);
+  assert.equal(agent.bed, null);
+});

@@ -1,4 +1,4 @@
-import { BedPart, bedAnchor, bedPartOf } from '../world/beds.js';
+import { BedPart, bedAnchor, bedBlock, bedPartOf } from '../world/beds.js';
 import { buildingContaining } from './buildingLookup.js';
 import { furnitureOf } from './furniture.js';
 
@@ -20,4 +20,9 @@ export function isResidentBed(plans, anchor, facing) {
   const found = buildingContaining(plans, anchor.x, anchor.z);
   if (found === null) return false;
   return residentBedsOf(found.building).some((bed) => samePosition(bed.foot, anchor) && bed.facing === facing);
+}
+
+export function isBedIntact(getBlock, { head, foot, facing }) {
+  return getBlock(head.x, head.y, head.z) === bedBlock(BedPart.HEAD, facing)
+    && getBlock(foot.x, foot.y, foot.z) === bedBlock(BedPart.FOOT, facing);
 }

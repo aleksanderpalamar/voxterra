@@ -1,7 +1,7 @@
 import { residentLook } from '../appearance/professionOutfits.js';
 import { avatarBlueprint } from '../appearance/avatarBlueprint.js';
 import { Grip, WalkCycle } from '../animation/walkCycle.js';
-import { Presence } from '../npc/residentAgent.js';
+import { STILL_POSE, residentFigure } from './residentFigure.js';
 import { PlayerAvatar } from './playerAvatar.js';
 
 const LOOK_AHEAD_PITCH = 0;
@@ -33,11 +33,12 @@ export class ResidentsView {
     agents.forEach((agent) => {
       const figure = this.figures.get(agent.id);
       if (figure === undefined) return;
-      figure.walk.advance(dt, horizontalDistance(figure.last, agent.position));
+      const { visible, lying } = residentFigure(agent);
+      figure.walk.advance(dt, lying ? 0 : horizontalDistance(figure.last, agent.position));
       figure.last = { ...agent.position };
-      const pose = figure.walk.pose(Grip.EMPTY);
-      const pose3d = { position: agent.position, yaw: agent.yaw, pitch: LOOK_AHEAD_PITCH };
-      figure.avatar.update(pose3d, agent.presence === Presence.VISIBLE, pose);
+      const pose = lying ? STILL_POSE : figure.walk.pose(Grip.EMPTY);
+      const pose3d = { position: agent.position, yaw: agent.yaw, pitch: LOOK_AHEAD_PITCH, lying };
+      figure.avatar.update(pose3d, visible, pose);
     });
   }
 }
