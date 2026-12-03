@@ -67,3 +67,12 @@ test('os animais do jogador aparecem quando ele está por perto e não atravessa
   for (let t = 0; t < 0.5; t += 0.05) sim.update(0.05, far, [player]);
   assert.ok(Math.hypot(sheep.position.x - player.position.x, sheep.position.z - player.position.z) >= (0.6 + sheep.body.width) / 2 - 1e-3);
 });
+
+test('um animal não nasce dentro de um bloco sólido', () => {
+  const owned = new OwnedAnimals();
+  owned.adopt(Species.COW, { x: 7000.5, y: 40, z: 7000.5 });
+  const sim = simulation(owned);
+  sim.collider = new VoxelCollider((x, y) => y < 41);
+  sim.update(0.05, { x: 7000, z: 7000 });
+  assert.equal(sim.active.length, 0);
+});

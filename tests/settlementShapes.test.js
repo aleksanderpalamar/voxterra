@@ -119,3 +119,11 @@ test('o posto de guarda é uma torre mais alta que as casas', () => {
   assert.ok(buildingTop(post) > buildingTop(house));
   assert.ok(post.width <= 5 && post.depth <= 5);
 });
+
+test('todo povoado tem um curral com animais; sem pastores, ele entra por último para não mexer nas casas', () => {
+  const roster = buildingRoster({ population: 8, activities: [Activity.FARMING] });
+  assert.equal(roster.at(-1).kind, BuildingKind.PEN);
+  assert.equal(roster.filter((entry) => entry.kind === BuildingKind.PEN).length, 1);
+  const herders = buildingRoster({ population: 8, activities: [Activity.HERDING] });
+  assert.equal(herders.filter((entry) => entry.kind === BuildingKind.PEN).length, 1);
+});

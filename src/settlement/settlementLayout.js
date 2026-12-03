@@ -65,6 +65,7 @@ export function buildingRoster(settlement) {
   if (settlement.population >= PRIEST_POPULATION) roster.push({ kind: BuildingKind.SHRINE, household: null });
   roster.push({ kind: BuildingKind.GUARD_POST, household: null }, ...workplaces(settlement.activities));
   for (let household = 1; household < households; household += 1) roster.push({ kind: BuildingKind.HOUSE, household });
+  if (!roster.some((entry) => entry.kind === BuildingKind.PEN)) roster.push({ kind: BuildingKind.PEN, household: null });
   return roster;
 }
 

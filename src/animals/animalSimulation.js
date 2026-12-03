@@ -61,6 +61,7 @@ export class AnimalSimulation {
   spawn(animal) {
     if (this.agents.has(animal.id) || !this.isLoaded(animal.spawn.x, animal.spawn.z)) return;
     const agent = new AnimalAgent(animal);
+    if (this.collider.collides(agent.position, agent.body)) return;
     this.agents.set(animal.id, agent);
     this.listeners.added.forEach((listener) => listener(agent));
   }
