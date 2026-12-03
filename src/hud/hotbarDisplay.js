@@ -13,6 +13,7 @@ const NOTICE_TEXTS = Object.freeze({
   [InventoryNotice.ITEMS_DROPPED]: 'Seus pertences ficaram onde você caiu',
   [InventoryNotice.ITEMS_RECOVERED]: 'Pertences recuperados',
   [InventoryNotice.CHEST_OWNED]: 'Este baú pertence aos moradores',
+  [InventoryNotice.BED_OWNED]: 'Esta cama é de um morador · pague hospedagem para dormir aqui',
   [InventoryNotice.ANIMAL_RESTING]: 'Este animal ainda não tem nada para dar',
   [InventoryNotice.ANIMAL_RELEASED]: 'O animal agora vive aqui',
 });

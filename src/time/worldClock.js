@@ -39,6 +39,10 @@ export class WorldClock {
     if (dt > 0) this.elapsed += dt;
   }
 
+  skipTo(elapsed) {
+    if (elapsed > this.elapsed) this.elapsed = elapsed;
+  }
+
   get hour() {
     return (this.elapsed / SECONDS_PER_HOUR) % HOURS_PER_DAY;
   }

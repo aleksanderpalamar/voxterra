@@ -42,6 +42,7 @@ export class Game {
     this.chests = dependencies.chests;
     this.animals = dependencies.animals;
     this.beds = dependencies.beds;
+    this.sleep = dependencies.sleep;
     this.screen = null;
     this.state = GameState.LOADING;
   }
@@ -173,6 +174,7 @@ export class Game {
     const intent = this.currentIntent();
     if (this.isInWorld()) {
       this.characterSession.update(dt, { moving: isMoving(intent) });
+      this.sleep.update();
       this.combat.update(dt);
       this.autosave.update(dt);
       this.leafDecay.update(dt);

@@ -9,7 +9,7 @@ function useSpeciesAbility({ characterSession, combat, keyboard, viewer }) {
   characterSession.triggerRush();
 }
 
-function talk({ characterSession, residents, town, animals, chests, targeting, openScreen }) {
+function talk({ characterSession, residents, town, animals, chests, sleep, targeting, openScreen }) {
   if (!characterSession.canAct()) return;
   const conversation = town.conversationWith(residents.lookedAtNow());
   if (conversation !== null) {
@@ -18,7 +18,11 @@ function talk({ characterSession, residents, town, animals, chests, targeting, o
   }
   if (animals.tendLookedAt()) return;
   const chest = chests.screenFor(targeting.current);
-  if (chest !== null) openScreen(chest);
+  if (chest !== null) {
+    openScreen(chest);
+    return;
+  }
+  sleep.tryBed(targeting.current);
 }
 
 export function createKeyActions(game) {

@@ -129,3 +129,16 @@ test('a ronda passa pelo posto de guarda', () => {
   const stops = Array.from({ length: 48 }, (_, slot) => whereabouts(plan, guard, slot / 2)).filter((spot) => spot.activity === Routine.PATROL);
   assert.ok(stops.some((spot) => buildingAt(plan, spot.point.x, spot.point.z) === post));
 });
+
+test('depois de o tempo saltar (sono), os moradores já estão onde a nova hora manda', () => {
+  const sim = simulation();
+  const center = village.position;
+  sim.update(1, center, 22);
+  sim.relocate(9);
+  sim.active.forEach((agent) => {
+    const { activity, point } = whereabouts(agent.plan, agent.npc, 9);
+    assert.equal(agent.activity, activity);
+    assert.equal(agent.walking, false, agent.id);
+    assert.ok(Math.hypot(agent.position.x - point.x, agent.position.z - point.z) < 1e-6, agent.id);
+  });
+});

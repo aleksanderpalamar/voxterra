@@ -111,6 +111,11 @@ export class CharacterSession {
     this.publish();
   }
 
+  isResting() {
+    const rest = this.survival?.rest;
+    return rest !== undefined && rest.active !== null;
+  }
+
   startRest(kind) {
     if (this.survival === null) return false;
     const started = this.survival.startRest(kind);

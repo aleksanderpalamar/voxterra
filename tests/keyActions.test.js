@@ -57,6 +57,7 @@ test('E abre a conversa com o morador mirado; sem morador, abre o baú mirado; s
     town: { conversationWith: (agent) => (agent === null ? null : `talk:${agent}`) },
     chests: { screenFor: (target) => (target === null ? null : `open:${target}`) },
     animals: { tendLookedAt: () => false },
+    sleep: { tryBed: () => false },
     targeting: { get current() { return block; } },
     openScreen: (screen) => opened.push(screen),
   });
@@ -83,4 +84,20 @@ test('E recolhe do animal mirado antes de olhar para o baú atrás dele', () => 
   actions[KeyBinding.TALK]();
   assert.equal(tended, 1);
   assert.deepEqual(opened, []);
+});
+
+test('E numa cama tenta dormir quando não há morador, animal nem baú na mira', () => {
+  const beds = [];
+  const actions = createKeyActions({
+    characterSession: { canAct: () => true },
+    residents: { lookedAtNow: () => null },
+    town: { conversationWith: () => null },
+    chests: { screenFor: () => null },
+    animals: { tendLookedAt: () => false },
+    sleep: { tryBed: (target) => beds.push(target) },
+    targeting: { current: 'bed' },
+    openScreen: () => {},
+  });
+  actions[KeyBinding.TALK]();
+  assert.deepEqual(beds, ['bed']);
 });

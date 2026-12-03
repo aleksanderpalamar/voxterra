@@ -31,7 +31,7 @@ import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
 import { WorldClock } from './src/time/worldClock.js';
 import { createResidentsSession } from './src/game/residentWiring.js';
-import { createSocialMemory, createTownSession, restShelter } from './src/game/townWiring.js';
+import { createSleepSession, createSocialMemory, createTownSession, restShelter } from './src/game/townWiring.js';
 import { createChestSession } from './src/game/chestWiring.js';
 import { createAnimalsSession } from './src/game/animalWiring.js';
 import { BedSession } from './src/game/bedSession.js';
@@ -149,6 +149,8 @@ async function buildGame(context, startScreen) {
   });
   const { characterSession } = characterComponents;
   const town = createTownSession({ memory: social, clock, builder: inspector.settlements, characterSession, inventory, player, document, requireElement, createIcon: createItemIcon, roll: characterSession.roll });
+  const residents = createResidentsSession({ scene: context.scene, world, builder: inspector.settlements, document, requireElement });
+  const sleep = createSleepSession({ memory: social, clock, builder: inspector.settlements, world, characterSession, inventory, residents });
   const effects = new EffectDirector();
   const { combat } = createCombatComponents({ window, requireElement, world, inventory, characterSession, onSwing: (style) => characterView.swing(style), onVisual: (event) => effects.emit(event), random: Math.random });
   const projectilesView = new ProjectilesView(context.scene);
@@ -169,7 +171,8 @@ async function buildGame(context, startScreen) {
     combat,
     leafDecay: new LeafDecay({ world }),
     clock,
-    residents: createResidentsSession({ scene: context.scene, world, builder: inspector.settlements, document, requireElement }),
+    residents,
+    sleep,
     town,
     beds: new BedSession({ inventory, world }),
     animals: createAnimalsSession({ scene: context.scene, world, builder: inspector.settlements, saved, autosave, inventory, clock }),

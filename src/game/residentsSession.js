@@ -29,6 +29,10 @@ export class ResidentsSession {
     this.simulation.update(dt, player.position, hour, [presenceOf(player)]);
   }
 
+  relocate(hour) {
+    this.simulation.relocate(hour);
+  }
+
   visibleAgents() {
     return this.simulation.active.filter((agent) => agent.presence === Presence.VISIBLE);
   }

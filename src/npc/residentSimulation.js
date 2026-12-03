@@ -93,6 +93,14 @@ export class ResidentSimulation {
     this.listeners.added.forEach((listener) => listener(agent));
   }
 
+  relocate(hour) {
+    this.agents.forEach((agent) => {
+      const { activity, point } = whereabouts(agent.plan, agent.npc, hour);
+      agent.placeAt(point, this.groundAt);
+      agent.assign(activity, point, []);
+    });
+  }
+
   think(agent, hour) {
     const next = whereabouts(agent.plan, agent.npc, hour);
     const sameGoal = agent.goal !== null && agent.goal.x === next.point.x && agent.goal.z === next.point.z;
