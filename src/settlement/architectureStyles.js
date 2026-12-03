@@ -5,19 +5,34 @@ export const RoofShape = Object.freeze({
   PYRAMID: 'pyramid',
   FLAT: 'flat',
   TENT: 'tent',
+  NONE: 'none',
 });
 
 export const BuildingKind = Object.freeze({
   HALL: 'hall',
   SHRINE: 'shrine',
   HOUSE: 'house',
+  WORKSHOP: 'workshop',
+  BARN: 'barn',
+  PEN: 'pen',
+  SHOP: 'shop',
+  SHED: 'shed',
+  GUARD_POST: 'guard-post',
 });
 
 const DEFAULT_SIZES = Object.freeze({
   [BuildingKind.HALL]: Object.freeze([9, 7]),
   [BuildingKind.SHRINE]: Object.freeze([5, 5]),
   [BuildingKind.HOUSE]: Object.freeze([5, 5]),
+  [BuildingKind.WORKSHOP]: Object.freeze([7, 5]),
+  [BuildingKind.BARN]: Object.freeze([7, 7]),
+  [BuildingKind.PEN]: Object.freeze([9, 7]),
+  [BuildingKind.SHOP]: Object.freeze([5, 5]),
+  [BuildingKind.SHED]: Object.freeze([5, 5]),
+  [BuildingKind.GUARD_POST]: Object.freeze([3, 3]),
 });
+
+const TOWER_EXTRA_HEIGHT = 3;
 
 function style(values) {
   return Object.freeze({
@@ -27,8 +42,8 @@ function style(values) {
     keepTerrainAbove: false,
     foundation: BlockType.DIRT,
     path: BlockType.DIRT,
-    sizes: DEFAULT_SIZES,
     ...values,
+    sizes: Object.freeze({ ...DEFAULT_SIZES, ...values.sizes }),
   });
 }
 
@@ -64,3 +79,18 @@ export const ARCHITECTURE_STYLES = Object.freeze({
     foundation: BlockType.SAND, path: BlockType.SAND,
   }),
 });
+
+const KIND_FORMS = Object.freeze({
+  [BuildingKind.PEN]: (style) => ({
+    wall: style.corner, floor: BlockType.GRASS, foundation: BlockType.DIRT, roofShape: RoofShape.NONE,
+    wallHeight: 1, raise: 0, keepTerrainAbove: false,
+  }),
+  [BuildingKind.GUARD_POST]: (style) => ({
+    wallHeight: style.wallHeight + TOWER_EXTRA_HEIGHT, roofShape: style.roofShape === RoofShape.TENT ? RoofShape.TENT : RoofShape.FLAT,
+  }),
+});
+
+export function styleFor(style, kind) {
+  const form = KIND_FORMS[kind];
+  return form === undefined ? style : Object.freeze({ ...style, ...form(style) });
+}

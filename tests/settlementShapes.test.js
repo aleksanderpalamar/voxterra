@@ -2,12 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Architecture } from '../src/society/cultures.js';
 import { BlockType } from '../src/world/blockTypes.js';
-import { ARCHITECTURE_STYLES, BuildingKind } from '../src/settlement/architectureStyles.js';
+import { ARCHITECTURE_STYLES, BuildingKind, styleFor } from '../src/settlement/architectureStyles.js';
+import { Activity } from '../src/society/economy.js';
 import { Side, buildingBlockAt, buildingTop, doorCell, roofLayers, wellBlockAt } from '../src/settlement/buildingShape.js';
 import { buildingRoster } from '../src/settlement/settlementLayout.js';
 
 function building(architecture, door = Side.SOUTH, kind = BuildingKind.HOUSE) {
-  const style = ARCHITECTURE_STYLES[architecture];
+  const style = styleFor(ARCHITECTURE_STYLES[architecture], kind);
   const [width, depth] = style.sizes[kind];
   return { kind, style, width, depth, door, minX: 0, minZ: 0, padY: 30 };
 }
@@ -72,10 +73,49 @@ test('o poço tem água cercada por pedra', () => {
   assert.equal(wellBlockAt(1, 1, 1), BlockType.AIR);
 });
 
-test('cada família tem uma casa; o líder mora no salão e há santuário com sacerdote', () => {
-  const roster = buildingRoster({ population: 13 });
+test('cada família de dois tem uma casa; o líder mora no salão e há santuário com sacerdote', () => {
+  const roster = buildingRoster({ population: 13, activities: [] });
   assert.equal(roster[0].kind, BuildingKind.HALL);
   assert.equal(roster.filter((entry) => entry.kind === BuildingKind.SHRINE).length, 1);
-  assert.equal(roster.filter((entry) => entry.kind === BuildingKind.HOUSE).length, 4);
-  assert.equal(buildingRoster({ population: 8 }).some((entry) => entry.kind === BuildingKind.SHRINE), false);
+  assert.equal(roster.filter((entry) => entry.kind === BuildingKind.HOUSE).length, 6);
+  assert.equal(buildingRoster({ population: 8, activities: [] }).some((entry) => entry.kind === BuildingKind.SHRINE), false);
+});
+
+test('cada ofício do povoado ganha seu lugar de trabalho, e há um posto de guarda', () => {
+  const roster = buildingRoster({ population: 13, activities: [Activity.FARMING, Activity.HERDING, Activity.CRAFTING, Activity.TRADE, Activity.FISHING] });
+  const work = roster.filter((entry) => entry.activity !== undefined).map(({ kind, activity }) => [activity, kind]);
+  assert.deepEqual(work, [
+    [Activity.FARMING, BuildingKind.BARN],
+    [Activity.HERDING, BuildingKind.PEN],
+    [Activity.CRAFTING, BuildingKind.WORKSHOP],
+    [Activity.TRADE, BuildingKind.SHOP],
+    [Activity.FISHING, BuildingKind.SHED],
+  ]);
+  assert.equal(roster.filter((entry) => entry.kind === BuildingKind.GUARD_POST).length, 1);
+  assert.ok(roster.findIndex((entry) => entry.kind === BuildingKind.HOUSE) > roster.findIndex((entry) => entry.kind === BuildingKind.SHED));
+});
+
+test('o curral é uma cerca baixa a céu aberto, com chão de grama e uma porteira', () => {
+  const pen = building(Architecture.TIMBER_HOUSES, Side.SOUTH, BuildingKind.PEN);
+  const middle = Math.floor(pen.width / 2);
+  assert.equal(buildingBlockAt(pen, 1, 0, 1), BlockType.GRASS);
+  assert.equal(buildingBlockAt(pen, 0, 1, 0), BlockType.OAK_WOOD, 'cerca');
+  assert.equal(buildingBlockAt(pen, 1, 1, 0), BlockType.OAK_WOOD, 'cerca');
+  assert.equal(buildingBlockAt(pen, 0, 2, 0), BlockType.AIR, 'só um bloco de altura');
+  assert.equal(buildingBlockAt(pen, middle, 1, pen.depth - 1), BlockType.AIR, 'porteira');
+  assert.equal(buildingBlockAt(pen, 2, 3, 2), BlockType.AIR, 'sem telhado');
+});
+
+test('o curral fica no chão e a céu aberto mesmo nas palafitas e nos salões escavados', () => {
+  const stiltPen = building(Architecture.STILT_HOUSES, Side.SOUTH, BuildingKind.PEN);
+  assert.equal(buildingBlockAt(stiltPen, 1, 0, 1), BlockType.GRASS);
+  const carvedPen = building(Architecture.CARVED_HALLS, Side.SOUTH, BuildingKind.PEN);
+  assert.equal(buildingBlockAt(carvedPen, 2, 3, 2), BlockType.AIR);
+});
+
+test('o posto de guarda é uma torre mais alta que as casas', () => {
+  const post = building(Architecture.TIMBER_HOUSES, Side.SOUTH, BuildingKind.GUARD_POST);
+  const house = building(Architecture.TIMBER_HOUSES);
+  assert.ok(buildingTop(post) > buildingTop(house));
+  assert.ok(post.width <= 5 && post.depth <= 5);
 });

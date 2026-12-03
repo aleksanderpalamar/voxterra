@@ -51,6 +51,7 @@ function isWindow(building, lx, lz) {
 }
 
 export function roofLayers({ width, depth, style }) {
+  if (style.roofShape === RoofShape.NONE) return 0;
   if (style.roofShape === RoofShape.FLAT) return 1;
   return Math.ceil(Math.min(width, depth) / 2);
 }

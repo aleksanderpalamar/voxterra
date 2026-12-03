@@ -1,5 +1,5 @@
 import { BuildingKind } from '../settlement/architectureStyles.js';
-import { Profession } from '../society/professions.js';
+import { PROFESSIONS, Profession } from '../society/professions.js';
 import { hashText } from '../society/seeding.js';
 import { Place } from './schedule.js';
 
@@ -40,6 +40,16 @@ function shrineOf(plan) {
   return plan.buildings.find((building) => building.kind === BuildingKind.SHRINE) ?? null;
 }
 
+function workplaceBuildingOf(plan, npc) {
+  const { activity } = PROFESSIONS[npc.profession];
+  if (activity === null) return null;
+  return plan.buildings.find((building) => building.activity === activity) ?? null;
+}
+
+function guardPostOf(plan) {
+  return plan.buildings.find((building) => building.kind === BuildingKind.GUARD_POST) ?? null;
+}
+
 function insideAnyBuilding(plan, x, z) {
   return plan.buildings.some((b) => x >= b.minX - BUILDING_MARGIN && z >= b.minZ - BUILDING_MARGIN
     && x < b.minX + b.width + BUILDING_MARGIN && z < b.minZ + b.depth + BUILDING_MARGIN);
@@ -76,7 +86,11 @@ function perimeterPoint(plan, npc, hour) {
   const { minX, minZ, maxX, maxZ } = plan.bounds;
   const corners = [[minX, minZ], [maxX, minZ], [maxX, maxZ], [minX, maxZ]]
     .map(([x, z]) => [x + Math.sign(x - minX - 0.5) * PERIMETER_MARGIN, z + Math.sign(z - minZ - 0.5) * PERIMETER_MARGIN]);
-  const [x, z] = corners[(Math.floor(hour * SLOTS_PER_HOUR) + npc.index) % corners.length];
+  const post = guardPostOf(plan);
+  const stops = post === null ? corners.length : corners.length + 1;
+  const stop = (Math.floor(hour * SLOTS_PER_HOUR) + npc.index) % stops;
+  if (stop === corners.length) return indoorPoint(post, 0);
+  const [x, z] = corners[stop];
   return outdoorPoint(x, z);
 }
 
@@ -85,6 +99,8 @@ function workplacePoint(plan, npc, hour) {
     const shrine = shrineOf(plan);
     if (shrine !== null) return indoorPoint(shrine, npc.index);
   }
+  const workplace = workplaceBuildingOf(plan, npc);
+  if (workplace !== null) return indoorPoint(workplace, npc.index);
   if (npc.profession === Profession.MERCHANT) return plazaPoint(plan, npc, Math.floor(hour / 6) * 6);
   return fieldPoint(plan, npc, hour);
 }

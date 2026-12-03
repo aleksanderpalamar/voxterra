@@ -9,7 +9,7 @@ import { rollPersonality } from './personality.js';
 import { PROFESSIONS, professionAt } from './professions.js';
 import { Salt, pickOne, pickWeighted, seededRandom } from './seeding.js';
 
-export const HOUSEHOLD_SIZE = 3;
+export const HOUSEHOLD_SIZE = 2;
 
 export function npcId(settlementId, index) {
   return `${settlementId}:${index}`;

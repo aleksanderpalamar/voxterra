@@ -5,7 +5,8 @@ import { chunkCoordinate } from '../src/world/chunkLayout.js';
 import { isSolidBlock } from '../src/world/blockTypes.js';
 import { VoxelCollider } from '../src/physics/voxelCollider.js';
 import { DETAIL_RADIUS, MAX_ACTIVE_RESIDENTS, RELEASE_RADIUS, ResidentSimulation, whereabouts } from '../src/npc/residentSimulation.js';
-import { Routine } from '../src/npc/schedule.js';
+import { Routine, personalShift } from '../src/npc/schedule.js';
+import { PROFESSIONS } from '../src/society/professions.js';
 import { buildingAt } from '../src/npc/routes.js';
 
 const SEED = 12345;
@@ -107,4 +108,24 @@ test('moradores não se atravessam nem atravessam o jogador', () => {
   assert.equal(overlapping(first, second), false);
   assert.equal(overlapping(first, player), false);
   assert.equal(overlapping(second, player), false);
+});
+
+test('de dia, cada trabalhador está no prédio do seu ofício, quando o povoado tem um', () => {
+  const workplaceOf = (npc) => plan.buildings.find((building) => building.activity !== undefined && building.activity === PROFESSIONS[npc.profession].activity);
+  const workers = residents.filter((npc) => workplaceOf(npc) !== undefined);
+  assert.ok(workers.length > 0);
+  workers.forEach((npc) => {
+    const hour = 9.5 + personalShift(npc);
+    const spot = whereabouts(plan, npc, hour);
+    assert.equal(spot.activity, Routine.WORK);
+    assert.equal(buildingAt(plan, spot.point.x, spot.point.z), workplaceOf(npc), npc.id);
+  });
+});
+
+test('a ronda passa pelo posto de guarda', () => {
+  const guard = residents.find((npc) => npc.profession === 'guard');
+  const post = plan.buildings.find((building) => building.kind === 'guard-post');
+  assert.ok(post !== undefined);
+  const stops = Array.from({ length: 48 }, (_, slot) => whereabouts(plan, guard, slot / 2)).filter((spot) => spot.activity === Routine.PATROL);
+  assert.ok(stops.some((spot) => buildingAt(plan, spot.point.x, spot.point.z) === post));
 });

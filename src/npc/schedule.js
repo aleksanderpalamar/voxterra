@@ -48,7 +48,7 @@ const NIGHT_WATCH = Object.freeze([
   block(18, 24, Routine.PATROL, Place.PERIMETER),
 ]);
 
-const HOME_WORKERS = new Set([Profession.ARTISAN, Profession.LEADER]);
+const HOME_WORKERS = new Set([Profession.LEADER]);
 
 export const Shift = Object.freeze({
   DAY: 'day',

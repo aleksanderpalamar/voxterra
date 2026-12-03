@@ -3,7 +3,8 @@ import { SEA_LEVEL } from '../world/terrainShape.js';
 import { HOUSEHOLD_SIZE } from '../society/npcIdentity.js';
 import { PRIEST_POPULATION } from '../society/professions.js';
 import { Salt, seededRandom } from '../society/seeding.js';
-import { ARCHITECTURE_STYLES, BuildingKind } from './architectureStyles.js';
+import { ARCHITECTURE_STYLES, BuildingKind, styleFor } from './architectureStyles.js';
+import { Activity } from '../society/economy.js';
 import { Side, buildingTop } from './buildingShape.js';
 import { entranceCells, pathCells } from './settlementPaths.js';
 
@@ -34,10 +35,27 @@ function doorFacing(dx, dz) {
   return dz > 0 ? Side.NORTH : Side.SOUTH;
 }
 
+const WORKPLACE_KINDS = Object.freeze({
+  [Activity.FARMING]: BuildingKind.BARN,
+  [Activity.HERDING]: BuildingKind.PEN,
+  [Activity.LOGGING]: BuildingKind.WORKSHOP,
+  [Activity.MINING]: BuildingKind.WORKSHOP,
+  [Activity.CRAFTING]: BuildingKind.WORKSHOP,
+  [Activity.TRADE]: BuildingKind.SHOP,
+  [Activity.FISHING]: BuildingKind.SHED,
+  [Activity.HUNTING]: BuildingKind.SHED,
+  [Activity.GATHERING]: BuildingKind.SHED,
+});
+
+function workplaces(activities) {
+  return activities.map((activity) => ({ kind: WORKPLACE_KINDS[activity], household: null, activity }));
+}
+
 export function buildingRoster(settlement) {
   const households = Math.ceil(settlement.population / HOUSEHOLD_SIZE);
   const roster = [{ kind: BuildingKind.HALL, household: 0 }];
   if (settlement.population >= PRIEST_POPULATION) roster.push({ kind: BuildingKind.SHRINE, household: null });
+  roster.push({ kind: BuildingKind.GUARD_POST, household: null }, ...workplaces(settlement.activities));
   for (let household = 1; household < households; household += 1) roster.push({ kind: BuildingKind.HOUSE, household });
   return roster;
 }
@@ -60,7 +78,8 @@ function settleOnTerrain(inspector, draft, worldHeight) {
   return Object.freeze({ ...draft, padY: center.surfaceY });
 }
 
-function draftAt(settlement, entry, slot, style) {
+function draftAt(settlement, entry, slot, baseStyle) {
+  const style = styleFor(baseStyle, entry.kind);
   const [width, depth] = style.sizes[entry.kind];
   const centerX = settlement.position.x + slot[0] * LOT_SPACING;
   const centerZ = settlement.position.z + slot[1] * LOT_SPACING;

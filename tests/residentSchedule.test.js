@@ -17,8 +17,8 @@ test('trabalhadores dormem à noite, trabalham de dia e se encontram na praça',
   assert.deepEqual({ ...activityAt(farmer, 23 + shift) }, { activity: Routine.SLEEP, place: Place.HOME });
 });
 
-test('artesãos e o líder trabalham em casa', () => {
-  assert.equal(activityAt(npc(Profession.ARTISAN), 10 + personalShift(npc(Profession.ARTISAN))).place, Place.HOME);
+test('o líder trabalha em casa; o artesão vai para a oficina', () => {
+  assert.equal(activityAt(npc(Profession.ARTISAN), 10 + personalShift(npc(Profession.ARTISAN))).place, Place.WORKPLACE);
   assert.equal(activityAt(npc(Profession.LEADER, 0), 10 + personalShift(npc(Profession.LEADER, 0))).place, Place.HOME);
 });
 
