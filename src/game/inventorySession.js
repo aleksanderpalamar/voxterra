@@ -30,6 +30,7 @@ export class InventorySession {
     this.onNotice = onNotice;
     this.listeners = [];
     this.aimListeners = [];
+    this.breakListeners = [];
     this.aimed = null;
     this.inventory = new Inventory();
     this.kit = CURRENT_KIT;
@@ -56,6 +57,10 @@ export class InventorySession {
     const item = this.hotbar.selectedItem;
     if (item === null || this.inventory.count(item) === 0) return null;
     return item;
+  }
+
+  onBlockBroken(listener) {
+    this.breakListeners.push(listener);
   }
 
   onAim(listener) {
@@ -87,6 +92,7 @@ export class InventorySession {
       return;
     }
     breakBlock(this.world, position);
+    this.breakListeners.forEach((listener) => listener(block, position));
     this.notifyChange();
   }
 

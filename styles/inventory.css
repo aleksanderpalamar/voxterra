@@ -118,3 +118,9 @@
   opacity: 1;
   filter: drop-shadow(0 0 6px #ffd27a);
 }
+
+.chest-heading {
+  margin: 16px 0 8px;
+  color: #b9dca6;
+  font-size: 14px;
+}

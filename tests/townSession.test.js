@@ -9,7 +9,8 @@ import { Engagement } from '../src/npc/residentAgent.js';
 import { Service } from '../src/trade/services.js';
 import { ScreenExit } from '../src/game/screenOverlay.js';
 import { KeyBinding } from '../src/input/keyBindings.js';
-import { createTownSession, lodgingShelter } from '../src/game/townWiring.js';
+import { createTownSession, restShelter } from '../src/game/townWiring.js';
+import { BlockType } from '../src/world/blockTypes.js';
 import { WorldClock } from '../src/time/worldClock.js';
 import { socialStats } from './socialFixtures.js';
 
@@ -79,7 +80,7 @@ test('Healing Word cura 2d4 + 2 e só uma vez por dia', () => {
 
 test('a hospedagem libera o descanso longo dentro do povoado por 24 horas', () => {
   const { town, agent, view, memory, clock } = setup(Profession.LEADER);
-  const shelter = lodgingShelter({ memory, clock, builder });
+  const shelter = restShelter({ memory, clock, builder, getBlock: () => BlockType.AIR });
   const inside = { x: settlement.position.x, z: settlement.position.z };
   assert.equal(shelter(inside), false);
   town.conversationWith(agent).open(() => {});
@@ -115,4 +116,12 @@ test('o painel de facções lista facções, relações e crônica; P volta ao j
   assert.match(model.factions[0].detail, /sede/);
   assert.equal(panel.key(KeyBinding.FACTIONS), ScreenExit.TO_GAME);
   assert.equal(panel.key(KeyBinding.ESCAPE), ScreenExit.TO_MENU);
+});
+
+test('a sua cama libera o descanso longo fora dos povoados, mas não dentro deles', () => {
+  const { memory, clock } = setup(Profession.LEADER);
+  const getBlock = (x, y, z) => (y === 30 ? BlockType.BED : BlockType.AIR);
+  const shelter = restShelter({ memory, clock, builder, getBlock });
+  assert.equal(shelter({ x: settlement.position.x + 500, y: 30, z: settlement.position.z }), true);
+  assert.equal(shelter({ x: settlement.position.x, y: 30, z: settlement.position.z }), false);
 });

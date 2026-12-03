@@ -39,6 +39,7 @@ export class Game {
     this.clock = dependencies.clock;
     this.residents = dependencies.residents;
     this.town = dependencies.town;
+    this.chests = dependencies.chests;
     this.screen = null;
     this.state = GameState.LOADING;
   }

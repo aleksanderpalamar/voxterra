@@ -125,7 +125,7 @@ test('descanso longo fora do acampamento é recusado com aviso; perto da fogueir
   const away = setup();
   away.session.activate(RANGER);
   assert.equal(away.session.startRest(RestKind.LONG), false);
-  assert.deepEqual(away.calls.vitals.at(-1).notes, ['O descanso longo exige um acampamento: fique perto de uma fogueira']);
+  assert.deepEqual(away.calls.vitals.at(-1).notes, ['O descanso longo exige um acampamento: fique perto de uma fogueira ou da sua cama']);
   const camp = setup({ atCamp: true });
   camp.session.activate(RANGER);
   assert.equal(camp.session.startRest(RestKind.LONG), true);

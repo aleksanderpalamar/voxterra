@@ -57,6 +57,6 @@ test('avisa quando o Dado de Vida está gasto e quando o descanso curto não vai
 
 test('recusa do descanso longo fora do acampamento vira aviso', () => {
   assert.deepEqual(describeVitals({ ...BASE, notice: RestRefusal.NO_CAMP }).notes, [
-    'O descanso longo exige um acampamento: fique perto de uma fogueira',
+    'O descanso longo exige um acampamento: fique perto de uma fogueira ou da sua cama',
   ]);
 });

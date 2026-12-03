@@ -5,4 +5,5 @@ export const InventoryNotice = Object.freeze({
   NOT_PLACEABLE: 'not-placeable',
   ITEMS_DROPPED: 'items-dropped',
   ITEMS_RECOVERED: 'items-recovered',
+  CHEST_OWNED: 'chest-owned',
 });

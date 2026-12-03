@@ -31,7 +31,8 @@ import { startGameLoop } from './src/game/gameLoop.js';
 import { createPlayer, createStreamer, createWorldView, startingPoint } from './src/game/worldSetup.js';
 import { WorldClock } from './src/time/worldClock.js';
 import { createResidentsSession } from './src/game/residentWiring.js';
-import { createSocialMemory, createTownSession, lodgingShelter } from './src/game/townWiring.js';
+import { createSocialMemory, createTownSession, restShelter } from './src/game/townWiring.js';
+import { createChestSession } from './src/game/chestWiring.js';
 import { createRespawner } from './src/game/respawner.js';
 import { createExecutor } from './src/workers/createExecutor.js';
 import { loadSavedWorld, openWorldStore } from './src/persistence/openWorldStore.js';
@@ -142,7 +143,7 @@ async function buildGame(context, startScreen) {
     player,
     inventory,
     respawn: createRespawner({ world, streamer, inspector, player }),
-    isSheltered: lodgingShelter({ memory: social, clock, builder: inspector.settlements }),
+    isSheltered: restShelter({ memory: social, clock, builder: inspector.settlements, getBlock: (x, y, z) => world.getBlock(x, y, z) }),
   });
   const { characterSession } = characterComponents;
   const town = createTownSession({ memory: social, clock, builder: inspector.settlements, characterSession, inventory, player, document, requireElement, createIcon: createItemIcon, roll: characterSession.roll });
@@ -168,6 +169,7 @@ async function buildGame(context, startScreen) {
     clock,
     residents: createResidentsSession({ scene: context.scene, world, builder: inspector.settlements, document, requireElement }),
     town,
+    chests: createChestSession({ saved, autosave, inventory, world, builder: inspector.settlements, document, requireElement, createIcon: createItemIcon }),
     targeting: new BlockTargeting(createTargetQuery(world)),
     ...createInput(context.canvas),
     ...createHudComponents({ document, requireElement, storage: localStorageOrUndefined(), tiles, inspector, world, inventory, clock }),

@@ -12,6 +12,7 @@ const NOTICE_TEXTS = Object.freeze({
   [InventoryNotice.NOT_PLACEABLE]: 'Esse item não pode ser colocado',
   [InventoryNotice.ITEMS_DROPPED]: 'Seus pertences ficaram onde você caiu',
   [InventoryNotice.ITEMS_RECOVERED]: 'Pertences recuperados',
+  [InventoryNotice.CHEST_OWNED]: 'Este baú pertence aos moradores',
 });
 
 function formatWeight(weight) {

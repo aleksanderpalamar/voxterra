@@ -4,6 +4,8 @@ import { BlockType } from '../src/world/blockTypes.js';
 import { ChunkGenerator } from '../src/world/chunkGenerator.js';
 import { CHUNK_SIZE, chunkCoordinate } from '../src/world/chunkLayout.js';
 import { Side, doorCell } from '../src/settlement/buildingShape.js';
+import { furnitureOf, isFurnished } from '../src/settlement/furniture.js';
+import { whereabouts } from '../src/npc/residentSimulation.js';
 import { SITE_CELL_SIZE, SITE_MARGIN, siteCells } from '../src/society/regions.js';
 
 const SEED = 12345;
@@ -92,4 +94,25 @@ test('o povoado sai igual em qualquer ordem de geração dos chunks', () => {
   forward.chunks.forEach((chunk, key) => assert.deepEqual(chunk.blocks, backward.chunks.get(key).blocks, key));
   assert.ok(forward.chunks.size >= 4);
   assert.equal(CHUNK_SIZE, 16);
+});
+
+test('as casas aparecem mobiliadas no mundo', () => {
+  const settlement = sample[0];
+  const plan = generator.settlements.plan(settlement);
+  const { getBlock } = chunkWorld(generator, plan.bounds);
+  const house = plan.buildings.find((building) => building.kind === 'house');
+  const floorY = house.padY + house.style.raise + 1;
+  const placed = furnitureOf(house).map(({ lx, lz }) => getBlock(house.minX + lx, floorY, house.minZ + lz));
+  assert.deepEqual(placed, furnitureOf(house).map(({ block }) => block));
+  assert.ok(placed.includes(BlockType.BED));
+});
+
+test('os moradores nunca têm um móvel como destino dentro de casa', () => {
+  const plan = generator.settlements.plan(sample[0]);
+  const residents = generator.settlements.atlas.residents(sample[0]);
+  residents.forEach((npc) => [2, 9.5, 14].forEach((hour) => {
+    const { point } = whereabouts(plan, npc, hour);
+    if (point.building === null) return;
+    assert.equal(isFurnished(point.building, Math.floor(point.x) - point.building.minX, Math.floor(point.z) - point.building.minZ), false, npc.id);
+  }));
 });

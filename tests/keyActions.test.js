@@ -47,17 +47,22 @@ test('R usa o sopro do Dragonborn (Shift+R em linha) e, sem sopro, a Adrenaline 
   assert.deepEqual(shapes, ['cone', 'line', 'rush']);
 });
 
-test('E abre a conversa com o morador mirado; sem morador, nada acontece', () => {
+test('E abre a conversa com o morador mirado; sem morador, abre o baú mirado; sem nenhum dos dois, nada acontece', () => {
   const opened = [];
   let aimed = 'agent';
+  let block = 'chest';
   const actions = createKeyActions({
     characterSession: { canAct: () => true },
     residents: { lookedAtNow: () => aimed },
     town: { conversationWith: (agent) => (agent === null ? null : `talk:${agent}`) },
+    chests: { screenFor: (target) => (target === null ? null : `open:${target}`) },
+    targeting: { get current() { return block; } },
     openScreen: (screen) => opened.push(screen),
   });
   actions[KeyBinding.TALK]();
   aimed = null;
   actions[KeyBinding.TALK]();
-  assert.deepEqual(opened, ['talk:agent']);
+  block = null;
+  actions[KeyBinding.TALK]();
+  assert.deepEqual(opened, ['talk:agent', 'open:chest']);
 });

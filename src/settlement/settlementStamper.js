@@ -4,6 +4,7 @@ import { SEA_LEVEL } from '../world/terrainShape.js';
 import { CLEARANCE_ABOVE, buildingBlockAt, buildingTop, wellBlockAt } from './buildingShape.js';
 import { WELL_SIZE } from './settlementLayout.js';
 import { doorstep } from './settlementPaths.js';
+import { furnitureOf } from './furniture.js';
 
 const WELL_DEPTH = 1;
 const ENTRANCE_HEADROOM = 3;
@@ -42,6 +43,7 @@ export class SettlementStamper {
 
   stamp(target, plan) {
     plan.buildings.forEach((building) => this.stampBuilding(target, building));
+    plan.buildings.forEach((building) => this.furnish(target, building));
     this.stampWell(target, plan);
     plan.entrances.forEach((cell) => this.carveEntrance(target, cell, plan.style.path));
     plan.paths.forEach(([x, z]) => this.pave(target, x, z, plan.style.path));
@@ -57,6 +59,16 @@ export class SettlementStamper {
       const lx = x - building.minX;
       const lz = z - building.minZ;
       stampVolume(target, x, z, building.padY, top, (y) => buildingBlockAt(building, lx, y - building.padY, lz));
+    });
+  }
+
+  furnish(target, building) {
+    const floorY = building.padY + building.style.raise + 1;
+    furnitureOf(building).forEach(({ lx, lz, block }) => {
+      const x = building.minX + lx;
+      const z = building.minZ + lz;
+      if (overlap(target, { minX: x, minZ: z, width: 1, depth: 1 }) === null) return;
+      target.setBlock(x, floorY, z, block);
     });
   }
 

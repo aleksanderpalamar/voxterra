@@ -1,6 +1,7 @@
 import { BuildingKind } from '../settlement/architectureStyles.js';
 import { PROFESSIONS, Profession } from '../society/professions.js';
 import { hashText } from '../society/seeding.js';
+import { isFurnished } from '../settlement/furniture.js';
 import { Place } from './schedule.js';
 
 const PLAZA_RADII = Object.freeze([3, 4, 5]);
@@ -11,7 +12,9 @@ const SLOTS_PER_HOUR = 2;
 
 function interiorCells(building) {
   const cells = [];
-  for (let lz = 1; lz < building.depth - 1; lz += 1) for (let lx = 1; lx < building.width - 1; lx += 1) cells.push([lx, lz]);
+  for (let lz = 1; lz < building.depth - 1; lz += 1) {
+    for (let lx = 1; lx < building.width - 1; lx += 1) if (!isFurnished(building, lx, lz)) cells.push([lx, lz]);
+  }
   return cells;
 }
 

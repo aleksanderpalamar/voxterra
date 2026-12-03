@@ -8,8 +8,9 @@ function emptySlots(count) {
 }
 
 export class Inventory {
-  constructor({ hasBag = false } = {}) {
+  constructor({ hasBag = false, slots = null } = {}) {
     this.hasBag = hasBag;
+    this.fixedCapacity = slots;
     this.slots = emptySlots(this.capacity);
   }
 
@@ -22,6 +23,7 @@ export class Inventory {
   }
 
   get capacity() {
+    if (this.fixedCapacity !== null) return this.fixedCapacity;
     return BASE_SLOTS + (this.hasBag ? BAG_SLOTS : 0);
   }
 

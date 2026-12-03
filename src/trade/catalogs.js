@@ -17,7 +17,7 @@ export const CATALOGS = Object.freeze({
   [Profession.FISHER]: wares(Item.SAND),
   [Profession.HUNTER]: wares(Item.ARROWS, Item.LONGBOW, Item.HIDE),
   [Profession.FORAGER]: wares(Item.OAK_LEAVES),
-  [Profession.ARTISAN]: wares(Item.CAMPFIRE, Item.PLANKS, Item.MUD_BRICK, Item.TRAINING_DUMMY),
+  [Profession.ARTISAN]: wares(Item.CAMPFIRE, Item.PLANKS, Item.MUD_BRICK, Item.TRAINING_DUMMY, Item.BED, Item.CHEST, Item.TABLE, Item.BENCH, Item.WORKBENCH),
   [Profession.MERCHANT]: wares(Item.BAG, Item.LONGSWORD, Item.BATTLEAXE, Item.ARCANE_STAFF, Item.DRUIDIC_STAFF, Item.ARROWS, Item.CAMPFIRE),
 });
 

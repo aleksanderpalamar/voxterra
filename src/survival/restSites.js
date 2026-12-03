@@ -1,13 +1,32 @@
 import { BlockType } from '../world/blockTypes.js';
 
 export const CAMP_RADIUS = 4;
+export const BED_RADIUS = 2;
 
-const AXIS = Array.from({ length: CAMP_RADIUS * 2 + 1 }, (_, index) => index - CAMP_RADIUS);
-const CAMP_OFFSETS = Object.freeze(AXIS.flatMap((dy) => AXIS.flatMap((dz) => AXIS.map((dx) => [dx, dy, dz]))));
+function offsetsWithin(radius) {
+  const axis = Array.from({ length: radius * 2 + 1 }, (_, index) => index - radius);
+  return Object.freeze(axis.flatMap((dy) => axis.flatMap((dz) => axis.map((dx) => [dx, dy, dz]))));
+}
 
-export function isNearCampfire(getBlock, position) {
+const CAMP_OFFSETS = offsetsWithin(CAMP_RADIUS);
+const BED_OFFSETS = offsetsWithin(BED_RADIUS);
+
+function isNear(getBlock, position, offsets, block) {
   const x = Math.floor(position.x);
   const y = Math.floor(position.y);
   const z = Math.floor(position.z);
-  return CAMP_OFFSETS.some(([dx, dy, dz]) => getBlock(x + dx, y + dy, z + dz) === BlockType.CAMPFIRE);
+  return offsets.some(([dx, dy, dz]) => getBlock(x + dx, y + dy, z + dz) === block);
+}
+
+export function isNearCampfire(getBlock, position) {
+  return isNear(getBlock, position, CAMP_OFFSETS, BlockType.CAMPFIRE);
+}
+
+export function isNearBed(getBlock, position) {
+  return isNear(getBlock, position, BED_OFFSETS, BlockType.BED);
+}
+
+export function hasPrivateBed(getBlock, isInsideSettlement, position) {
+  if (isInsideSettlement(position)) return false;
+  return isNearBed(getBlock, position);
 }

@@ -9,9 +9,9 @@ function useSpeciesAbility({ characterSession, combat, keyboard, viewer }) {
   characterSession.triggerRush();
 }
 
-function talk({ characterSession, residents, town, openScreen }) {
+function talk({ characterSession, residents, town, chests, targeting, openScreen }) {
   if (!characterSession.canAct()) return;
-  const screen = town.conversationWith(residents.lookedAtNow());
+  const screen = town.conversationWith(residents.lookedAtNow()) ?? chests.screenFor(targeting.current);
   if (screen !== null) openScreen(screen);
 }
 

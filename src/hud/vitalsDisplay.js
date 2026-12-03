@@ -29,7 +29,7 @@ function restNote(rest, notice) {
 }
 
 const NOTICES = Object.freeze({
-  [RestRefusal.NO_CAMP]: 'O descanso longo exige um acampamento: fique perto de uma fogueira',
+  [RestRefusal.NO_CAMP]: 'O descanso longo exige um acampamento: fique perto de uma fogueira ou da sua cama',
 });
 
 function hitDiceNote(hitDiceLeft) {

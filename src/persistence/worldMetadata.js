@@ -50,12 +50,12 @@ function parseTime(raw) {
   return Number.isFinite(raw) && raw >= 0 ? raw : null;
 }
 
-function parseSocial(raw) {
+function parseRecord(raw) {
   return isRecord(raw) ? raw : null;
 }
 
-export function createWorldMetadata({ seed, player, character, survival, inventory, time = null, social = null, savedAt = Date.now() }) {
-  return { version: METADATA_VERSION, seed, player, character, survival, inventory, time, social, savedAt };
+export function createWorldMetadata({ seed, player, character, survival, inventory, time = null, social = null, storage = null, savedAt = Date.now() }) {
+  return { version: METADATA_VERSION, seed, player, character, survival, inventory, time, social, storage, savedAt };
 }
 
 export function parseWorldMetadata(raw) {
@@ -71,7 +71,8 @@ export function parseWorldMetadata(raw) {
     survival: parseStoredSurvival(raw),
     inventory: parseStoredInventory(raw),
     time: parseTime(raw.time),
-    social: parseSocial(raw.social),
+    social: parseRecord(raw.social),
+    storage: parseRecord(raw.storage),
     savedAt: raw.savedAt,
   });
 }

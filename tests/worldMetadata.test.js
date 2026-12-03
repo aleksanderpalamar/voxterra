@@ -20,7 +20,7 @@ function metadata(overrides = {}) {
 }
 
 test('createWorldMetadata registra seed, jogador, personagem, vida, inventário, versão e horário', () => {
-  assert.deepEqual(metadata(), { version: METADATA_VERSION, seed: 42, player, character: RANGER, survival, inventory, time: null, social: null, savedAt: 1000 });
+  assert.deepEqual(metadata(), { version: METADATA_VERSION, seed: 42, player, character: RANGER, survival, inventory, time: null, social: null, storage: null, savedAt: 1000 });
   assert.equal(METADATA_VERSION, 5);
 });
 
@@ -102,4 +102,11 @@ test('parseWorldMetadata rejeita dados ausentes, de outra versão ou corrompidos
     { ...valid, player: null },
     { ...valid, player: { ...player, y: Number.NaN } },
   ].forEach((raw) => assert.equal(parseWorldMetadata(raw), null));
+});
+
+test('o conteúdo dos baús é salvo junto; saves antigos ou com lixo ficam sem ele', () => {
+  const storage = { '4,30,-7': [{ item: 'planks', count: 12 }, null] };
+  assert.deepEqual(parseWorldMetadata(structuredClone(metadata({ storage }))).storage, storage);
+  assert.equal(parseWorldMetadata(structuredClone(metadata())).storage, null);
+  assert.equal(parseWorldMetadata({ ...structuredClone(metadata()), storage: 7 }).storage, null);
 });

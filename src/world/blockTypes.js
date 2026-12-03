@@ -24,6 +24,11 @@ export const BlockType = Object.freeze({
   THATCH: 22,
   MUD_BRICK: 23,
   HIDE: 24,
+  BED: 25,
+  CHEST: 26,
+  TABLE: 27,
+  BENCH: 28,
+  WORKBENCH: 29,
 });
 
 export const RenderLayer = Object.freeze({
@@ -63,6 +68,11 @@ const BLOCK_NAMES = Object.freeze({
   [BlockType.THATCH]: 'Thatch',
   [BlockType.MUD_BRICK]: 'Mud Brick',
   [BlockType.HIDE]: 'Hide',
+  [BlockType.BED]: 'Bed',
+  [BlockType.CHEST]: 'Chest',
+  [BlockType.TABLE]: 'Table',
+  [BlockType.BENCH]: 'Bench',
+  [BlockType.WORKBENCH]: 'Workbench',
 });
 
 const SOLID_BLOCK = Object.freeze({
@@ -107,6 +117,11 @@ export const PLACEABLE_BLOCKS = Object.freeze([
   BlockType.THATCH,
   BlockType.MUD_BRICK,
   BlockType.HIDE,
+  BlockType.BED,
+  BlockType.CHEST,
+  BlockType.TABLE,
+  BlockType.BENCH,
+  BlockType.WORKBENCH,
 ]);
 
 export const LOG_BLOCKS = new Set([BlockType.OAK_WOOD, BlockType.SPRUCE_WOOD, BlockType.ACACIA_WOOD, BlockType.JUNGLE_WOOD]);

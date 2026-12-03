@@ -93,7 +93,7 @@ test('cada espécie tem folhas próprias, vazadas e com nome', () => {
   assert.equal(blockName(BlockType.OAK_WOOD), 'Oak Wood');
 });
 
-test('dá para colocar as quatro madeiras, terra, pedra, folhas, fogueira, boneco e os blocos de construção', () => {
+test('dá para colocar as quatro madeiras, terra, pedra, folhas, fogueira, boneco, os blocos de construção e os móveis', () => {
   assert.deepEqual(PLACEABLE_BLOCKS, [
     BlockType.GRASS,
     BlockType.DIRT,
@@ -110,6 +110,11 @@ test('dá para colocar as quatro madeiras, terra, pedra, folhas, fogueira, bonec
     BlockType.THATCH,
     BlockType.MUD_BRICK,
     BlockType.HIDE,
+    BlockType.BED,
+    BlockType.CHEST,
+    BlockType.TABLE,
+    BlockType.BENCH,
+    BlockType.WORKBENCH,
   ]);
 });
 
