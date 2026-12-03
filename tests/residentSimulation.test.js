@@ -90,3 +90,21 @@ test('com o tempo, os moradores caminham até onde a rotina manda', () => {
   const arrived = sim.active.filter((agent) => !agent.walking).length;
   assert.ok(arrived >= sim.active.length * 0.8, `só ${arrived}/${sim.active.length} chegaram`);
 });
+
+function overlapping(a, b) {
+  const reach = (a.body.width + b.body.width) / 2;
+  return Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z) < reach - 1e-3;
+}
+
+test('moradores não se atravessam nem atravessam o jogador', () => {
+  const sim = simulation();
+  const center = village.position;
+  sim.update(1, center, 12.5);
+  const [first, second] = sim.active.filter((agent) => agent.presence === 'visible');
+  second.position = { ...first.position };
+  const player = { position: { x: first.position.x + 0.1, y: first.position.y, z: first.position.z }, body: { width: 0.6, height: 1.8 } };
+  for (let t = 0; t < 1; t += 0.05) sim.update(0.05, center, 12.5, [player]);
+  assert.equal(overlapping(first, second), false);
+  assert.equal(overlapping(first, player), false);
+  assert.equal(overlapping(second, player), false);
+});

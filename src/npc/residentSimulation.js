@@ -1,5 +1,6 @@
 import { neighbourRegions, regionOf } from '../society/regions.js';
-import { ResidentAgent } from './residentAgent.js';
+import { Presence, ResidentAgent } from './residentAgent.js';
+import { crowdPushes } from './crowding.js';
 import { planRoute } from './routes.js';
 import { placePoint } from './places.js';
 import { activityAt } from './schedule.js';
@@ -41,7 +42,7 @@ export class ResidentSimulation {
     return [...this.agents.values()];
   }
 
-  update(dt, position, hour) {
+  update(dt, position, hour, obstacles = []) {
     this.sinceThink += dt;
     if (this.sinceThink >= THINK_INTERVAL) {
       this.sinceThink = 0;
@@ -50,6 +51,12 @@ export class ResidentSimulation {
     this.agents.forEach((agent) => {
       if (this.isLoaded(agent.position.x, agent.position.z)) agent.step(dt, this.collider, this.groundAt);
     });
+    this.keepApart(obstacles);
+  }
+
+  keepApart(obstacles) {
+    const movers = this.active.filter((agent) => agent.presence === Presence.VISIBLE && this.isLoaded(agent.position.x, agent.position.z));
+    crowdPushes(movers, obstacles).forEach((push, index) => movers[index].shove(push, this.collider));
   }
 
   nearbySettlements(position) {

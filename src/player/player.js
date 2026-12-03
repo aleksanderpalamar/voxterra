@@ -86,6 +86,11 @@ export class Player {
     this.blockedHorizontally = report.blockedHorizontally;
   }
 
+  shove(push) {
+    if (push.x === 0 && push.z === 0) return;
+    this.collider.move(this.position, { x: push.x, y: 0, z: push.z }, 1, this.dimensions);
+  }
+
   eyePosition() {
     return {
       x: this.position.x,

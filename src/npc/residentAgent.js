@@ -108,6 +108,11 @@ export class ResidentAgent {
     this.resetProgress();
   }
 
+  shove(push, collider) {
+    if (push.x === 0 && push.z === 0) return;
+    collider.move(this.position, { x: push.x, y: 0, z: push.z }, 1, this.body);
+  }
+
   placeAt(point, groundAt) {
     const y = point.y ?? groundAt(point.x, point.z);
     if (y === null) return;
