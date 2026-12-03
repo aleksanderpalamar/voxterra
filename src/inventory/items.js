@@ -35,6 +35,12 @@ export const Item = Object.freeze({
   BENCH: 'bench',
   WORKBENCH: 'workbench',
   WHEAT: 'wheat',
+  WOOL: 'wool',
+  MILK: 'milk',
+  EGG: 'egg',
+  SHEEP: 'sheep',
+  COW: 'cow',
+  CHICKEN: 'chicken',
   COPPER_PIECE: 'copper-piece',
   SILVER_PIECE: 'silver-piece',
   GOLD_PIECE: 'gold-piece',
@@ -42,6 +48,10 @@ export const Item = Object.freeze({
 
 function blockItem(id, name, weight, block) {
   return Object.freeze({ id, name, weight, maxStack: MAX_STACK, block });
+}
+
+function produceItem(id, name, weight) {
+  return Object.freeze({ id, name, weight, maxStack: MAX_STACK, block: null });
 }
 
 function gearItem(id, name, weight) {
@@ -88,7 +98,13 @@ export const ITEMS = Object.freeze({
   [Item.LONGSWORD]: gearItem(Item.LONGSWORD, 'Longsword', 3),
   [Item.BATTLEAXE]: gearItem(Item.BATTLEAXE, 'Battleaxe', 4),
   [Item.ARROWS]: Object.freeze({ id: Item.ARROWS, name: 'Arrows', weight: 0.05, maxStack: ARROW_STACK, block: null }),
-  [Item.WHEAT]: Object.freeze({ id: Item.WHEAT, name: 'Wheat', weight: 1, maxStack: MAX_STACK, block: null }),
+  [Item.WHEAT]: produceItem(Item.WHEAT, 'Wheat', 1),
+  [Item.WOOL]: produceItem(Item.WOOL, 'Wool', 1),
+  [Item.MILK]: produceItem(Item.MILK, 'Milk', 2),
+  [Item.EGG]: produceItem(Item.EGG, 'Egg', 0.1),
+  [Item.SHEEP]: gearItem(Item.SHEEP, 'Sheep', 1),
+  [Item.COW]: gearItem(Item.COW, 'Cow', 1),
+  [Item.CHICKEN]: gearItem(Item.CHICKEN, 'Chicken', 1),
   [Item.COPPER_PIECE]: coinItem(Item.COPPER_PIECE, 'Copper Piece'),
   [Item.SILVER_PIECE]: coinItem(Item.SILVER_PIECE, 'Silver Piece'),
   [Item.GOLD_PIECE]: coinItem(Item.GOLD_PIECE, 'Gold Piece'),

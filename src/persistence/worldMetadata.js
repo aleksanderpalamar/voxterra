@@ -54,8 +54,8 @@ function parseRecord(raw) {
   return isRecord(raw) ? raw : null;
 }
 
-export function createWorldMetadata({ seed, player, character, survival, inventory, time = null, social = null, storage = null, savedAt = Date.now() }) {
-  return { version: METADATA_VERSION, seed, player, character, survival, inventory, time, social, storage, savedAt };
+export function createWorldMetadata({ seed, player, character, survival, inventory, time = null, social = null, storage = null, animals = null, savedAt = Date.now() }) {
+  return { version: METADATA_VERSION, seed, player, character, survival, inventory, time, social, storage, animals, savedAt };
 }
 
 export function parseWorldMetadata(raw) {
@@ -73,6 +73,7 @@ export function parseWorldMetadata(raw) {
     time: parseTime(raw.time),
     social: parseRecord(raw.social),
     storage: parseRecord(raw.storage),
+    animals: parseRecord(raw.animals),
     savedAt: raw.savedAt,
   });
 }

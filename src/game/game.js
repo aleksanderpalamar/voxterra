@@ -40,6 +40,7 @@ export class Game {
     this.residents = dependencies.residents;
     this.town = dependencies.town;
     this.chests = dependencies.chests;
+    this.animals = dependencies.animals;
     this.screen = null;
     this.state = GameState.LOADING;
   }
@@ -183,6 +184,7 @@ export class Game {
     this.targetInfo.update(this.targeting.current);
     this.characterView.update(dt, this.player, this.cameraRig.mode);
     this.residents.update(dt, this.residentContext());
+    this.animals.update(dt, this.residentContext());
     this.view.castShadows(shadowCasters(this.player, this.residents.visibleAgents()));
     this.view.update(dt, this.cameraRig.viewpoint(this.player), this.player.position, this.targeting.current);
     this.view.render();

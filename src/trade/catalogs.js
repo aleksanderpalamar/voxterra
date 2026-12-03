@@ -11,7 +11,7 @@ export const CATALOGS = Object.freeze({
   [Profession.GUARD]: wares(),
   [Profession.PRIEST]: wares(),
   [Profession.FARMER]: wares(Item.DIRT, Item.GRASS, Item.THATCH),
-  [Profession.HERDER]: wares(Item.HIDE, Item.GRASS),
+  [Profession.HERDER]: wares(Item.HIDE, Item.GRASS, Item.CHICKEN, Item.SHEEP, Item.COW, Item.WOOL, Item.MILK, Item.EGG),
   [Profession.WOODCUTTER]: wares(Item.OAK_WOOD, Item.SPRUCE_WOOD, Item.PLANKS),
   [Profession.MINER]: wares(Item.STONE, Item.COBBLESTONE),
   [Profession.FISHER]: wares(Item.SAND),

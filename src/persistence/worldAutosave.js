@@ -14,6 +14,7 @@ export class WorldAutosave {
     this.timeSource = () => null;
     this.socialSource = () => null;
     this.storageSource = () => null;
+    this.animalsSource = () => null;
     this.interval = interval;
     this.onError = onError;
     this.elapsed = 0;
@@ -46,6 +47,10 @@ export class WorldAutosave {
     this.storageSource = source;
   }
 
+  setAnimalsSource(source) {
+    this.animalsSource = source;
+  }
+
   update(dt) {
     this.elapsed += dt;
     if (this.elapsed < this.interval) return Promise.resolve();
@@ -65,6 +70,7 @@ export class WorldAutosave {
       time: this.timeSource(),
       social: this.socialSource(),
       storage: this.storageSource(),
+      animals: this.animalsSource(),
     });
     return Promise.all([...chunkSaves, this.track(this.store.saveMetadata(metadata))]);
   }

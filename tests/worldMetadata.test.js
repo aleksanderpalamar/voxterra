@@ -20,7 +20,7 @@ function metadata(overrides = {}) {
 }
 
 test('createWorldMetadata registra seed, jogador, personagem, vida, inventário, versão e horário', () => {
-  assert.deepEqual(metadata(), { version: METADATA_VERSION, seed: 42, player, character: RANGER, survival, inventory, time: null, social: null, storage: null, savedAt: 1000 });
+  assert.deepEqual(metadata(), { version: METADATA_VERSION, seed: 42, player, character: RANGER, survival, inventory, time: null, social: null, storage: null, animals: null, savedAt: 1000 });
   assert.equal(METADATA_VERSION, 5);
 });
 
@@ -109,4 +109,10 @@ test('o conteúdo dos baús é salvo junto; saves antigos ou com lixo ficam sem 
   assert.deepEqual(parseWorldMetadata(structuredClone(metadata({ storage }))).storage, storage);
   assert.equal(parseWorldMetadata(structuredClone(metadata())).storage, null);
   assert.equal(parseWorldMetadata({ ...structuredClone(metadata()), storage: 7 }).storage, null);
+});
+
+test('os animais do jogador e a produção recolhida são salvos junto', () => {
+  const animals = { owned: { nextId: 2, animals: [{ id: 'owned:1', species: 'cow', spawn: { x: 1, y: 30, z: 2 } }] }, produce: { 'owned:1': 12 } };
+  assert.deepEqual(parseWorldMetadata(structuredClone(metadata({ animals }))).animals, animals);
+  assert.equal(parseWorldMetadata(structuredClone(metadata())).animals, null);
 });

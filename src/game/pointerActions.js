@@ -2,8 +2,9 @@ import { MouseButton } from '../input/mouseInput.js';
 import { ActionResult } from './combatSession.js';
 
 export class PointerActions {
-  constructor({ inventory, combat, player, targeting, viewer }) {
+  constructor({ inventory, combat, player, targeting, viewer, animals }) {
     this.inventory = inventory;
+    this.animals = animals;
     this.combat = combat;
     this.player = player;
     this.targeting = targeting;
@@ -15,6 +16,7 @@ export class PointerActions {
     if (button === MouseButton.SECONDARY && this.combat.useHeld(this.viewer, target) === ActionResult.HANDLED) return;
     if (target === null) return;
     if (button === MouseButton.PRIMARY) this.breakBlock(target);
+    if (button === MouseButton.SECONDARY && this.animals.releaseHeld(target)) return;
     if (button === MouseButton.SECONDARY) this.inventory.placeAt(target, this.player.bounds());
   }
 

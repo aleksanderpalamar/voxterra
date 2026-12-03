@@ -7,7 +7,7 @@ import { PointerActions } from '../src/game/pointerActions.js';
 const TARGET = Object.freeze({ position: { x: 1, y: 2, z: 3 } });
 const VIEWER = Object.freeze({ id: 'viewer' });
 
-function setup({ target = TARGET, used = ActionResult.NONE } = {}) {
+function setup({ target = TARGET, used = ActionResult.NONE, holdsAnimal = false } = {}) {
   const calls = [];
   const actions = new PointerActions({
     inventory: { breakAt: (position) => calls.push(['break', position]), placeAt: (hit) => calls.push(['place', hit]) },
@@ -18,6 +18,7 @@ function setup({ target = TARGET, used = ActionResult.NONE } = {}) {
     player: { bounds: () => ({}) },
     targeting: { current: target },
     viewer: VIEWER,
+    animals: { releaseHeld: (hit) => holdsAnimal && calls.push(['release-animal', hit]) > 0 },
   });
   return { actions, calls };
 }
@@ -41,4 +42,10 @@ test('sem arma na mão, o clique direito coloca o bloco', () => {
   const { actions, calls } = setup();
   actions.press(MouseButton.SECONDARY);
   assert.deepEqual(calls, [['use', VIEWER, TARGET], ['place', TARGET]]);
+});
+
+test('com um animal na mão, o clique direito solta o animal em vez de colocar bloco', () => {
+  const { actions, calls } = setup({ holdsAnimal: true });
+  actions.press(MouseButton.SECONDARY);
+  assert.deepEqual(calls, [['use', VIEWER, TARGET], ['release-animal', TARGET]]);
 });

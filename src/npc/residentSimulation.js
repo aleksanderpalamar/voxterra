@@ -1,4 +1,4 @@
-import { neighbourRegions, regionOf } from '../society/regions.js';
+import { distanceToSettlement as distanceTo, settlementsAround } from '../society/settlementsAround.js';
 import { Presence, ResidentAgent } from './residentAgent.js';
 import { crowdPushes } from './crowding.js';
 import { planRoute } from './routes.js';
@@ -9,10 +9,6 @@ export const DETAIL_RADIUS = 72;
 export const RELEASE_RADIUS = 96;
 export const MAX_ACTIVE_RESIDENTS = 40;
 export const THINK_INTERVAL = 1;
-
-function distanceTo(settlement, position) {
-  return Math.hypot(settlement.position.x - position.x, settlement.position.z - position.z);
-}
 
 export function whereabouts(plan, npc, hour) {
   const { activity, place } = activityAt(npc, hour);
@@ -59,15 +55,8 @@ export class ResidentSimulation {
     crowdPushes(movers, obstacles).forEach((push, index) => movers[index].shove(push, this.collider));
   }
 
-  nearbySettlements(position) {
-    const { regionX, regionZ } = regionOf(position.x, position.z);
-    return [{ regionX, regionZ }, ...neighbourRegions(regionX, regionZ)]
-      .flatMap((region) => this.builder.atlas.region(region.regionX, region.regionZ).settlements)
-      .sort((a, b) => distanceTo(a, position) - distanceTo(b, position));
-  }
-
   refresh(position, hour) {
-    const nearby = this.nearbySettlements(position);
+    const nearby = settlementsAround(this.builder.atlas, position);
     this.release(nearby, position);
     nearby.filter((settlement) => distanceTo(settlement, position) <= DETAIL_RADIUS)
       .forEach((settlement) => this.populate(settlement, hour));
