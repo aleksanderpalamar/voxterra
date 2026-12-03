@@ -46,18 +46,26 @@ test('o ponto ao lado da cama é chão livre dentro da casa, encostado à cama',
   });
 });
 
+const HEADBOARD_EDGE = 1.5;
+const FOOTBOARD_EDGE = -0.5;
+
 Object.values(Facing).forEach((facing) => {
-  test(`deitado numa cama virada para ${facing}: cabeça na cabeceira, corpo ao longo das duas metades`, () => {
-    const step = FACING_STEP[facing];
-    const foot = { x: 10, y: 40, z: 20 };
-    const bed = { foot, head: { x: 10 + step.x, y: 40, z: 20 + step.z }, facing };
-    const pose = lyingPose(bed);
-    assert.ok(Math.abs(Math.sin(pose.yaw) - step.x) < 1e-9 && Math.abs(Math.cos(pose.yaw) - step.z) < 1e-9, 'corpo aponta da pé para a cabeceira');
-    const along = (pose.position.x - (foot.x + 0.5)) * step.x + (pose.position.z - (foot.z + 0.5)) * step.z;
-    const across = (pose.position.x - (foot.x + 0.5)) * step.z - (pose.position.z - (foot.z + 0.5)) * step.x;
-    assert.ok(along < -0.3 && along > -0.5, 'os pés começam na ponta da metade do pé');
-    assert.ok(Math.abs(across) < 1e-9, 'centrado na largura da cama');
-    assert.ok(pose.position.y > 40.5 && pose.position.y < 41, 'sobre o colchão');
+  [['médio', 1.8], ['pequeno', 0.9], ['alto', 2.3]].forEach(([size, height]) => {
+    test(`morador ${size} deitado numa cama virada para ${facing}: cabeça na cabeceira, corpo sobre as duas metades`, () => {
+      const step = FACING_STEP[facing];
+      const foot = { x: 10, y: 40, z: 20 };
+      const bed = { foot, head: { x: 10 + step.x, y: 40, z: 20 + step.z }, facing };
+      const pose = lyingPose(bed, height);
+      assert.ok(Math.abs(Math.sin(pose.yaw) - step.x) < 1e-9 && Math.abs(Math.cos(pose.yaw) - step.z) < 1e-9, 'corpo aponta do pé para a cabeceira');
+      const along = (pose.position.x - (foot.x + 0.5)) * step.x + (pose.position.z - (foot.z + 0.5)) * step.z;
+      const across = (pose.position.x - (foot.x + 0.5)) * step.z - (pose.position.z - (foot.z + 0.5)) * step.x;
+      const top = along + height;
+      assert.ok(top <= HEADBOARD_EDGE && top > HEADBOARD_EDGE - 0.2 || height > 2, `cabeça encostada na cabeceira: ${top}`);
+      assert.ok(along >= FOOTBOARD_EDGE, `os pés não saem da cama: ${along}`);
+      assert.ok(top > 0.5, 'a cabeça fica na metade da cabeceira');
+      assert.ok(Math.abs(across) < 1e-9, 'centrado na largura da cama');
+      assert.ok(pose.position.y > 40.5 && pose.position.y < 41, 'sobre o colchão');
+    });
   });
 });
 

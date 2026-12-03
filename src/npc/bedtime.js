@@ -2,8 +2,10 @@ import { isFurnished } from '../settlement/furniture.js';
 import { residentBedsOf } from '../settlement/residentBeds.js';
 import { homeOf } from './places.js';
 
-const MATTRESS_HEIGHT = 0.72;
-const FEET_INSET = 0.45;
+const MATTRESS_HEIGHT = 0.78;
+const HEADBOARD_INSET = 0.1;
+const FOOTBOARD_INSET = 0.5;
+const HEADBOARD_REACH = 1.5;
 const OCCUPIED_HEIGHT = 2;
 const NEIGHBOURS = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1]]);
 
@@ -43,11 +45,12 @@ export function bedAssignments(plan, residents) {
   return assigned;
 }
 
-export function lyingPose({ foot, head }) {
+export function lyingPose({ foot, head }, height) {
   const dx = head.x - foot.x;
   const dz = head.z - foot.z;
+  const along = Math.max(-FOOTBOARD_INSET, HEADBOARD_REACH - HEADBOARD_INSET - height);
   return Object.freeze({
-    position: Object.freeze({ x: foot.x + 0.5 - dx * FEET_INSET, y: foot.y + MATTRESS_HEIGHT, z: foot.z + 0.5 - dz * FEET_INSET }),
+    position: Object.freeze({ x: foot.x + 0.5 + dx * along, y: foot.y + MATTRESS_HEIGHT, z: foot.z + 0.5 + dz * along }),
     yaw: Math.atan2(dx, dz),
   });
 }

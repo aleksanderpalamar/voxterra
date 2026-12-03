@@ -57,7 +57,7 @@ test('à noite, quem tem cama vai até ela e deita; ninguém divide cama', () =>
   lying.forEach((agent) => {
     assert.deepEqual(agent.bed, assigned.get(agent.id).bed, `${agent.id} na cama de outro`);
     assert.equal(agent.presence, Presence.ASLEEP, 'para a simulação, dormindo');
-    assert.deepEqual(agent.position, { ...lyingPose(agent.bed).position });
+    assert.deepEqual(agent.position, { ...lyingPose(agent.bed, agent.body.height).position });
   });
   assert.equal(new Set(lying.map((agent) => agent.bed)).size, lying.length);
   sleepers(sim).filter((agent) => agent.bed === null && !agent.walking).forEach((agent) => {

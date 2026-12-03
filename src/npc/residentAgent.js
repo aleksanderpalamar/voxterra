@@ -63,7 +63,7 @@ export class ResidentAgent {
   }
 
   lieIn(bed) {
-    const pose = lyingPose(bed);
+    const pose = lyingPose(bed, this.body.height);
     this.bed = bed;
     this.bedside = this.goal;
     this.bedToLieIn = null;
