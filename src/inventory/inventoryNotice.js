@@ -7,6 +7,7 @@ export const InventoryNotice = Object.freeze({
   ITEMS_RECOVERED: 'items-recovered',
   CHEST_OWNED: 'chest-owned',
   BED_OWNED: 'bed-owned',
+  CHEST_STOLEN: 'chest-stolen',
   ANIMAL_RESTING: 'animal-resting',
   ANIMAL_RELEASED: 'animal-released',
 });

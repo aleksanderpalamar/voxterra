@@ -60,3 +60,11 @@ test('os textos mostram os dados das rolagens e a personalidade revelada', () =>
   assert.equal(contestText({ first: 14, second: 9 }), ' (Insight 14 contra Deception 9)');
   assert.equal(describePersonality({ temperament: 'gruff', ideal: 'honor' }), 'Parece ranzinza e valoriza a honra.');
 });
+
+test('no povoado onde furtou, os moradores tratam o personagem como Ladrão', () => {
+  const [npc] = atlas.residents(settlement);
+  const marked = describeConversation({ npc, settlement, terms: NEUTRAL, purse: 0, carried: [], log: [], thief: true });
+  assert.equal(marked.attitude, 'Indiferente · Ladrão');
+  const clean = describeConversation({ npc, settlement, terms: NEUTRAL, purse: 0, carried: [], log: [] });
+  assert.equal(clean.attitude, 'Indiferente');
+});

@@ -4,15 +4,6 @@ import { ITEMS } from '../inventory/items.js';
 
 export const CHEST_SLOTS = 10;
 
-export const ChestAccess = Object.freeze({
-  OPEN: 'open',
-  OWNED_BY_RESIDENTS: 'owned-by-residents',
-});
-
-export function chestAccess(insideSettlement) {
-  return insideSettlement ? ChestAccess.OWNED_BY_RESIDENTS : ChestAccess.OPEN;
-}
-
 function keyOf({ x, y, z }) {
   return `${x},${y},${z}`;
 }

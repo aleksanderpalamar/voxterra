@@ -1,18 +1,12 @@
 import { BlockType } from '../world/blockTypes.js';
 import { buildingBlockAt } from './buildingShape.js';
-
-function contains(building, x, z) {
-  return x >= building.minX && z >= building.minZ && x < building.minX + building.width && z < building.minZ + building.depth;
-}
-
-function textOf(building, { x, y, z }) {
-  if (typeof building.style.signboard !== 'string') return null;
-  const block = buildingBlockAt(building, x - building.minX, y - building.padY, z - building.minZ);
-  return block === BlockType.SIGN ? building.style.signboard : null;
-}
+import { buildingContaining } from './buildingLookup.js';
 
 export function signTextAt(plans, position) {
-  const building = plans.flatMap((plan) => plan.buildings).find((candidate) => contains(candidate, position.x, position.z));
-  if (building === undefined) return null;
-  return textOf(building, position);
+  const found = buildingContaining(plans, position.x, position.z);
+  if (found === null) return null;
+  const { building } = found;
+  if (typeof building.style.signboard !== 'string') return null;
+  const block = buildingBlockAt(building, position.x - building.minX, position.y - building.padY, position.z - building.minZ);
+  return block === BlockType.SIGN ? building.style.signboard : null;
 }

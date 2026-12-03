@@ -65,6 +65,7 @@ export class ConversationOverlay {
     const terms = this.town.terms(this.npc);
     this.view.render(describeConversation({
       npc: this.npc, settlement: this.settlement, terms, purse: this.town.purse(), carried: this.town.carried(), log: this.log, statecraft: this.statecraftTargets(),
+      thief: this.town.memory.thefts.isThiefIn(this.settlement.id),
     }));
   }
 

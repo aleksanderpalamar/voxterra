@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Inventory } from '../src/inventory/inventory.js';
 import { Item } from '../src/inventory/items.js';
-import { CHEST_SLOTS, ChestAccess, ChestStorage, chestAccess } from '../src/storage/chestStorage.js';
+import { CHEST_SLOTS, ChestStorage } from '../src/storage/chestStorage.js';
 
 const AT = Object.freeze({ x: 4, y: 30, z: -7 });
 const STRONG = 15;
@@ -55,9 +55,4 @@ test('quebrar o baú devolve tudo o que havia dentro e o esquece', () => {
   storage.contentsAt(AT).add(Item.ARROWS, 20);
   assert.deepEqual(storage.empty(AT), [{ item: Item.ARROWS, count: 20 }]);
   assert.deepEqual(storage.empty(AT), []);
-});
-
-test('os baús dos povoados pertencem aos moradores', () => {
-  assert.equal(chestAccess(false), ChestAccess.OPEN);
-  assert.equal(chestAccess(true), ChestAccess.OWNED_BY_RESIDENTS);
 });

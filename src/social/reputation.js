@@ -17,6 +17,7 @@ export const SocialDeed = Object.freeze({
   THREAT_FAILED: 'threat-failed',
   DECEIVED: 'deceived',
   LIE_CAUGHT: 'lie-caught',
+  THEFT: 'theft',
 });
 
 function deed(npc, settlement, faction) {
@@ -30,6 +31,7 @@ export const DEED_EFFECTS = Object.freeze({
   [SocialDeed.THREAT_FAILED]: deed(-12, -4, -2),
   [SocialDeed.DECEIVED]: deed(0, 0, 0),
   [SocialDeed.LIE_CAUGHT]: deed(-15, -5, -2),
+  [SocialDeed.THEFT]: deed(0, -20, -4),
 });
 
 export const STANDING_WEIGHTS = Object.freeze({

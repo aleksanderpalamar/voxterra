@@ -176,7 +176,7 @@ async function buildGame(context, startScreen) {
     town,
     beds: new BedSession({ inventory, world }),
     animals: createAnimalsSession({ scene: context.scene, world, builder: inspector.settlements, saved, autosave, inventory, clock }),
-    chests: createChestSession({ saved, autosave, inventory, world, builder: inspector.settlements, document, requireElement, createIcon: createItemIcon }),
+    chests: createChestSession({ saved, autosave, inventory, world, builder: inspector.settlements, memory: social, document, requireElement, createIcon: createItemIcon }),
     targeting: new BlockTargeting(createTargetQuery(world)),
     ...createInput(context.canvas),
     ...createHudComponents({ document, requireElement, storage: localStorageOrUndefined(), tiles, inspector, world, inventory, clock }),

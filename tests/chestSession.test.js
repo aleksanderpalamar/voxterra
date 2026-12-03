@@ -20,7 +20,8 @@ function setup({ insideSettlement = false } = {}) {
   inventory.strength = 15;
   const storage = new ChestStorage();
   const view = { show() {}, hide() {}, render(model) { this.model = model; } };
-  const chests = new ChestSession({ storage, inventory, world, view, isInsideSettlement: () => insideSettlement, onNotice: (notice) => notices.push(notice) });
+  const owner = insideSettlement ? { settlementId: 's:1', factionId: 'f:1' } : null;
+  const chests = new ChestSession({ storage, inventory, world, view, ownerAt: () => owner, onNotice: (notice) => notices.push(notice), onTheft: () => {} });
   return { chests, storage, inventory, notices, view };
 }
 
@@ -35,7 +36,7 @@ test('mirar num baú seu abre a tela de guardar e retirar', () => {
   assert.equal(view.model.chestSlots[0].name, 'Planks');
 });
 
-test('os baús dos povoados não abrem; nem blocos que não são baú', () => {
+test('o baú de um morador não abre na primeira tentativa; blocos que não são baú também não', () => {
   const owned = setup({ insideSettlement: true });
   assert.equal(owned.chests.screenFor({ position: AT }), null);
   assert.deepEqual(owned.notices, [InventoryNotice.CHEST_OWNED]);

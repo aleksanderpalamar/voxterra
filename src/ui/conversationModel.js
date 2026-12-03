@@ -39,12 +39,18 @@ function servicesFor(npc, terms, purse) {
   });
 }
 
-export function describeConversation({ npc, settlement, terms, purse, carried, log, statecraft = null }) {
+const THIEF_MARK = 'Ladrão';
+
+function attitudeText(attitude, thief) {
+  return thief ? `${ATTITUDE_TEXT[attitude]} · ${THIEF_MARK}` : ATTITUDE_TEXT[attitude];
+}
+
+export function describeConversation({ npc, settlement, terms, purse, carried, log, statecraft = null, thief = false }) {
   const culture = CULTURES[settlement.culture];
   return Object.freeze({
     name: `${npc.name.given} ${npc.name.family}`,
     detail: `${PROFESSIONS[npc.profession].name} · ${SPECIES[npc.species].name} · ${settlement.name} (${culture.name})`,
-    attitude: ATTITUDE_TEXT[terms.attitude],
+    attitude: attitudeText(terms.attitude, thief),
     attitudeKey: terms.attitude,
     discounted: terms.favor !== Favor.NONE,
     purse: formatCoins(purse),
