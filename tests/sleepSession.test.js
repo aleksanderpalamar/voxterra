@@ -15,7 +15,7 @@ class FakeCharacter {
   }
 
   startRest(kind) {
-    if (this.refuse) return false;
+    if (this.refuse || this.resting !== null) return false;
     this.resting = kind;
     return true;
   }
@@ -97,4 +97,14 @@ test('se o descanso não puder começar (já descansando, inconsciente), o reló
   const before = clock.elapsed;
   character.rested.forEach((listener) => listener(RestKind.LONG));
   assert.equal(clock.elapsed, before);
+});
+
+test('apertar E na cama de novo durante o sono não cancela o despertar às 6h', () => {
+  const { character, clock, woke, session } = setup();
+  session.tryBed(bed);
+  assert.equal(session.tryBed(bed), true, 'a interação é consumida pela cama');
+  assert.equal(character.resting, RestKind.LONG, 'o sono continua');
+  character.finish();
+  assert.equal(clock.hour, 6);
+  assert.deepEqual(woke, [6]);
 });

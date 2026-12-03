@@ -14,11 +14,12 @@ export class SleepSession {
     if (target === null) return false;
     const { x, y, z } = target.position;
     if (!isBedBlock(this.world.getBlock(x, y, z))) return false;
+    if (this.asleep) return true;
     if (this.accessAt(target.position) === BedAccess.RESIDENT) {
       this.onNotice(InventoryNotice.BED_OWNED);
       return true;
     }
-    this.asleep = this.characterSession.startRest(RestKind.LONG);
+    if (this.characterSession.startRest(RestKind.LONG)) this.asleep = true;
     return true;
   }
 
