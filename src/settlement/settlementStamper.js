@@ -49,6 +49,7 @@ export class SettlementStamper {
     plan.entrances.forEach((cell) => this.carveEntrance(target, cell, plan.style.path));
     plan.paths.forEach(([x, z]) => this.pave(target, x, z, plan.style.path));
     plan.buildings.filter((building) => building.style.raise > 0).forEach((building) => this.stampStep(target, building));
+    plan.lamps.forEach((lamp) => this.stampLamp(target, lamp, plan.style.lampPost));
   }
 
   stampBuilding(target, building) {
@@ -65,12 +66,18 @@ export class SettlementStamper {
 
   furnish(target, building) {
     const floorY = building.padY + building.style.raise + 1;
-    [...furnitureOf(building), ...cropsOf(building)].forEach(({ lx, lz, block }) => {
+    [...furnitureOf(building), ...cropsOf(building)].forEach(({ lx, lz, block, ly }) => {
       const x = building.minX + lx;
       const z = building.minZ + lz;
       if (overlap(target, { minX: x, minZ: z, width: 1, depth: 1 }) === null) return;
-      target.setBlock(x, floorY, z, block);
+      target.setBlock(x, floorY + (ly ?? 0), z, block);
     });
+  }
+
+  stampLamp(target, { x, y, z }, post) {
+    if (overlap(target, { minX: x, minZ: z, width: 1, depth: 1 }) === null) return;
+    target.setBlock(x, y, z, post);
+    target.setBlock(x, y + 1, z, BlockType.TORCH);
   }
 
   stampWell(target, { well, style }) {

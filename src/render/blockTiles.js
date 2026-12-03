@@ -51,6 +51,17 @@ export const Tile = Object.freeze({
   WHEAT_SIDE: 44,
   WHEAT_TOP: 45,
   BED_HEAD_TOP: 46,
+  TORCH_SIDE: 47,
+  TORCH_TOP: 48,
+  SIGN: 49,
+  WEAPON_RACK: 50,
+  BARREL_SIDE: 51,
+  BARREL_TOP: 52,
+  ALTAR_TOP: 53,
+  ALTAR_SIDE: 54,
+  TROUGH_TOP: 55,
+  TROUGH_SIDE: 56,
+  LANTERN: 57,
 });
 
 export const TILE_COUNT = Object.keys(Tile).length;
@@ -95,6 +106,13 @@ const BLOCK_TILES = Object.freeze({
   [BlockType.WORKBENCH]: Object.freeze({ top: Tile.WORKBENCH_TOP, bottom: Tile.PLANKS, side: Tile.WORKBENCH_SIDE }),
   [BlockType.FARMLAND]: Object.freeze({ top: Tile.FARMLAND_TOP, bottom: Tile.DIRT, side: Tile.DIRT }),
   [BlockType.WHEAT]: Object.freeze({ top: Tile.WHEAT_TOP, bottom: Tile.WHEAT_TOP, side: Tile.WHEAT_SIDE }),
+  [BlockType.TORCH]: Object.freeze({ top: Tile.TORCH_TOP, bottom: Tile.PLANKS, side: Tile.TORCH_SIDE }),
+  [BlockType.SIGN]: Object.freeze({ top: Tile.PLANKS, bottom: Tile.PLANKS, side: Tile.SIGN }),
+  [BlockType.WEAPON_RACK]: Object.freeze({ top: Tile.PLANKS, bottom: Tile.PLANKS, side: Tile.WEAPON_RACK }),
+  [BlockType.BARREL]: Object.freeze({ top: Tile.BARREL_TOP, bottom: Tile.BARREL_TOP, side: Tile.BARREL_SIDE }),
+  [BlockType.ALTAR]: Object.freeze({ top: Tile.ALTAR_TOP, bottom: Tile.ALTAR_SIDE, side: Tile.ALTAR_SIDE }),
+  [BlockType.LANTERN]: Object.freeze({ top: Tile.PLANKS, bottom: Tile.PLANKS, side: Tile.LANTERN }),
+  [BlockType.TROUGH]: Object.freeze({ top: Tile.TROUGH_TOP, bottom: Tile.TROUGH_SIDE, side: Tile.TROUGH_SIDE }),
 });
 
 const BED_TILES = Object.freeze({

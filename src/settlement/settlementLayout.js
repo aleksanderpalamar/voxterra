@@ -8,6 +8,7 @@ import { Activity } from '../society/economy.js';
 import { Side, buildingTop } from './buildingShape.js';
 import { doorstep, entranceCells, pathCells } from './settlementPaths.js';
 import { fallbackOffsets, isLotFree } from './fallbackLots.js';
+import { lampPosts } from './lamps.js';
 
 export const LOT_SPACING = 10;
 export const MAX_RINGS = 3;
@@ -170,13 +171,16 @@ export function planSettlement(seed, settlement, inspector, worldHeight) {
   const well = wellOf(settlement, inspector);
   const wellRect = { ...well, width: WELL_SIZE, depth: WELL_SIZE };
   const columnAt = (x, z) => inspector.columnAt(x, z);
+  const entrances = Object.freeze(buildings.flatMap((building) => entranceCells(building, columnAt, [...buildings, wellRect])));
+  const paths = pathCells(settlement.position, buildings, wellRect);
   return Object.freeze({
     settlementId: settlement.id,
     style: ARCHITECTURE_STYLES[settlement.architecture],
     buildings: Object.freeze(buildings),
     well,
-    entrances: Object.freeze(buildings.flatMap((building) => entranceCells(building, columnAt, [...buildings, wellRect]))),
-    paths: pathCells(settlement.position, buildings, wellRect),
+    entrances,
+    paths,
+    lamps: lampPosts({ center: settlement.position, buildings, wellRect, paths, entrances }, columnAt),
     bounds: boundsOf(settlement, buildings),
   });
 }

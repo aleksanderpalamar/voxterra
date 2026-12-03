@@ -44,6 +44,7 @@ function style(values) {
     keepTerrainAbove: false,
     foundation: BlockType.DIRT,
     path: BlockType.DIRT,
+    lampPost: values.corner === BlockType.HIDE ? BlockType.OAK_WOOD : values.corner,
     ...values,
     sizes: Object.freeze({ ...DEFAULT_SIZES, ...values.sizes }),
   });
@@ -89,11 +90,23 @@ function fencedPlot(style, floor) {
   };
 }
 
+const LIT_ENTRANCE = () => ({ lantern: true });
+
 const KIND_FORMS = Object.freeze({
+  [BuildingKind.HALL]: LIT_ENTRANCE,
+  [BuildingKind.SHRINE]: LIT_ENTRANCE,
+  [BuildingKind.SHOP]: LIT_ENTRANCE,
+  [BuildingKind.WORKSHOP]: LIT_ENTRANCE,
+  [BuildingKind.BARN]: LIT_ENTRANCE,
   [BuildingKind.PEN]: (style) => fencedPlot(style, BlockType.GRASS),
   [BuildingKind.FIELD]: (style) => fencedPlot(style, BlockType.FARMLAND),
   [BuildingKind.GUARD_POST]: (style) => ({
-    wallHeight: style.wallHeight + TOWER_EXTRA_HEIGHT, roofShape: style.roofShape === RoofShape.TENT ? RoofShape.TENT : RoofShape.FLAT,
+    wallHeight: style.wallHeight + TOWER_EXTRA_HEIGHT,
+    roofShape: style.roofShape === RoofShape.TENT ? RoofShape.TENT : RoofShape.FLAT,
+    lookout: true,
+    signboard: 'Posto da Guarda',
+    armory: true,
+    lantern: true,
   }),
 });
 

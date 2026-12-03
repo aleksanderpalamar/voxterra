@@ -9,6 +9,8 @@ import { DebugOverlay } from '../hud/debugOverlay.js';
 import { CULTURES } from '../society/cultures.js';
 import { TargetInfo } from '../hud/targetInfo.js';
 import { TargetLabel } from '../hud/targetLabel.js';
+import { signTextAt } from '../settlement/signs.js';
+import { BlockType } from '../world/blockTypes.js';
 import { StatsPanel } from '../hud/statsPanel.js';
 import { bindHotbarDisplay } from '../hud/hotbarPresenter.js';
 import { createStoredFlag } from '../persistence/storedFlag.js';
@@ -27,6 +29,11 @@ function createHotbarView({ document, requireElement, tiles }) {
 function describeSettlement(settlement) {
   if (settlement === null) return null;
   return { name: settlement.name, cultureName: CULTURES[settlement.culture].name, position: settlement.position };
+}
+
+function readSign(world, inspector, position) {
+  if (world.getBlock(position.x, position.y, position.z) !== BlockType.SIGN) return null;
+  return signTextAt(inspector.settlements.plansAround(position.x, position.z), position);
 }
 
 export function createHudComponents({ document, requireElement, storage, tiles, inspector, world, inventory, clock }) {
@@ -49,6 +56,7 @@ export function createHudComponents({ document, requireElement, storage, tiles, 
     targetInfo: new TargetInfo(
       new TargetLabel(requireElement('target-block'), document, createIcon),
       ({ x, y, z }) => world.getBlock(x, y, z),
+      (position) => readSign(world, inspector, position),
     ),
   };
 }

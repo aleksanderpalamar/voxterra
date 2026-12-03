@@ -1,10 +1,11 @@
 import { blockName } from '../world/blockTypes.js';
 
 export class TargetInfo {
-  constructor(label, blockAt) {
+  constructor(label, blockAt, signAt = () => null) {
     this.label = label;
     this.blockAt = blockAt;
-    this.shownType = null;
+    this.signAt = signAt;
+    this.shown = null;
     this.label.hide();
   }
 
@@ -13,18 +14,20 @@ export class TargetInfo {
       this.hide();
       return;
     }
-    this.show(this.blockAt(target.position));
+    const blockType = this.blockAt(target.position);
+    this.show(blockType, this.signAt(target.position) ?? blockName(blockType));
   }
 
-  show(blockType) {
-    if (blockType === this.shownType) return;
-    this.shownType = blockType;
-    this.label.show(blockType, blockName(blockType));
+  show(blockType, name) {
+    const shown = `${blockType}:${name}`;
+    if (shown === this.shown) return;
+    this.shown = shown;
+    this.label.show(blockType, name);
   }
 
   hide() {
-    if (this.shownType === null) return;
-    this.shownType = null;
+    if (this.shown === null) return;
+    this.shown = null;
     this.label.hide();
   }
 }

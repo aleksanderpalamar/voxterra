@@ -27,10 +27,10 @@ test('a casa tem cama de dois blocos, mesa e baú; a cabeceira encosta na parede
   const house = building(BuildingKind.HOUSE, Side.SOUTH);
   const pieces = furnitureOf(house);
   assert.deepEqual(pieces, [
-    { lx: 1, lz: 1, block: bedBlock(BedPart.HEAD, Facing.NORTH) },
-    { lx: 1, lz: 2, block: bedBlock(BedPart.FOOT, Facing.NORTH) },
-    { lx: 2, lz: 1, block: BlockType.TABLE },
-    { lx: 3, lz: 1, block: BlockType.CHEST },
+    { lx: 1, lz: 1, block: bedBlock(BedPart.HEAD, Facing.NORTH), ly: 0 },
+    { lx: 1, lz: 2, block: bedBlock(BedPart.FOOT, Facing.NORTH), ly: 0 },
+    { lx: 2, lz: 1, block: BlockType.TABLE, ly: 0 },
+    { lx: 3, lz: 1, block: BlockType.CHEST, ly: 0 },
   ]);
 });
 
@@ -50,7 +50,6 @@ test('cada prédio tem os móveis do seu uso', () => {
   assert.ok(blocks(BuildingKind.HALL).has(BlockType.BED));
   assert.ok(blocks(BuildingKind.SHRINE).has(BlockType.BENCH));
   assert.ok(blocks(BuildingKind.BARN).has(BlockType.THATCH));
-  assert.equal(furnitureOf(building(BuildingKind.PEN)).length, 0);
   assert.equal(furnitureOf(building(BuildingKind.GUARD_POST)).length, 0);
 });
 
@@ -61,4 +60,16 @@ test('sempre sobra chão livre dentro de cada prédio', () => {
     for (let lz = 1; lz < shell.depth - 1; lz += 1) for (let lx = 1; lx < shell.width - 1; lx += 1) if (!isFurnished(shell, lx, lz)) free += 1;
     assert.ok(free > 0, kind);
   });
+});
+
+test('cada prédio mostra o seu uso: altar no santuário, balcão na loja, fardos empilhados no celeiro, cocho no curral', () => {
+  const blocks = (kind) => furnitureOf(building(kind)).map(({ block }) => block);
+  assert.ok(blocks(BuildingKind.SHRINE).includes(BlockType.ALTAR));
+  const shop = furnitureOf(building(BuildingKind.SHOP, Side.SOUTH));
+  assert.deepEqual(shop.filter(({ lz }) => lz === 2).map(({ lx, block }) => [lx, block]), [[1, BlockType.TABLE], [3, BlockType.TABLE]], 'balcão com passagem no meio');
+  const barn = furnitureOf(building(BuildingKind.BARN));
+  assert.ok(barn.some(({ block, ly }) => block === BlockType.THATCH && ly === 1), 'fardos em pilha');
+  assert.ok(barn.some(({ block }) => block === BlockType.BARREL));
+  assert.ok(blocks(BuildingKind.WORKSHOP).includes(BlockType.BARREL));
+  assert.deepEqual([...new Set(blocks(BuildingKind.PEN))], [BlockType.TROUGH]);
 });

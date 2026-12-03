@@ -33,6 +33,10 @@ const FIXED_SHAPES = Object.freeze({
   [BlockType.CHEST]: Object.freeze([box([1, 0, 1], [15, 14, 15])]),
   [BlockType.TABLE]: Object.freeze([box([0, 13, 0], [16, 16, 16]), ...legsAt(CORNERS, 13, 2)]),
   [BlockType.BENCH]: Object.freeze([box([0, 7, 2], [16, 10, 14]), ...legsAt([[1, 3], [13, 3], [1, 11], [13, 11]], 7, 2)]),
+  [BlockType.TORCH]: Object.freeze([box([7, 0, 7], [9, 10, 9])]),
+  [BlockType.BARREL]: Object.freeze([box([2, 0, 2], [14, 14, 14])]),
+  [BlockType.ALTAR]: Object.freeze([box([1, 0, 1], [15, 12, 15])]),
+  [BlockType.TROUGH]: Object.freeze([box([1, 0, 1], [15, 6, 15])]),
 });
 
 const BED_SHAPES = new Map();

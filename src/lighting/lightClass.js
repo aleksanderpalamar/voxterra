@@ -9,7 +9,7 @@ export const LightClass = Object.freeze({
 });
 
 export function lightClassOf(type) {
-  if (type === BlockType.CAMPFIRE) return LightClass.EMISSIVE;
+  if (type === BlockType.CAMPFIRE || type === BlockType.TORCH || type === BlockType.LANTERN) return LightClass.EMISSIVE;
   if (renderLayerOf(type) === RenderLayer.WATER) return LightClass.WATER;
   if (!isSolidBlock(type)) return LightClass.EMPTY;
   return isOpaqueBlock(type) ? LightClass.OPAQUE : LightClass.FOLIAGE;

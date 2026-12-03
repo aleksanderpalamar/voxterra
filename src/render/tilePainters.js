@@ -1,3 +1,7 @@
+import {
+  altarSidePainter, altarTopPainter, barrelSidePainter, barrelTopPainter, signPainter, torchSidePainter, torchTopPainter,
+  lanternPainter, troughSidePainter, troughTopPainter, weaponRackPainter,
+} from './villagePainters.js';
 import { farmlandTopPainter, wheatSidePainter, wheatTopPainter } from './cropPainters.js';
 import { createRandom } from '../core/random.js';
 import { Tile, TILE_COUNT } from './blockTiles.js';
@@ -81,6 +85,17 @@ const TILE_PAINTERS = Object.freeze({
   [Tile.WHEAT_SIDE]: wheatSidePainter,
   [Tile.WHEAT_TOP]: wheatTopPainter,
   [Tile.BED_HEAD_TOP]: bedHeadTopPainter,
+  [Tile.TORCH_SIDE]: torchSidePainter,
+  [Tile.TORCH_TOP]: torchTopPainter,
+  [Tile.SIGN]: signPainter,
+  [Tile.WEAPON_RACK]: weaponRackPainter,
+  [Tile.BARREL_SIDE]: barrelSidePainter,
+  [Tile.BARREL_TOP]: barrelTopPainter,
+  [Tile.ALTAR_TOP]: altarTopPainter,
+  [Tile.ALTAR_SIDE]: altarSidePainter,
+  [Tile.TROUGH_TOP]: troughTopPainter,
+  [Tile.TROUGH_SIDE]: troughSidePainter,
+  [Tile.LANTERN]: lanternPainter,
 });
 
 export function paintTile(tile, seed = DEFAULT_TEXTURE_SEED) {

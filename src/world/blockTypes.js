@@ -38,6 +38,13 @@ export const BlockType = Object.freeze({
   BED_HEAD_EAST: 36,
   BED_HEAD_SOUTH: 37,
   BED_HEAD_WEST: 38,
+  TORCH: 39,
+  SIGN: 40,
+  WEAPON_RACK: 41,
+  BARREL: 42,
+  ALTAR: 43,
+  TROUGH: 44,
+  LANTERN: 45,
 });
 
 export const RenderLayer = Object.freeze({
@@ -91,6 +98,13 @@ const BLOCK_NAMES = Object.freeze({
   [BlockType.BED_HEAD_EAST]: 'Bed',
   [BlockType.BED_HEAD_SOUTH]: 'Bed',
   [BlockType.BED_HEAD_WEST]: 'Bed',
+  [BlockType.TORCH]: 'Torch',
+  [BlockType.SIGN]: 'Sign',
+  [BlockType.WEAPON_RACK]: 'Weapon Rack',
+  [BlockType.BARREL]: 'Barrel',
+  [BlockType.ALTAR]: 'Altar',
+  [BlockType.TROUGH]: 'Trough',
+  [BlockType.LANTERN]: 'Lantern',
 });
 
 const SOLID_BLOCK = Object.freeze({
@@ -123,6 +137,10 @@ const BLOCK_PROPERTIES = Object.freeze({
   [BlockType.BED_HEAD_EAST]: FURNITURE_BLOCK,
   [BlockType.BED_HEAD_SOUTH]: FURNITURE_BLOCK,
   [BlockType.BED_HEAD_WEST]: FURNITURE_BLOCK,
+  [BlockType.TORCH]: FURNITURE_BLOCK,
+  [BlockType.BARREL]: FURNITURE_BLOCK,
+  [BlockType.ALTAR]: FURNITURE_BLOCK,
+  [BlockType.TROUGH]: FURNITURE_BLOCK,
   [BlockType.WATER]: Object.freeze({
     solid: false,
     opaque: false,
