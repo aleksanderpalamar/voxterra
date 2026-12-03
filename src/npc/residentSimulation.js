@@ -44,8 +44,9 @@ export class ResidentSimulation {
       this.sinceThink = 0;
       this.refresh(position, hour);
     }
+    const neighbours = [...this.active.filter((agent) => agent.presence === Presence.VISIBLE), ...obstacles];
     this.agents.forEach((agent) => {
-      if (this.isLoaded(agent.position.x, agent.position.z)) agent.step(dt, this.collider, this.groundAt);
+      if (this.isLoaded(agent.position.x, agent.position.z)) agent.step(dt, this.collider, this.groundAt, neighbours);
     });
     this.keepApart(obstacles);
   }

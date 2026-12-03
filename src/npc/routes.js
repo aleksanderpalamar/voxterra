@@ -1,7 +1,8 @@
 import { doorCell } from '../settlement/buildingShape.js';
 import { doorstep } from '../settlement/settlementPaths.js';
+import { detourAround, wellHazard } from './plazaSafety.js';
 
-const HUB_OFFSET = 2;
+const HUB_OFFSET = 4;
 const DIRECT_DISTANCE = 12;
 
 function centerOf(x, z) {
@@ -20,7 +21,21 @@ export function buildingAt(plan, x, z) {
   return plan.buildings.find((b) => cellX >= b.minX && cellZ >= b.minZ && cellX < b.minX + b.width && cellZ < b.minZ + b.depth) ?? null;
 }
 
+function aroundWell(plan, from, route) {
+  const hazard = wellHazard(plan);
+  let previous = from;
+  return route.flatMap((point) => {
+    const legs = [...detourAround(hazard, previous, point), point];
+    previous = point;
+    return legs;
+  });
+}
+
 export function planRoute(plan, from, target) {
+  return aroundWell(plan, from, directRoute(plan, from, target));
+}
+
+function directRoute(plan, from, target) {
   const origin = buildingAt(plan, from.x, from.z);
   if (origin !== null && origin === target.building) return [target];
   if (origin === null && target.building === null && Math.hypot(target.x - from.x, target.z - from.z) < DIRECT_DISTANCE) return [target];

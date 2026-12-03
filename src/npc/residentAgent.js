@@ -1,11 +1,14 @@
 import { physiqueOf } from '../character/physique.js';
 import { MOVEMENT_SETTINGS, verticalVelocity } from '../player/movement.js';
 import { Routine } from './schedule.js';
+import { avoidanceDirection } from './avoidance.js';
+import { isFallenIntoWell, isInWellHazard, safeExit } from './plazaSafety.js';
 
 export const RESIDENT_WALK_SPEED = 2.2;
 export const ARRIVAL_DISTANCE = 0.35;
 export const STUCK_SECONDS = 2.5;
 const PROGRESS_EPSILON = 0.05;
+const AHEAD_DISTANCE = 0.6;
 const JUMP_INTENT = Object.freeze({ jump: true });
 const STAY_INTENT = Object.freeze({ jump: false });
 
@@ -69,18 +72,28 @@ export class ResidentAgent {
     this.resetProgress();
   }
 
-  step(dt, collider, groundAt) {
+  step(dt, collider, groundAt, neighbours = []) {
+    if (isFallenIntoWell(this.plan, this.position)) this.placeAt(safeExit(this.plan, this.position), groundAt);
     const waypoint = this.engagement === Engagement.TALKING ? undefined : this.route[0];
-    if (waypoint !== undefined) this.steer(dt, waypoint, groundAt);
+    if (waypoint !== undefined) this.steer(dt, waypoint, groundAt, neighbours);
     else this.velocity.x = this.velocity.z = 0;
-    const intent = this.blocked && this.grounded && waypoint !== undefined ? JUMP_INTENT : STAY_INTENT;
+    const intent = this.shouldJump(waypoint) ? JUMP_INTENT : STAY_INTENT;
     this.velocity.y = verticalVelocity(this.velocity.y, intent, this.grounded, dt, MOVEMENT_SETTINGS);
     const report = collider.move(this.position, this.velocity, dt, this.body);
     this.grounded = report.grounded;
     this.blocked = report.blockedHorizontally;
   }
 
-  steer(dt, waypoint, groundAt) {
+  shouldJump(waypoint) {
+    if (!this.blocked || !this.grounded || waypoint === undefined) return false;
+    const speed = Math.hypot(this.velocity.x, this.velocity.z);
+    if (speed === 0) return false;
+    const aheadX = this.position.x + (this.velocity.x / speed) * AHEAD_DISTANCE;
+    const aheadZ = this.position.z + (this.velocity.z / speed) * AHEAD_DISTANCE;
+    return !isInWellHazard(this.plan, aheadX, aheadZ);
+  }
+
+  steer(dt, waypoint, groundAt, neighbours) {
     const dx = waypoint.x - this.position.x;
     const dz = waypoint.z - this.position.z;
     const distance = Math.hypot(dx, dz);
@@ -89,10 +102,15 @@ export class ResidentAgent {
       this.resetProgress();
       return;
     }
-    this.trackProgress(dt, distance, waypoint, groundAt);
     this.yaw = Math.atan2(-dx, -dz);
-    this.velocity.x = (dx / distance) * RESIDENT_WALK_SPEED;
-    this.velocity.z = (dz / distance) * RESIDENT_WALK_SPEED;
+    const heading = avoidanceDirection(this, { x: dx / distance, z: dz / distance }, neighbours);
+    if (heading === null) {
+      this.velocity.x = this.velocity.z = 0;
+      return;
+    }
+    this.trackProgress(dt, distance, waypoint, groundAt);
+    this.velocity.x = heading.x * RESIDENT_WALK_SPEED;
+    this.velocity.z = heading.z * RESIDENT_WALK_SPEED;
   }
 
   trackProgress(dt, distance, waypoint, groundAt) {
@@ -110,6 +128,7 @@ export class ResidentAgent {
 
   shove(push, collider) {
     if (push.x === 0 && push.z === 0) return;
+    if (isInWellHazard(this.plan, this.position.x + push.x, this.position.z + push.z) && !isInWellHazard(this.plan, this.position.x, this.position.z)) return;
     collider.move(this.position, { x: push.x, y: 0, z: push.z }, 1, this.body);
   }
 

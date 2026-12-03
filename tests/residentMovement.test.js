@@ -10,7 +10,7 @@ import { pickResident } from '../src/npc/residentPicker.js';
 import { createFlatWorld } from './helpers.js';
 
 const GROUND = 5;
-const PLAN = Object.freeze({ settlementId: 's:0:0:0', buildings: [], well: { minX: 0, minZ: 0, padY: GROUND } });
+const PLAN = Object.freeze({ settlementId: 's:0:0:0', buildings: [], well: { minX: 100, minZ: 100, padY: GROUND } });
 
 function setup(blocks = []) {
   const world = createFlatWorld({ groundY: GROUND - 1 });
@@ -80,4 +80,33 @@ test('conversando, o morador para no lugar e olha para o jogador; liberado, segu
   agent.release();
   run(agent, collider, groundAt, 5);
   assert.ok(agent.position.x > 9);
+});
+
+function blocker(x, z) {
+  return { position: { x, y: GROUND, z }, body: { width: 0.6, height: 1.8 } };
+}
+
+[['outro morador', blocker(7.5, 2.5)], ['o jogador', blocker(7.5, 2.6)]].forEach(([who, obstacle]) => {
+  test(`o morador contorna ${who} parado no caminho, sem atravessá-lo`, () => {
+    const { collider, agent, groundAt } = setup();
+    const target = { x: 12.5, z: 2.5, y: GROUND, building: null };
+    agent.assign(Routine.WORK, target, [target]);
+    for (let t = 0; t < 12 && agent.walking; t += 0.05) {
+      agent.step(0.05, collider, groundAt, [agent, obstacle]);
+      const gap = Math.hypot(agent.position.x - obstacle.position.x, agent.position.z - obstacle.position.z);
+      assert.ok(gap > 0.45, `encostou demais: ${gap.toFixed(2)}`);
+    }
+    assert.equal(agent.walking, false, 'chegou ao destino');
+    assert.ok(Math.hypot(agent.position.x - 12.5, agent.position.z - 2.5) < 0.5);
+  });
+});
+
+test('cercado sem passagem, o morador espera em vez de empurrar', () => {
+  const { collider, agent, groundAt } = setup();
+  const target = { x: 12.5, z: 2.5, y: GROUND, building: null };
+  agent.assign(Routine.WORK, target, [target]);
+  const wall = [blocker(3.4, 2.5), blocker(3.1, 3.3), blocker(3.1, 1.7)];
+  for (let t = 0; t < 1; t += 0.05) agent.step(0.05, collider, groundAt, [agent, ...wall]);
+  assert.ok(Math.abs(agent.position.x - 2.5) < 0.05, 'ficou parado');
+  assert.equal(agent.walking, true, 'continua com a rota');
 });

@@ -3,8 +3,11 @@ import { PROFESSIONS, Profession } from '../society/professions.js';
 import { hashText } from '../society/seeding.js';
 import { isFurnished } from '../settlement/furniture.js';
 import { Place } from './schedule.js';
+import { isInWellHazard } from './plazaSafety.js';
 
-const PLAZA_RADII = Object.freeze([3, 4, 5]);
+const PLAZA_RINGS = Object.freeze([4.5, 6, 7.5]);
+const PLAZA_SPOTS_PER_RING = 20;
+const PLAZA_SPREAD = 7;
 const PERIMETER_MARGIN = 2;
 const OUTDOOR_TRIES = 8;
 const BUILDING_MARGIN = 1;
@@ -66,10 +69,22 @@ function ringPoint(center, angle, radius) {
   return { x: Math.round(center.x + Math.cos(angle) * radius), z: Math.round(center.z + Math.sin(angle) * radius) };
 }
 
+function plazaSpot(plan, slot) {
+  const spots = PLAZA_SPOTS_PER_RING * PLAZA_RINGS.length;
+  const index = slot % spots;
+  const radius = PLAZA_RINGS[Math.floor(index / PLAZA_SPOTS_PER_RING)];
+  const angle = ((index % PLAZA_SPOTS_PER_RING) / PLAZA_SPOTS_PER_RING) * Math.PI * 2;
+  return ringPoint(wellCenter(plan), angle, radius);
+}
+
 function plazaPoint(plan, npc, hour) {
-  const turn = hashText(`${npc.id}:${Math.floor(hour * SLOTS_PER_HOUR)}`);
-  const radius = PLAZA_RADII[turn % PLAZA_RADII.length];
-  const spot = ringPoint(wellCenter(plan), (turn % 360) * (Math.PI / 180), radius);
+  const first = npc.index * PLAZA_SPREAD + Math.floor(hour * SLOTS_PER_HOUR);
+  const spots = PLAZA_SPOTS_PER_RING * PLAZA_RINGS.length;
+  for (let attempt = 0; attempt < spots; attempt += 1) {
+    const spot = plazaSpot(plan, first + attempt);
+    if (!insideAnyBuilding(plan, spot.x, spot.z) && !isInWellHazard(plan, spot.x + 0.5, spot.z + 0.5)) return outdoorPoint(spot.x, spot.z);
+  }
+  const spot = plazaSpot(plan, first);
   return outdoorPoint(spot.x, spot.z);
 }
 
