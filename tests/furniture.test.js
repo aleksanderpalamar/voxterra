@@ -5,6 +5,7 @@ import { BlockType, PLACEABLE_BLOCKS, blockName, isSolidBlock } from '../src/wor
 import { ARCHITECTURE_STYLES, BuildingKind, styleFor } from '../src/settlement/architectureStyles.js';
 import { Side } from '../src/settlement/buildingShape.js';
 import { FURNITURE_BLOCKS, furnitureOf, isFurnished } from '../src/settlement/furniture.js';
+import { BedPart, Facing, bedBlock, bedPartOf } from '../src/world/beds.js';
 
 function building(kind, door = Side.SOUTH, architecture = Architecture.TIMBER_HOUSES) {
   const style = styleFor(ARCHITECTURE_STYLES[architecture], kind);
@@ -20,20 +21,26 @@ test('os móveis são blocos sólidos que o jogador pode colocar', () => {
   });
 });
 
-test('a casa tem cama, mesa e baú encostados na parede oposta à porta', () => {
+const isFoot = ({ block }) => bedPartOf(block)?.part === BedPart.FOOT;
+
+test('a casa tem cama de dois blocos, mesa e baú; a cabeceira encosta na parede oposta à porta', () => {
   const house = building(BuildingKind.HOUSE, Side.SOUTH);
   const pieces = furnitureOf(house);
-  assert.deepEqual(pieces.map(({ block }) => block), [BlockType.BED, BlockType.TABLE, BlockType.CHEST]);
-  pieces.forEach(({ lx, lz }) => {
-    assert.equal(lz, 1, 'fileira do fundo');
-    assert.ok(lx >= 1 && lx <= house.width - 2);
-  });
+  assert.deepEqual(pieces, [
+    { lx: 1, lz: 1, block: bedBlock(BedPart.HEAD, Facing.NORTH) },
+    { lx: 1, lz: 2, block: bedBlock(BedPart.FOOT, Facing.NORTH) },
+    { lx: 2, lz: 1, block: BlockType.TABLE },
+    { lx: 3, lz: 1, block: BlockType.CHEST },
+  ]);
 });
 
-test('a fileira do fundo acompanha a porta', () => {
-  assert.ok(furnitureOf(building(BuildingKind.HOUSE, Side.NORTH)).every(({ lz }) => lz === 3));
-  assert.ok(furnitureOf(building(BuildingKind.HOUSE, Side.WEST)).every(({ lx }) => lx === 3));
-  assert.ok(furnitureOf(building(BuildingKind.HOUSE, Side.EAST)).every(({ lx }) => lx === 1));
+test('a fileira do fundo acompanha a porta, e o pé da cama aponta para dentro', () => {
+  const along = (door, axis, value) => furnitureOf(building(BuildingKind.HOUSE, door)).filter((piece) => !isFoot(piece)).every((piece) => piece[axis] === value);
+  assert.ok(along(Side.NORTH, 'lz', 3));
+  assert.ok(along(Side.WEST, 'lx', 3));
+  assert.ok(along(Side.EAST, 'lx', 1));
+  const foot = furnitureOf(building(BuildingKind.HOUSE, Side.WEST)).find(isFoot);
+  assert.deepEqual([foot.lx, foot.lz, bedPartOf(foot.block).facing], [2, 1, Facing.EAST]);
 });
 
 test('cada prédio tem os móveis do seu uso', () => {

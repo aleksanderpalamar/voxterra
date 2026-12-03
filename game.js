@@ -34,6 +34,7 @@ import { createResidentsSession } from './src/game/residentWiring.js';
 import { createSocialMemory, createTownSession, restShelter } from './src/game/townWiring.js';
 import { createChestSession } from './src/game/chestWiring.js';
 import { createAnimalsSession } from './src/game/animalWiring.js';
+import { BedSession } from './src/game/bedSession.js';
 import { createRespawner } from './src/game/respawner.js';
 import { createExecutor } from './src/workers/createExecutor.js';
 import { loadSavedWorld, openWorldStore } from './src/persistence/openWorldStore.js';
@@ -170,6 +171,7 @@ async function buildGame(context, startScreen) {
     clock,
     residents: createResidentsSession({ scene: context.scene, world, builder: inspector.settlements, document, requireElement }),
     town,
+    beds: new BedSession({ inventory, world }),
     animals: createAnimalsSession({ scene: context.scene, world, builder: inspector.settlements, saved, autosave, inventory, clock }),
     chests: createChestSession({ saved, autosave, inventory, world, builder: inspector.settlements, document, requireElement, createIcon: createItemIcon }),
     targeting: new BlockTargeting(createTargetQuery(world)),

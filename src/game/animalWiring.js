@@ -1,5 +1,5 @@
 import { VoxelCollider } from '../physics/voxelCollider.js';
-import { createCollisionQuery } from '../world/worldQueries.js';
+import { createCollisionQuery, createShapeQuery } from '../world/worldQueries.js';
 import { chunkCoordinate } from '../world/chunkLayout.js';
 import { AnimalSimulation } from '../animals/animalSimulation.js';
 import { OwnedAnimals } from '../animals/ownedAnimals.js';
@@ -14,7 +14,7 @@ export function createAnimalsSession({ scene, world, builder, saved, autosave, i
   const simulation = new AnimalSimulation({
     builder,
     owned,
-    collider: new VoxelCollider(createCollisionQuery(world)),
+    collider: new VoxelCollider(createCollisionQuery(world), createShapeQuery(world)),
     isLoaded: (x, z) => world.getChunk(chunkCoordinate(x), chunkCoordinate(z)) !== null,
   });
   return new AnimalsSession({

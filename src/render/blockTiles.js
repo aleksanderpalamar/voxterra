@@ -1,6 +1,7 @@
 import { BlockType } from '../world/blockTypes.js';
 import { FaceDirection } from './faceDefinitions.js';
 import { tileUvRect } from './atlasLayout.js';
+import { BED_PART_BLOCKS, BedPart, bedPartOf } from '../world/beds.js';
 
 export const Tile = Object.freeze({
   GRASS_TOP: 0,
@@ -49,6 +50,7 @@ export const Tile = Object.freeze({
   FARMLAND_TOP: 43,
   WHEAT_SIDE: 44,
   WHEAT_TOP: 45,
+  BED_HEAD_TOP: 46,
 });
 
 export const TILE_COUNT = Object.keys(Tile).length;
@@ -87,7 +89,6 @@ const BLOCK_TILES = Object.freeze({
   [BlockType.THATCH]: uniformTiles(Tile.THATCH),
   [BlockType.MUD_BRICK]: uniformTiles(Tile.MUD_BRICK),
   [BlockType.HIDE]: uniformTiles(Tile.HIDE),
-  [BlockType.BED]: Object.freeze({ top: Tile.BED_TOP, bottom: Tile.PLANKS, side: Tile.BED_SIDE }),
   [BlockType.CHEST]: Object.freeze({ top: Tile.CHEST_TOP, bottom: Tile.PLANKS, side: Tile.CHEST_SIDE }),
   [BlockType.TABLE]: Object.freeze({ top: Tile.TABLE_TOP, bottom: Tile.PLANKS, side: Tile.TABLE_SIDE }),
   [BlockType.BENCH]: Object.freeze({ top: Tile.BENCH_TOP, bottom: Tile.PLANKS, side: Tile.BENCH_SIDE }),
@@ -96,10 +97,20 @@ const BLOCK_TILES = Object.freeze({
   [BlockType.WHEAT]: Object.freeze({ top: Tile.WHEAT_TOP, bottom: Tile.WHEAT_TOP, side: Tile.WHEAT_SIDE }),
 });
 
+const BED_TILES = Object.freeze({
+  [BedPart.FOOT]: Object.freeze({ top: Tile.BED_TOP, bottom: Tile.PLANKS, side: Tile.BED_SIDE }),
+  [BedPart.HEAD]: Object.freeze({ top: Tile.BED_HEAD_TOP, bottom: Tile.PLANKS, side: Tile.BED_SIDE }),
+});
+
+const ALL_TILES = Object.freeze({
+  ...BLOCK_TILES,
+  ...Object.fromEntries(BED_PART_BLOCKS.map((block) => [block, BED_TILES[bedPartOf(block).part]])),
+});
+
 const MISSING_TILES = uniformTiles(Tile.STONE);
 
 export function tileFor(blockType, direction) {
-  const tiles = BLOCK_TILES[blockType] ?? MISSING_TILES;
+  const tiles = ALL_TILES[blockType] ?? MISSING_TILES;
   switch (direction) {
     case FaceDirection.TOP:
       return tiles.top;

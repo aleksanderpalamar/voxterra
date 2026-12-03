@@ -1,4 +1,5 @@
 import { isOpaqueBlock, isSolidBlock } from './blockTypes.js';
+import { hasShape, shapeOf } from './blockShapes.js';
 
 export function createCollisionQuery(world) {
   return (x, y, z) => {
@@ -11,8 +12,13 @@ export function createCollisionQuery(world) {
 export function createOcclusionQuery(world) {
   return (x, y, z) => {
     if (y < 0) return true;
-    return isSolidBlock(world.getBlock(x, y, z));
+    const block = world.getBlock(x, y, z);
+    return isSolidBlock(block) && !hasShape(block);
   };
+}
+
+export function createShapeQuery(world) {
+  return (x, y, z) => (world.contains(x, y, z) ? shapeOf(world.getBlock(x, y, z)) : null);
 }
 
 export function createOpacityQuery(world) {

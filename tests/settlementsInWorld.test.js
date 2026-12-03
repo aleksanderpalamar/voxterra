@@ -6,6 +6,7 @@ import { CHUNK_SIZE, chunkCoordinate } from '../src/world/chunkLayout.js';
 import { Side, doorCell } from '../src/settlement/buildingShape.js';
 import { furnitureOf, isFurnished } from '../src/settlement/furniture.js';
 import { cropsOf } from '../src/settlement/crops.js';
+import { isBedBlock } from '../src/world/beds.js';
 import { whereabouts } from '../src/npc/residentSimulation.js';
 import { SITE_CELL_SIZE, SITE_MARGIN, siteCells } from '../src/society/regions.js';
 
@@ -105,7 +106,7 @@ test('as casas aparecem mobiliadas no mundo', () => {
   const floorY = house.padY + house.style.raise + 1;
   const placed = furnitureOf(house).map(({ lx, lz }) => getBlock(house.minX + lx, floorY, house.minZ + lz));
   assert.deepEqual(placed, furnitureOf(house).map(({ block }) => block));
-  assert.ok(placed.includes(BlockType.BED));
+  assert.ok(placed.some(isBedBlock));
 });
 
 test('os moradores nunca têm um móvel como destino dentro de casa', () => {

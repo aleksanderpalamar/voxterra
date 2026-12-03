@@ -1,4 +1,4 @@
-import { anyCellInBox, bodyBox } from './aabb.js';
+import { anyCellInBox, blockBox, bodyBox, boxesOverlap } from './aabb.js';
 
 const MAX_STEP_DISTANCE = 0.35;
 const SKIN = 1e-4;
@@ -21,13 +21,38 @@ function stepCount(velocity, dt) {
   return Math.max(1, Math.ceil(largest / MAX_STEP_DISTANCE));
 }
 
+const noShape = () => null;
+
+function partBox(x, y, z, part) {
+  return {
+    minX: x + part.min[0], minY: y + part.min[1], minZ: z + part.min[2],
+    maxX: x + part.max[0], maxY: y + part.max[1], maxZ: z + part.max[2],
+  };
+}
+
 export class VoxelCollider {
-  constructor(isSolid) {
+  constructor(isSolid, shapeAt = noShape) {
     this.isSolid = isSolid;
+    this.shapeAt = shapeAt;
+  }
+
+  cellBoxes(x, y, z) {
+    const shape = this.shapeAt(x, y, z);
+    return shape === null ? [blockBox(x, y, z)] : shape.map((part) => partBox(x, y, z, part));
+  }
+
+  overlapping(position, body) {
+    const box = bodyBox(position, body);
+    const hits = [];
+    anyCellInBox(box, (x, y, z) => {
+      if (this.isSolid(x, y, z)) hits.push(...this.cellBoxes(x, y, z).filter((cell) => boxesOverlap(cell, box)));
+      return false;
+    });
+    return hits;
   }
 
   collides(position, body) {
-    return anyCellInBox(bodyBox(position, body), this.isSolid);
+    return this.overlapping(position, body).length > 0;
   }
 
   move(position, velocity, dt, body) {
@@ -48,20 +73,21 @@ export class VoxelCollider {
   moveAxis(position, velocity, axis, delta, body) {
     if (delta === 0) return Contact.NONE;
     position[axis] += delta;
-    if (!this.collides(position, body)) return Contact.NONE;
-    position[axis] = this.resolvedCoordinate(position, axis, delta, body);
+    const hits = this.overlapping(position, body);
+    if (hits.length === 0) return Contact.NONE;
+    position[axis] = this.resolvedCoordinate(position, axis, delta, body, hits);
     velocity[axis] = 0;
     return delta < 0 ? Contact.NEGATIVE : Contact.POSITIVE;
   }
 
-  resolvedCoordinate(position, axis, delta, body) {
+  resolvedCoordinate(position, axis, delta, body, hits) {
     const box = bodyBox(position, body);
     const bounds = AXIS_BOUNDS[axis];
     if (delta > 0) {
       const extent = box[bounds.max] - position[axis];
-      return Math.floor(box[bounds.max]) - extent - SKIN;
+      return Math.min(...hits.map((hit) => hit[bounds.min])) - extent - SKIN;
     }
     const extent = position[axis] - box[bounds.min];
-    return Math.floor(box[bounds.min]) + 1 + extent + SKIN;
+    return Math.max(...hits.map((hit) => hit[bounds.max])) + extent + SKIN;
   }
 }

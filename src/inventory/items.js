@@ -1,4 +1,5 @@
 import { BlockType } from '../world/blockTypes.js';
+import { BED_PART_BLOCKS } from '../world/beds.js';
 
 export const MAX_STACK = 32;
 
@@ -113,6 +114,7 @@ export const ITEMS = Object.freeze({
 const HARVESTS = Object.freeze([
   [BlockType.WHEAT, Item.WHEAT],
   [BlockType.FARMLAND, Item.DIRT],
+  ...BED_PART_BLOCKS.map((block) => [block, Item.BED]),
 ]);
 
 const BLOCK_DROPS = new Map([

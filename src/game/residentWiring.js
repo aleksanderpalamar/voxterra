@@ -1,5 +1,5 @@
 import { VoxelCollider } from '../physics/voxelCollider.js';
-import { createCollisionQuery } from '../world/worldQueries.js';
+import { createCollisionQuery, createShapeQuery } from '../world/worldQueries.js';
 import { chunkCoordinate } from '../world/chunkLayout.js';
 import { ResidentSimulation } from '../npc/residentSimulation.js';
 import { ResidentsView } from '../render/residentsView.js';
@@ -13,7 +13,7 @@ export function createResidentsSession({ scene, world, builder, document, requir
   };
   const simulation = new ResidentSimulation({
     builder,
-    collider: new VoxelCollider(createCollisionQuery(world)),
+    collider: new VoxelCollider(createCollisionQuery(world), createShapeQuery(world)),
     groundAt,
     isLoaded: (x, z) => world.getChunk(chunkCoordinate(x), chunkCoordinate(z)) !== null,
   });

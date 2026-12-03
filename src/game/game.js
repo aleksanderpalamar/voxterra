@@ -41,6 +41,7 @@ export class Game {
     this.town = dependencies.town;
     this.chests = dependencies.chests;
     this.animals = dependencies.animals;
+    this.beds = dependencies.beds;
     this.screen = null;
     this.state = GameState.LOADING;
   }

@@ -31,6 +31,13 @@ export const BlockType = Object.freeze({
   WORKBENCH: 29,
   FARMLAND: 30,
   WHEAT: 31,
+  BED_FOOT_EAST: 32,
+  BED_FOOT_SOUTH: 33,
+  BED_FOOT_WEST: 34,
+  BED_HEAD_NORTH: 35,
+  BED_HEAD_EAST: 36,
+  BED_HEAD_SOUTH: 37,
+  BED_HEAD_WEST: 38,
 });
 
 export const RenderLayer = Object.freeze({
@@ -77,6 +84,13 @@ const BLOCK_NAMES = Object.freeze({
   [BlockType.WORKBENCH]: 'Workbench',
   [BlockType.FARMLAND]: 'Farmland',
   [BlockType.WHEAT]: 'Wheat',
+  [BlockType.BED_FOOT_EAST]: 'Bed',
+  [BlockType.BED_FOOT_SOUTH]: 'Bed',
+  [BlockType.BED_FOOT_WEST]: 'Bed',
+  [BlockType.BED_HEAD_NORTH]: 'Bed',
+  [BlockType.BED_HEAD_EAST]: 'Bed',
+  [BlockType.BED_HEAD_SOUTH]: 'Bed',
+  [BlockType.BED_HEAD_WEST]: 'Bed',
 });
 
 const SOLID_BLOCK = Object.freeze({
@@ -88,6 +102,7 @@ const SOLID_BLOCK = Object.freeze({
 });
 
 const LEAVES_BLOCK = Object.freeze({ ...SOLID_BLOCK, opaque: false });
+const FURNITURE_BLOCK = LEAVES_BLOCK;
 
 const BLOCK_PROPERTIES = Object.freeze({
   [BlockType.AIR]: Object.freeze({ ...SOLID_BLOCK, solid: false, opaque: false, replaceable: true, layer: RenderLayer.NONE }),
@@ -97,6 +112,17 @@ const BLOCK_PROPERTIES = Object.freeze({
   [BlockType.JUNGLE_LEAVES]: LEAVES_BLOCK,
   [BlockType.PERSISTENT_LEAVES]: LEAVES_BLOCK,
   [BlockType.WHEAT]: LEAVES_BLOCK,
+  [BlockType.CHEST]: FURNITURE_BLOCK,
+  [BlockType.TABLE]: FURNITURE_BLOCK,
+  [BlockType.BENCH]: FURNITURE_BLOCK,
+  [BlockType.BED]: FURNITURE_BLOCK,
+  [BlockType.BED_FOOT_EAST]: FURNITURE_BLOCK,
+  [BlockType.BED_FOOT_SOUTH]: FURNITURE_BLOCK,
+  [BlockType.BED_FOOT_WEST]: FURNITURE_BLOCK,
+  [BlockType.BED_HEAD_NORTH]: FURNITURE_BLOCK,
+  [BlockType.BED_HEAD_EAST]: FURNITURE_BLOCK,
+  [BlockType.BED_HEAD_SOUTH]: FURNITURE_BLOCK,
+  [BlockType.BED_HEAD_WEST]: FURNITURE_BLOCK,
   [BlockType.WATER]: Object.freeze({
     solid: false,
     opaque: false,

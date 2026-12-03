@@ -4,6 +4,8 @@ import { AO_BRIGHTNESS, quadIndices, vertexOcclusion } from './ambientOcclusion.
 import { createMeshBuffers, pushVertex, toMeshData } from './meshBuffers.js';
 import { appendWaterFaces } from './waterMesher.js';
 import { NEUTRAL_TINT } from './climateTint.js';
+import { appendShapedFaces } from './shapedMesher.js';
+import { shapeOf } from '../world/blockShapes.js';
 
 const withoutTint = () => NEUTRAL_TINT;
 
@@ -36,7 +38,9 @@ export function buildChunkMesh(source, bounds, tileUv, tintAt = withoutTint) {
       for (let x = bounds.minX; x < bounds.maxX; x++) {
         const blockType = source.getBlock(x, y, z);
         const layer = renderLayerOf(blockType);
-        if (layer === RenderLayer.SOLID) appendSolidFaces(solid, source, blockType, x, y, z, appearance);
+        const shape = layer === RenderLayer.SOLID ? shapeOf(blockType) : null;
+        if (shape !== null) appendShapedFaces(solid, source, blockType, shape, [x, y, z], tileUv);
+        else if (layer === RenderLayer.SOLID) appendSolidFaces(solid, source, blockType, x, y, z, appearance);
         else if (layer === RenderLayer.WATER) appendWaterFaces(water, source, blockType, x, y, z, tileUv);
       }
     }

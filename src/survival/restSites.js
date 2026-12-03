@@ -1,4 +1,5 @@
 import { BlockType } from '../world/blockTypes.js';
+import { isBedBlock } from '../world/beds.js';
 
 export const CAMP_RADIUS = 4;
 export const BED_RADIUS = 2;
@@ -11,19 +12,19 @@ function offsetsWithin(radius) {
 const CAMP_OFFSETS = offsetsWithin(CAMP_RADIUS);
 const BED_OFFSETS = offsetsWithin(BED_RADIUS);
 
-function isNear(getBlock, position, offsets, block) {
+function isNear(getBlock, position, offsets, matches) {
   const x = Math.floor(position.x);
   const y = Math.floor(position.y);
   const z = Math.floor(position.z);
-  return offsets.some(([dx, dy, dz]) => getBlock(x + dx, y + dy, z + dz) === block);
+  return offsets.some(([dx, dy, dz]) => matches(getBlock(x + dx, y + dy, z + dz)));
 }
 
 export function isNearCampfire(getBlock, position) {
-  return isNear(getBlock, position, CAMP_OFFSETS, BlockType.CAMPFIRE);
+  return isNear(getBlock, position, CAMP_OFFSETS, (block) => block === BlockType.CAMPFIRE);
 }
 
 export function isNearBed(getBlock, position) {
-  return isNear(getBlock, position, BED_OFFSETS, BlockType.BED);
+  return isNear(getBlock, position, BED_OFFSETS, isBedBlock);
 }
 
 export function hasPrivateBed(getBlock, isInsideSettlement, position) {

@@ -25,7 +25,7 @@ export function placementPosition(hit) {
   };
 }
 
-function hasFace(hit) {
+export function hasFace(hit) {
   return hit.normal.x !== 0 || hit.normal.y !== 0 || hit.normal.z !== 0;
 }
 

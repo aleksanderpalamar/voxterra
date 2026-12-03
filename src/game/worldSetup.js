@@ -1,7 +1,7 @@
 import { WORLD_HEIGHT } from '../world/chunkLayout.js';
 import { ChunkStreamer } from '../world/chunkStreamer.js';
 import { findLandCenter, findSpawnPoint } from '../world/worldGenerator.js';
-import { createCollisionQuery, createRenderSource } from '../world/worldQueries.js';
+import { createCollisionQuery, createRenderSource, createShapeQuery } from '../world/worldQueries.js';
 import { mediumAt } from '../world/fluids.js';
 import { VoxelCollider } from '../physics/voxelCollider.js';
 import { Player } from '../player/player.js';
@@ -59,7 +59,7 @@ export function startingPoint(saved, inspector) {
 }
 
 export function createPlayer(world, saved, start) {
-  const collider = new VoxelCollider(createCollisionQuery(world));
+  const collider = new VoxelCollider(createCollisionQuery(world), createShapeQuery(world));
   const mediumAtPoint = (x, y, z) => mediumAt((bx, by, bz) => world.getBlock(bx, by, bz), x, y, z);
   const spawn = saved === null ? findSpawnPoint(world, start.x, start.z) : saved.player;
   const player = new Player({ spawn, collider, mediumAt: mediumAtPoint });

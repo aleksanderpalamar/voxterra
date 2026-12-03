@@ -1,6 +1,7 @@
 import { BlockType } from '../world/blockTypes.js';
 import { BuildingKind } from './architectureStyles.js';
 import { Side } from './buildingShape.js';
+import { BedPart, Facing, FACING_STEP, bedBlock } from '../world/beds.js';
 
 export const FURNITURE_BLOCKS = Object.freeze([BlockType.BED, BlockType.CHEST, BlockType.TABLE, BlockType.BENCH, BlockType.WORKBENCH]);
 
@@ -28,12 +29,30 @@ function backRow({ width, depth, door }) {
   return alongZ(width - 2);
 }
 
+const HEAD_TOWARD_WALL = Object.freeze({
+  [Side.SOUTH]: Facing.NORTH,
+  [Side.NORTH]: Facing.SOUTH,
+  [Side.EAST]: Facing.WEST,
+  [Side.WEST]: Facing.EAST,
+});
+
+function placed(lx, lz, block) {
+  return Object.freeze({ lx, lz, block });
+}
+
+function piecesAt(building, [lx, lz], block) {
+  if (block !== BED) return [placed(lx, lz, block)];
+  const facing = HEAD_TOWARD_WALL[building.door];
+  const step = FACING_STEP[facing];
+  return [placed(lx, lz, bedBlock(BedPart.HEAD, facing)), placed(lx - step.x, lz - step.z, bedBlock(BedPart.FOOT, facing))];
+}
+
 export function furnitureOf(building) {
   const pieces = FURNISHINGS[building.kind] ?? [];
   if (building.width < 3 || building.depth < 3) return [];
   return backRow(building)
     .slice(0, pieces.length)
-    .map(([lx, lz], index) => Object.freeze({ lx, lz, block: pieces[index] }));
+    .flatMap((cell, index) => piecesAt(building, cell, pieces[index]));
 }
 
 export function isFurnished(building, lx, lz) {

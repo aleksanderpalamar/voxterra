@@ -23,20 +23,22 @@ function grain(random) {
 
 export function bedTopPainter(random) {
   return (x, y) => {
-    if (isEdge(x, y)) return jitter(WOOD_DARK, random, 0.05);
-    if (y < 5) return jitter(PILLOW, random, 0.03);
+    if (x < EDGE || x > LAST - EDGE) return jitter(WOOD_DARK, random, 0.05);
     return jitter(shade(WOOL, (x + y) % 6 === 0 ? 0.85 : 1), random, 0.05);
+  };
+}
+
+export function bedHeadTopPainter(random) {
+  return (x, y) => {
+    if (isEdge(x, y)) return jitter(WOOD_DARK, random, 0.05);
+    if (x >= 3 && x <= 12 && y >= 3 && y <= 12) return jitter(PILLOW, random, 0.03);
+    return jitter(WOOL, random, 0.05);
   };
 }
 
 export function bedSidePainter(random) {
   const wood = grain(random);
-  return (x, y) => {
-    if (y < 4) return jitter(WOOL, random, 0.05);
-    if (y > 11 && (x < 2 || x > 13)) return jitter(WOOD_DARK, random, 0.05);
-    if (y > 11) return jitter(shade(WOOD_DARK, 0.45), random, 0.05);
-    return wood(x, y);
-  };
+  return (x, y) => (y < 10 ? jitter(WOOL, random, 0.05) : wood(x, y));
 }
 
 export function chestTopPainter(random) {
@@ -74,11 +76,7 @@ export function benchTopPainter(random) {
 
 export function benchSidePainter(random) {
   const wood = grain(random);
-  return (x, y) => {
-    if (y < 4) return wood(x, y);
-    if (y > 7 && (x < 3 || x > 12)) return jitter(WOOD_DARK, random, 0.05);
-    return jitter(shade(WOOD_DARK, 0.45), random, 0.05);
-  };
+  return (x, y) => (y % 5 === 4 ? jitter(WOOD_DARK, random, 0.05) : wood(x, y));
 }
 
 export function workbenchTopPainter(random) {

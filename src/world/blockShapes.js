@@ -1,0 +1,51 @@
+import { BlockType } from './blockTypes.js';
+import { BedPart, Facing, bedPartOf } from './beds.js';
+
+const UNIT = 1 / 16;
+
+function box(from, to, look = null) {
+  return Object.freeze({ min: from.map((value) => value * UNIT), max: to.map((value) => value * UNIT), look });
+}
+
+function legsAt(corners, height, size) {
+  return corners.map(([x, z]) => box([x, 0, z], [x + size, height, z + size], BlockType.PLANKS));
+}
+
+const OPPOSITE = Object.freeze({
+  [Facing.NORTH]: Facing.SOUTH, [Facing.SOUTH]: Facing.NORTH, [Facing.EAST]: Facing.WEST, [Facing.WEST]: Facing.EAST,
+});
+
+const BED_LEG_CORNERS = Object.freeze({
+  [Facing.NORTH]: [[0, 0], [13, 0]],
+  [Facing.SOUTH]: [[0, 13], [13, 13]],
+  [Facing.EAST]: [[13, 0], [13, 13]],
+  [Facing.WEST]: [[0, 0], [0, 13]],
+});
+
+function bedShape({ part, facing }) {
+  const outward = part === BedPart.HEAD ? facing : OPPOSITE[facing];
+  return Object.freeze([box([0, 3, 0], [16, 9, 16]), ...legsAt(BED_LEG_CORNERS[outward], 3, 3)]);
+}
+
+const CORNERS = Object.freeze([[1, 1], [13, 1], [1, 13], [13, 13]]);
+
+const FIXED_SHAPES = Object.freeze({
+  [BlockType.CHEST]: Object.freeze([box([1, 0, 1], [15, 14, 15])]),
+  [BlockType.TABLE]: Object.freeze([box([0, 13, 0], [16, 16, 16]), ...legsAt(CORNERS, 13, 2)]),
+  [BlockType.BENCH]: Object.freeze([box([0, 7, 2], [16, 10, 14]), ...legsAt([[1, 3], [13, 3], [1, 11], [13, 11]], 7, 2)]),
+});
+
+const BED_SHAPES = new Map();
+
+export function shapeOf(block) {
+  const fixed = FIXED_SHAPES[block];
+  if (fixed !== undefined) return fixed;
+  const piece = bedPartOf(block);
+  if (piece === null) return null;
+  if (!BED_SHAPES.has(block)) BED_SHAPES.set(block, bedShape(piece));
+  return BED_SHAPES.get(block);
+}
+
+export function hasShape(block) {
+  return shapeOf(block) !== null;
+}

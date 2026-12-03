@@ -25,7 +25,7 @@ import { campfireBottomPainter, campfireSidePainter, campfireTopPainter } from '
 import { dummyBottomPainter, dummySidePainter, dummyTopPainter } from './dummyPainters.js';
 import { cobblestonePainter, hidePainter, mudBrickPainter, planksPainter, thatchPainter } from './buildingPainters.js';
 import {
-  bedSidePainter, bedTopPainter, benchSidePainter, benchTopPainter, chestSidePainter, chestTopPainter,
+  bedSidePainter, bedHeadTopPainter, bedTopPainter, benchSidePainter, benchTopPainter, chestSidePainter, chestTopPainter,
   tableSidePainter, tableTopPainter, workbenchSidePainter, workbenchTopPainter,
 } from './furniturePainters.js';
 
@@ -80,6 +80,7 @@ const TILE_PAINTERS = Object.freeze({
   [Tile.FARMLAND_TOP]: farmlandTopPainter,
   [Tile.WHEAT_SIDE]: wheatSidePainter,
   [Tile.WHEAT_TOP]: wheatTopPainter,
+  [Tile.BED_HEAD_TOP]: bedHeadTopPainter,
 });
 
 export function paintTile(tile, seed = DEFAULT_TEXTURE_SEED) {
