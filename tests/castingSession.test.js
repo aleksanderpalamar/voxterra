@@ -4,6 +4,7 @@ import { CharacterClass } from '../src/character/classes.js';
 import { CombatReport } from '../src/combat/combatReport.js';
 import { AttackOutcome, RollMode } from '../src/combat/rolls.js';
 import { CombatSession } from '../src/game/combatSession.js';
+import { PayloadKind } from '../src/game/archery.js';
 import { Item } from '../src/inventory/items.js';
 import { Spell } from '../src/magic/spells.js';
 import { RestKind } from '../src/survival/rest.js';
@@ -249,4 +250,14 @@ test('se a ponta do cajado passa do alvo, o raio começa mais perto do olho', as
   const { from, to } = touchArc(ctx);
   assert.ok(from.x < to.x, 'o início fica antes da superfície');
   assert.ok(from.x > 0.5, 'mas na direção do cajado');
+});
+
+test('quem não tem o arco como arma de classe atira com um arco comprado, sem lançar a magia', () => {
+  const { combat, reports, inventory } = setup(WIZARD, { held: Item.LONGBOW });
+  inventory.count = () => 20;
+  combat.useHeld(VIEWER, null);
+  assert.equal(combat.projectiles.list.length, 1);
+  assert.equal(combat.projectiles.list[0].payload.kind, PayloadKind.ARROW);
+  assert.equal(combat.casting.resources.slots.available, combat.casting.resources.slots.max);
+  assert.ok(reports.every((report) => report.spell === undefined));
 });

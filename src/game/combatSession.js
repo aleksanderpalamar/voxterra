@@ -74,7 +74,7 @@ export class CombatSession {
   }
 
   useRanged(weapon, viewer) {
-    if (this.casting.active !== null) {
+    if (this.casting.shootsWithWeapon && this.casting.active !== null) {
       this.cast(viewer);
       return;
     }

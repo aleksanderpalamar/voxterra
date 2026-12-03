@@ -57,6 +57,10 @@ export class CastingSession {
     return this.options[this.index] ?? null;
   }
 
+  get shootsWithWeapon() {
+    return this.options[0] === WEAPON_OPTION;
+  }
+
   get active() {
     return SPELLS[this.selection] ?? null;
   }
