@@ -28,7 +28,8 @@ export function createWorldView({ context, document, world, tiles, seed, executo
     palette: createVoxelPalette(createTileAlbedo(tiles)),
     chunkBlocks: (chunkX, chunkZ) => world.getChunk(chunkX, chunkZ)?.blocks ?? null,
   });
-  Object.values(materials).forEach((material) => lighting.adoptTerrain(material));
+  lighting.adoptTerrain(materials.solid);
+  lighting.adoptWater(materials.water);
   const view = new WorldView({
     context,
     document,

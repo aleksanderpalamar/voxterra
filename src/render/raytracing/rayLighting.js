@@ -2,7 +2,7 @@ import { CHUNK_SIZE, chunkCoordinate } from '../../world/chunkLayout.js';
 import { VoxelSync } from '../../lighting/voxelSync.js';
 import { encodeChunkVoxels } from '../../lighting/chunkVoxels.js';
 import { probeOrigin } from '../../lighting/probeWindow.js';
-import { skyLight } from '../../lighting/skyLight.js';
+import { skyLight, skyReflection } from '../../lighting/skyLight.js';
 import { VoxelTexture } from './voxelTexture.js';
 import { ProbeVolume } from './probeVolume.js';
 import { createRayUniforms, writeCasters } from './rayUniforms.js';
@@ -28,6 +28,10 @@ export class RayLighting {
     applyRayLighting(material, this.uniforms, RayVariant.TERRAIN);
   }
 
+  adoptWater(material) {
+    applyRayLighting(material, this.uniforms, RayVariant.WATER);
+  }
+
   markChunk(chunkX, chunkZ) {
     this.sync.markChunk(chunkX, chunkZ);
   }
@@ -46,6 +50,9 @@ export class RayLighting {
     this.uniforms.rtSkyZenith.value.fromArray(light.zenith);
     this.uniforms.rtSkyHorizon.value.fromArray(light.horizon);
     this.uniforms.rtAmbient.value.fromArray(light.ambient);
+    const mirrored = skyReflection(palette);
+    this.uniforms.rtReflectZenith.value.fromArray(mirrored.zenith);
+    this.uniforms.rtReflectHorizon.value.fromArray(mirrored.horizon);
   }
 
   setCasters(boxes) {

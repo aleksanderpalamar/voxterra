@@ -1,4 +1,5 @@
 import { lightClassOf } from './lightClass.js';
+import { GLOSS_SHIFT, glossOf } from './surfaceGloss.js';
 
 export const PALETTE_STRIDE = 4;
 const BLOCK_TYPES = 256;
@@ -14,7 +15,7 @@ export function createVoxelPalette(albedoOf) {
     albedoOf(type).forEach((value, channel) => {
       palette[offset + channel] = toByte(value);
     });
-    palette[offset + 3] = lightClassOf(type);
+    palette[offset + 3] = lightClassOf(type) | (glossOf(type) << GLOSS_SHIFT);
   }
   return palette;
 }
