@@ -1,9 +1,12 @@
 import { pickResident } from '../npc/residentPicker.js';
 import { Presence } from '../npc/residentAgent.js';
 import { crowdPushes } from '../npc/crowding.js';
+import { Trust } from '../social/localTrust.js';
 
-function presenceOf(player, species) {
-  return { position: player.position, body: player.dimensions, species };
+const UNKNOWN_EVERYWHERE = () => Trust.UNKNOWN;
+
+function presenceOf(player, species, trustIn) {
+  return { position: player.position, body: player.dimensions, species, trustIn };
 }
 
 export class ResidentsSession {
@@ -16,8 +19,8 @@ export class ResidentsSession {
     simulation.onAgentRemoved((agent) => view.remove(agent));
   }
 
-  update(dt, { inWorld, playing, player, hour, blockTarget, species = null }) {
-    if (inWorld) this.advance(dt, presenceOf(player, species), player, hour);
+  update(dt, { inWorld, playing, player, hour, blockTarget, species = null, trustIn = UNKNOWN_EVERYWHERE }) {
+    if (inWorld) this.advance(dt, presenceOf(player, species, trustIn), player, hour);
     this.view.update(dt, this.simulation.active);
     this.focused = playing ? this.lookedAt(player, blockTarget) : null;
     this.label.update(this.focused);

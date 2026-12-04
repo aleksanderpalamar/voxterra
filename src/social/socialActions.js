@@ -10,11 +10,11 @@ export const InsightOutcome = Object.freeze({
 });
 
 export class SocialActions {
-  constructor({ memory, roll, subject, bias }) {
+  constructor({ memory, roll, subject }) {
     this.memory = memory;
     this.roll = roll;
     this.subject = subject;
-    this.encounters = new SocialEncounters({ roll, ledger: memory.ledger, lockouts: memory.lockouts, bias });
+    this.encounters = new SocialEncounters({ roll, ledger: memory.ledger, lockouts: memory.lockouts });
   }
 
   attitude(npc) {

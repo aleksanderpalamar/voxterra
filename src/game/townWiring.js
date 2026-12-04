@@ -7,7 +7,7 @@ import { Statecraft } from '../society/statecraft.js';
 import { PLAYER_SUBJECT, TownSession } from './townSession.js';
 import { SleepSession } from './sleepSession.js';
 import { playerKinship } from './playerKinship.js';
-import { KINSHIP_STANDING } from '../society/kinship.js';
+import { localTrust } from '../social/localTrust.js';
 
 export function createSocialMemory({ saved, autosave }) {
   const memory = SocialMemory.fromJSON(saved?.social ?? null);
@@ -17,10 +17,11 @@ export function createSocialMemory({ saved, autosave }) {
 
 export function createTownSession({ memory, clock, builder, characterSession, inventory, player, document, requireElement, createIcon, roll }) {
   const kinship = playerKinship({ atlas: builder.atlas, characterSession });
-  const social = new SocialActions({ memory, roll, subject: PLAYER_SUBJECT, bias: (subject, npc) => KINSHIP_STANDING[kinship(npc)] });
+  const social = new SocialActions({ memory, roll, subject: PLAYER_SUBJECT });
   return new TownSession({
     memory,
     kinship,
+    trustIn: (settlementId) => localTrust(memory, PLAYER_SUBJECT, settlementId),
     social,
     statecraft: new Statecraft({ diplomacy: memory.diplomacy, seed: builder.atlas.seed, atlas: builder.atlas, social }),
     desk: new TradeDesk({ goods: inventory, serviceUses: memory.serviceUses }),

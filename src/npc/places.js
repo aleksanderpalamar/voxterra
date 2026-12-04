@@ -112,8 +112,24 @@ function circleOf(plan, npc, spots) {
   return slot * sector + (npc.index % sector);
 }
 
+function nearestOther(spots, spot) {
+  return spots.reduce((best, other) => (other !== spot && (best === null || Math.hypot(other.x - spot.x, other.z - spot.z) < Math.hypot(best.x - spot.x, best.z - spot.z)) ? other : best), null);
+}
+
+function meetingSpot(plan, npc, hour, spots) {
+  const partner = plan.companions?.get(npc.index);
+  if (partner === undefined || spots.length < 2) return null;
+  const [first, second] = npc.index < partner ? [npc.index, partner] : [partner, npc.index];
+  const slot = Math.floor(hour * SLOTS_PER_HOUR);
+  if ((slot + first) % 2 !== 0) return null;
+  const spot = spots[(first * 31 + second * 17 + slot * PLAZA_SPREAD) % spots.length];
+  return npc.index === first ? spot : nearestOther(spots, spot);
+}
+
 function plazaPoint(plan, npc, hour) {
   const spots = freePlazaSpots(plan);
+  const meeting = meetingSpot(plan, npc, hour, spots);
+  if (meeting !== null) return outdoorPoint(meeting.x, meeting.z);
   const spot = spots[(circleOf(plan, npc, spots) + Math.floor(hour * SLOTS_PER_HOUR) * PLAZA_SPREAD) % spots.length];
   return outdoorPoint(spot.x, spot.z);
 }
