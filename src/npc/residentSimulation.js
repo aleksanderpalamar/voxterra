@@ -10,6 +10,7 @@ export const DETAIL_RADIUS = 72;
 export const RELEASE_RADIUS = 96;
 export const MAX_ACTIVE_RESIDENTS = 40;
 export const THINK_INTERVAL = 1;
+const STRAIGHT_ROUTES = Object.freeze({ refine: (from, route) => route });
 
 export function whereabouts(plan, npc, hour) {
   const { activity, place } = activityAt(npc, hour);
@@ -17,8 +18,9 @@ export function whereabouts(plan, npc, hour) {
 }
 
 export class ResidentSimulation {
-  constructor({ builder, collider, groundAt, isLoaded, isBedUsable = () => false }) {
+  constructor({ builder, collider, groundAt, isLoaded, isBedUsable = () => false, navigator = STRAIGHT_ROUTES }) {
     this.builder = builder;
+    this.navigator = navigator;
     this.collider = collider;
     this.groundAt = groundAt;
     this.isLoaded = isLoaded;
@@ -93,7 +95,7 @@ export class ResidentSimulation {
     if (!this.isLoaded(point.x, point.z)) return;
     const y = point.y ?? this.groundAt(point.x, point.z);
     if (y === null) return;
-    const agent = new ResidentAgent(npc, plan, { x: point.x, y, z: point.z });
+    const agent = new ResidentAgent(npc, plan, { x: point.x, y, z: point.z }, this.navigator);
     this.settleAt(agent, activity, point);
     this.agents.set(npc.id, agent);
     this.listeners.added.forEach((listener) => listener(agent));
@@ -134,11 +136,15 @@ export class ResidentSimulation {
     }
     const sameGoal = agent.goal !== null && agent.goal.x === next.point.x && agent.goal.z === next.point.z;
     if (sameGoal && agent.activity === next.activity && agent.bedToLieIn === null) return;
-    agent.assign(next.activity, next.point, planRoute(agent.plan, agent.position, next.point));
+    agent.assign(next.activity, next.point, this.routeFor(agent, next.point));
   }
 
   headToBed(agent, { bed, bedside }) {
     if (agent.bedToLieIn === bed) return;
-    agent.assign(Routine.SLEEP, bedside, planRoute(agent.plan, agent.position, bedside), bed);
+    agent.assign(Routine.SLEEP, bedside, this.routeFor(agent, bedside), bed);
+  }
+
+  routeFor(agent, target) {
+    return this.navigator.refine(agent.position, planRoute(agent.plan, agent.position, target));
   }
 }

@@ -8,6 +8,8 @@ import { DETAIL_RADIUS, MAX_ACTIVE_RESIDENTS, RELEASE_RADIUS, ResidentSimulation
 import { Routine, personalShift } from '../src/npc/schedule.js';
 import { PROFESSIONS } from '../src/society/professions.js';
 import { buildingAt } from '../src/npc/routes.js';
+import { WalkGrid } from '../src/npc/navigation/walkGrid.js';
+import { Navigator } from '../src/npc/navigation/navigator.js';
 
 const SEED = 12345;
 const HEIGHT = 64;
@@ -27,12 +29,13 @@ function groundAt(x, z) {
   return null;
 }
 
-function simulation() {
+function simulation(navigator = undefined) {
   return new ResidentSimulation({
     builder: generator.settlements,
     collider: new VoxelCollider((x, y, z) => isSolidBlock(getBlock(x, y, z))),
     groundAt,
     isLoaded: () => true,
+    navigator,
   });
 }
 
@@ -80,8 +83,8 @@ test('chegar perto do povoado traz os moradores; ir embora os libera', () => {
   assert.equal(sim.active.length, 0);
 });
 
-test('com o tempo, os moradores caminham até onde a rotina manda', () => {
-  const sim = simulation();
+[['sem navegação', () => undefined], ['contornando obstáculos', () => new Navigator(new WalkGrid({ getBlock, isLoaded: () => true }))]].forEach(([label, navigator]) => test(`com o tempo, os moradores caminham até onde a rotina manda (${label})`, () => {
+  const sim = simulation(navigator());
   const center = village.position;
   sim.update(1, center, 11);
   const walkers = () => sim.active.filter((agent) => agent.walking).length;
@@ -90,7 +93,7 @@ test('com o tempo, os moradores caminham até onde a rotina manda', () => {
   for (let t = 0; t < 60; t += 0.05) sim.update(0.05, center, 12.9);
   const arrived = sim.active.filter((agent) => !agent.walking).length;
   assert.ok(arrived >= sim.active.length * 0.8, `só ${arrived}/${sim.active.length} chegaram`);
-});
+}));
 
 function overlapping(a, b) {
   const reach = (a.body.width + b.body.width) / 2;

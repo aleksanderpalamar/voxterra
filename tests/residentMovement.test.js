@@ -8,6 +8,8 @@ import { ResidentAgent, Presence, STUCK_SECONDS } from '../src/npc/residentAgent
 import { Routine } from '../src/npc/schedule.js';
 import { pickResident } from '../src/npc/residentPicker.js';
 import { createFlatWorld } from './helpers.js';
+import { WalkGrid } from '../src/npc/navigation/walkGrid.js';
+import { Navigator } from '../src/npc/navigation/navigator.js';
 
 const GROUND = 5;
 const PLAN = Object.freeze({ settlementId: 's:0:0:0', buildings: [], well: { minX: 100, minZ: 100, padY: GROUND } });
@@ -147,4 +149,24 @@ test('se a rota muda antes de chegar (cama sumiu), ele não deita em lugar nenhu
   agent.assign(Routine.SLEEP, { x: 3.5, y: GROUND, z: 2.5 }, [{ x: 3.5, z: 2.5 }]);
   run(agent, collider, groundAt, 3);
   assert.equal(agent.bed, null);
+});
+
+test('o morador que empaca numa parede recalcula o desvio e chega sem ser teletransportado', () => {
+  const wall = [];
+  for (let z = 0; z <= 9; z += 1) wall.push([6, GROUND, z], [6, GROUND + 1, z]);
+  const { world, collider, groundAt } = setup(wall);
+  const grid = new WalkGrid({ getBlock: (x, y, z) => world.getBlock(x, y, z), isLoaded: (x, z) => x >= 0 && z >= 0 && x < 16 && z < 16 });
+  const npc = { id: 'n', species: Species.HUMAN, size: 'medium' };
+  const agent = new ResidentAgent(npc, PLAN, { x: 2.5, y: GROUND, z: 2.5 }, new Navigator(grid));
+  agent.assign(Routine.WORK, { x: 9.5, z: 2.5 }, [{ x: 9.5, z: 2.5 }]);
+  let jumped = false;
+  let last = { ...agent.position };
+  for (let t = 0; t < 20 && agent.walking; t += 0.05) {
+    agent.step(0.05, collider, groundAt);
+    if (Math.hypot(agent.position.x - last.x, agent.position.z - last.z) > 0.5) jumped = true;
+    last = { ...agent.position };
+  }
+  assert.equal(agent.walking, false);
+  assert.equal(jumped, false, 'não houve teletransporte');
+  assert.ok(Math.abs(agent.position.x - 9.5) < 0.5);
 });
