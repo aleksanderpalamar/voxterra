@@ -35,14 +35,23 @@ export function planRoute(plan, from, target) {
   return aroundWell(plan, from, directRoute(plan, from, target));
 }
 
+function leaving(building) {
+  return building === null ? [] : doorPoints(building);
+}
+
+function arriving(target) {
+  return target.building === null ? [target] : [...doorPoints(target.building).reverse(), target];
+}
+
 function directRoute(plan, from, target) {
   const origin = buildingAt(plan, from.x, from.z);
   if (origin !== null && origin === target.building) return [target];
+  if (target.via !== undefined) return [...leaving(origin), target.via, ...arriving(target)];
   if (origin === null && target.building === null && Math.hypot(target.x - from.x, target.z - from.z) < DIRECT_DISTANCE) return [target];
   const hubX = plan.well.minX + 1 + HUB_OFFSET + 0.5;
-  const waypoints = origin === null ? [] : doorPoints(origin);
+  const waypoints = leaving(origin);
   const start = waypoints.at(-1) ?? from;
-  const arrival = target.building === null ? [target] : [...doorPoints(target.building).reverse(), target];
+  const arrival = arriving(target);
   const approach = arrival[0];
   return [...waypoints, { x: hubX, z: start.z }, { x: hubX, z: approach.z }, ...arrival];
 }
