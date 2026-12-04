@@ -9,6 +9,8 @@ import { servicesOf } from '../trade/services.js';
 import { formatCoins } from '../hud/coinText.js';
 import { isCoin } from '../trade/coins.js';
 import { ATTITUDE_TEXT } from './conversationTexts.js';
+import { KINSHIP_TEXT } from './greetingTexts.js';
+import { Kinship } from '../society/kinship.js';
 
 export function tradeBatch(item) {
   return priceOf(item)?.per ?? 1;
@@ -41,8 +43,8 @@ function servicesFor(npc, terms, purse) {
 
 const THIEF_MARK = 'Ladrão';
 
-function attitudeText(attitude, thief) {
-  return thief ? `${ATTITUDE_TEXT[attitude]} · ${THIEF_MARK}` : ATTITUDE_TEXT[attitude];
+function attitudeText({ attitude, kinship = Kinship.FAMILIAR }, thief) {
+  return [ATTITUDE_TEXT[attitude], KINSHIP_TEXT[kinship], thief ? THIEF_MARK : null].filter((part) => part !== null).join(' · ');
 }
 
 export function describeConversation({ npc, settlement, terms, purse, carried, log, statecraft = null, thief = false }) {
@@ -50,7 +52,7 @@ export function describeConversation({ npc, settlement, terms, purse, carried, l
   return Object.freeze({
     name: `${npc.name.given} ${npc.name.family}`,
     detail: `${PROFESSIONS[npc.profession].name} · ${SPECIES[npc.species].name} · ${settlement.name} (${culture.name})`,
-    attitude: attitudeText(terms.attitude, thief),
+    attitude: attitudeText(terms, thief),
     attitudeKey: terms.attitude,
     discounted: terms.favor !== Favor.NONE,
     purse: formatCoins(purse),

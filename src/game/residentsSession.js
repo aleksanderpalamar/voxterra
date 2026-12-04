@@ -2,8 +2,8 @@ import { pickResident } from '../npc/residentPicker.js';
 import { Presence } from '../npc/residentAgent.js';
 import { crowdPushes } from '../npc/crowding.js';
 
-function presenceOf(player) {
-  return { position: player.position, body: player.dimensions };
+function presenceOf(player, species) {
+  return { position: player.position, body: player.dimensions, species };
 }
 
 export class ResidentsSession {
@@ -16,17 +16,17 @@ export class ResidentsSession {
     simulation.onAgentRemoved((agent) => view.remove(agent));
   }
 
-  update(dt, { inWorld, playing, player, hour, blockTarget }) {
-    if (inWorld) this.advance(dt, player, hour);
+  update(dt, { inWorld, playing, player, hour, blockTarget, species = null }) {
+    if (inWorld) this.advance(dt, presenceOf(player, species), player, hour);
     this.view.update(dt, this.simulation.active);
     this.focused = playing ? this.lookedAt(player, blockTarget) : null;
     this.label.update(this.focused);
   }
 
-  advance(dt, player, hour) {
-    const [push] = crowdPushes([presenceOf(player)], this.visibleAgents());
+  advance(dt, presence, player, hour) {
+    const [push] = crowdPushes([presence], this.visibleAgents());
     player.shove(push);
-    this.simulation.update(dt, player.position, hour, [presenceOf(player)]);
+    this.simulation.update(dt, player.position, hour, [presence]);
   }
 
   relocate(hour) {

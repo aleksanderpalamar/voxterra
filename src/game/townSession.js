@@ -13,8 +13,9 @@ export function isLodgedAt({ memory, clock, builder }, position) {
 }
 
 export class TownSession {
-  constructor({ memory, social, statecraft, desk, clock, characterSession, inventory, player, builder, view, factionsView, roll }) {
+  constructor({ memory, social, statecraft, desk, clock, characterSession, inventory, player, builder, view, factionsView, roll, kinship }) {
     this.memory = memory;
+    this.kinship = kinship;
     this.social = social;
     this.statecraft = statecraft;
     this.subject = PLAYER_SUBJECT;
@@ -64,7 +65,7 @@ export class TownSession {
   }
 
   terms(npc) {
-    return { attitude: this.social.attitude(npc), favor: this.social.favor(npc, this.now()) };
+    return { attitude: this.social.attitude(npc), favor: this.social.favor(npc, this.now()), kinship: this.kinship(npc) };
   }
 
   purse() {

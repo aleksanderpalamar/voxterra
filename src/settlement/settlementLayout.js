@@ -180,6 +180,7 @@ export function planSettlement(seed, settlement, inspector, worldHeight) {
   const patrol = patrolStops({ bounds, hub, buildings }, (x, z) => isDryLand(columnAt(x, z)));
   return Object.freeze({
     settlementId: settlement.id,
+    culture: settlement.culture,
     style: ARCHITECTURE_STYLES[settlement.architecture],
     buildings: Object.freeze(buildings),
     well,

@@ -1,6 +1,8 @@
 import { BuildingKind } from '../settlement/architectureStyles.js';
 import { PROFESSIONS, Profession } from '../society/professions.js';
 import { hashText } from '../society/seeding.js';
+import { Species } from '../character/species.js';
+import { CULTURES } from '../society/cultures.js';
 import { isFurnished } from '../settlement/furniture.js';
 import { Place } from './schedule.js';
 import { isInWellHazard } from './plazaSafety.js';
@@ -10,6 +12,7 @@ const PLAZA_SPREAD = 7;
 const OUTDOOR_TRIES = 8;
 const BUILDING_MARGIN = 1;
 const SLOTS_PER_HOUR = 2;
+const SPECIES_ORDER = Object.freeze(Object.values(Species));
 
 function interiorCells(building) {
   const cells = [];
@@ -96,9 +99,22 @@ function freePlazaSpots(plan) {
   return freeSpotCache.get(plan);
 }
 
+function commonSpecies(plan) {
+  const weights = CULTURES[plan.culture]?.species;
+  return weights === undefined ? SPECIES_ORDER : SPECIES_ORDER.filter((species) => weights[species] > 1);
+}
+
+function circleOf(plan, npc, spots) {
+  const common = commonSpecies(plan);
+  const rank = common.indexOf(npc.species);
+  const slot = rank === -1 ? SPECIES_ORDER.indexOf(npc.species) % common.length : rank;
+  const sector = Math.max(1, Math.floor(spots.length / common.length));
+  return slot * sector + (npc.index % sector);
+}
+
 function plazaPoint(plan, npc, hour) {
   const spots = freePlazaSpots(plan);
-  const spot = spots[(npc.index + Math.floor(hour * SLOTS_PER_HOUR) * PLAZA_SPREAD) % spots.length];
+  const spot = spots[(circleOf(plan, npc, spots) + Math.floor(hour * SLOTS_PER_HOUR) * PLAZA_SPREAD) % spots.length];
   return outdoorPoint(spot.x, spot.z);
 }
 

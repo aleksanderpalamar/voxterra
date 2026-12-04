@@ -10,6 +10,7 @@ import { APPROACH_TEXT, DISCOUNT_TEXT, INSIGHT_TEXT, STATECRAFT_TEXT, TRADE_TEXT
 import { ITEMS } from '../inventory/items.js';
 import { formatCoins } from '../hud/coinText.js';
 import { neighbourNews } from '../npc/news.js';
+import { greetingFor } from '../ui/greetingTexts.js';
 import { ScreenExit } from './screenOverlay.js';
 import { Intervention } from '../society/statecraft.js';
 import { Profession } from '../society/professions.js';
@@ -42,6 +43,7 @@ export class ConversationOverlay {
       intrigue: () => this.intervene(Intervention.INTRIGUE),
       leave: () => this.exit(ScreenExit.TO_GAME),
     });
+    this.log = [greetingFor(this.npc, this.settlement.name, this.town.kinship(this.npc))];
     this.render();
   }
 

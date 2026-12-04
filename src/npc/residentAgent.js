@@ -10,6 +10,7 @@ import { passedWaypoints } from './routeProgress.js';
 
 export { RETRY_SECONDS } from './navigation/wayfinder.js';
 export { ARRIVAL_DISTANCE, RESIDENT_WALK_SPEED, STUCK_SECONDS } from './residentSteering.js';
+import { gazeTarget } from './gaze.js';
 
 const AHEAD_DISTANCE = 0.6;
 const JUMP_INTENT = Object.freeze({ jump: true });
@@ -102,7 +103,7 @@ export class ResidentAgent {
 
   engage(position) {
     this.engagement = Engagement.TALKING;
-    this.yaw = Math.atan2(-(position.x - this.position.x), -(position.z - this.position.z));
+    this.face(position);
   }
 
   release() {
@@ -121,7 +122,7 @@ export class ResidentAgent {
     this.route.splice(0, passedWaypoints(this.route, this.position));
     const waypoint = this.engagement === Engagement.TALKING ? undefined : this.route[0];
     if (waypoint !== undefined) steer(this, dt, waypoint, groundAt, neighbours);
-    else standBy(this, dt);
+    else this.idle(dt, neighbours);
     const intent = this.shouldJump(waypoint) ? JUMP_INTENT : STAY_INTENT;
     this.velocity.y = verticalVelocity(this.velocity.y, intent, this.grounded, dt, MOVEMENT_SETTINGS);
     const report = collider.move(this.position, this.velocity, dt, this.body);
@@ -134,6 +135,17 @@ export class ResidentAgent {
     if (route === null) return;
     this.route = route;
     this.resetProgress();
+  }
+
+  idle(dt, neighbours) {
+    standBy(this, dt);
+    if (this.engagement === Engagement.TALKING || this.giveWay.remaining > 0) return;
+    const target = gazeTarget(this, neighbours);
+    if (target !== null) this.face(target);
+  }
+
+  face(position) {
+    this.yaw = Math.atan2(-(position.x - this.position.x), -(position.z - this.position.z));
   }
 
   shouldJump(waypoint) {
