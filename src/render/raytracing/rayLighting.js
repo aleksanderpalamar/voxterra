@@ -6,6 +6,7 @@ import { skyLight, skyReflection } from '../../lighting/skyLight.js';
 import { VoxelTexture } from './voxelTexture.js';
 import { ProbeVolume } from './probeVolume.js';
 import { FigureTable } from './figureTable.js';
+import { WaterClock } from '../waterMotion.js';
 import { createRayUniforms, writeCasters } from './rayUniforms.js';
 import { RayVariant, adoptScene, applyRayLighting } from './rayMaterials.js';
 
@@ -22,6 +23,7 @@ export class RayLighting {
     this.voxels = new VoxelTexture(height);
     this.probes = new ProbeVolume(this.uniforms);
     this.figures = new FigureTable(this.uniforms);
+    this.waterClock = new WaterClock();
     this.uniforms.rtVoxels.value = this.voxels.texture;
     this.origin = null;
   }
@@ -59,6 +61,10 @@ export class RayLighting {
 
   setCasters(boxes) {
     writeCasters(this.uniforms, boxes);
+  }
+
+  animateWater(dt) {
+    this.uniforms.rtWaterPhase.value = this.waterClock.advance(dt);
   }
 
   setFigures(avatars, origin) {

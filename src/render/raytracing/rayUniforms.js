@@ -21,6 +21,7 @@ export function createRayUniforms() {
     rtCasterCount: { value: 0 },
     rtCasterMin: { value: vectors() },
     rtCasterMax: { value: vectors() },
+    rtWaterPhase: { value: 0 },
     rtFigureTable: { value: null },
     rtFigureCount: { value: 0 },
     rtFigureMin: { value: vectors(MAX_REFLECTED_FIGURES) },

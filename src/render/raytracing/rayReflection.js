@@ -101,7 +101,8 @@ vec4 rtReflect( vec3 origin, vec3 normal, float sunLit, float f0, float strength
 
 export const WATER_REFLECTION_TERM = `
 if ( rtNormal.y > 0.5 ) {
-  vec4 rtMirrored = rtReflect( rtOrigin, rtNormal, rtLit, RT_WATER_GLOSS );
+  vec3 rtWaterNormal = rtWaveNormal( vRtWorldPosition );
+  vec4 rtMirrored = rtReflect( rtOrigin, rtWaterNormal, rtLit, RT_WATER_GLOSS );
   outgoingLight = mix( outgoingLight, rtMirrored.rgb, rtMirrored.a );
   diffuseColor.a = mix( diffuseColor.a, 1.0, rtMirrored.a );
 }
