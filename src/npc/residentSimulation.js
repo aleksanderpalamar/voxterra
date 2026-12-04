@@ -2,7 +2,8 @@ import { distanceToSettlement as distanceTo, settlementsAround } from '../societ
 import { Presence, ResidentAgent } from './residentAgent.js';
 import { crowdPushes } from './crowding.js';
 import { planRoute } from './routes.js';
-import { placePoint } from './places.js';
+import { placeCandidates, placePoint } from './places.js';
+import { STRAIGHT_ROUTES, firstReachable } from './navigation/passage.js';
 import { Routine, activityAt } from './schedule.js';
 import { BedPlanner } from './bedPlanner.js';
 
@@ -10,7 +11,6 @@ export const DETAIL_RADIUS = 72;
 export const RELEASE_RADIUS = 96;
 export const MAX_ACTIVE_RESIDENTS = 40;
 export const THINK_INTERVAL = 1;
-const STRAIGHT_ROUTES = Object.freeze({ refine: (from, route) => route });
 
 export function whereabouts(plan, npc, hour) {
   const { activity, place } = activityAt(npc, hour);
@@ -134,17 +134,28 @@ export class ResidentSimulation {
       this.headToBed(agent, sleep);
       return;
     }
-    const sameGoal = agent.goal !== null && agent.goal.x === next.point.x && agent.goal.z === next.point.z;
+    const sameGoal = agent.intent !== null && agent.intent.x === next.point.x && agent.intent.z === next.point.z;
     if (sameGoal && agent.activity === next.activity && agent.bedToLieIn === null) return;
-    agent.assign(next.activity, next.point, this.routeFor(agent, next.point));
+    this.dispatch(agent, next.activity, placeCandidates(agent.plan, agent.npc, next.place, hour));
   }
 
   headToBed(agent, { bed, bedside }) {
     if (agent.bedToLieIn === bed) return;
-    agent.assign(Routine.SLEEP, bedside, this.routeFor(agent, bedside), bed);
+    this.dispatch(agent, Routine.SLEEP, [bedside], bed);
   }
 
-  routeFor(agent, target) {
-    return this.navigator.refine(agent.position, planRoute(agent.plan, agent.position, target));
+  dispatch(agent, activity, candidates, bed = null) {
+    const [intent] = candidates;
+    const choice = firstReachable(candidates, (target) => this.navigator.refine(agent.position, this.plannedRoute(agent, target)));
+    if (choice !== null) {
+      agent.assign(activity, choice.target, choice.route, bed, intent);
+      return;
+    }
+    agent.assign(activity, intent, [], bed, intent);
+    agent.waitToRetry(this.plannedRoute(agent, intent));
+  }
+
+  plannedRoute(agent, target) {
+    return planRoute(agent.plan, agent.position, target);
   }
 }

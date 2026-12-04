@@ -118,14 +118,20 @@ function viaPatrolHub(plan, point) {
   return Object.freeze({ ...point, via: plan.patrolHub });
 }
 
-function perimeterPoint(plan, npc, hour) {
-  const stops = plan.patrol;
+function patrolTargets(plan) {
+  const stops = plan.patrol.map(({ x, z }) => viaPatrolHub(plan, outdoorPoint(x, z)));
   const post = guardPostOf(plan);
-  const count = post === null ? stops.length : stops.length + 1;
-  if (count === 0) return plazaPoint(plan, npc, hour);
-  const stop = (Math.floor(hour * SLOTS_PER_HOUR) + npc.index) % count;
-  if (stop === stops.length) return viaPatrolHub(plan, indoorPoint(post, 0));
-  return viaPatrolHub(plan, outdoorPoint(stops[stop].x, stops[stop].z));
+  return post === null ? stops : [...stops, viaPatrolHub(plan, indoorPoint(post, 0))];
+}
+
+function perimeterPoints(plan, npc, hour) {
+  const targets = patrolTargets(plan);
+  const first = (Math.floor(hour * SLOTS_PER_HOUR) + npc.index) % Math.max(1, targets.length);
+  return targets.map((_, offset) => targets[(first + offset) % targets.length]);
+}
+
+function perimeterPoint(plan, npc, hour) {
+  return perimeterPoints(plan, npc, hour)[0] ?? plazaPoint(plan, npc, hour);
 }
 
 function workplacePoint(plan, npc, hour) {
@@ -137,6 +143,11 @@ function workplacePoint(plan, npc, hour) {
   if (workplace !== null) return indoorPoint(workplace, npc.index);
   if (npc.profession === Profession.MERCHANT) return plazaPoint(plan, npc, Math.floor(hour / 6) * 6);
   return fieldPoint(plan, npc, hour);
+}
+
+export function placeCandidates(plan, npc, place, hour) {
+  const patrol = place === Place.PERIMETER ? perimeterPoints(plan, npc, hour) : [];
+  return patrol.length > 0 ? patrol : [placePoint(plan, npc, place, hour)];
 }
 
 export function placePoint(plan, npc, place, hour) {

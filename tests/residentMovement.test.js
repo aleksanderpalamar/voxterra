@@ -4,7 +4,7 @@ import { VoxelCollider } from '../src/physics/voxelCollider.js';
 import { createCollisionQuery } from '../src/world/worldQueries.js';
 import { BlockType } from '../src/world/blockTypes.js';
 import { Species } from '../src/character/species.js';
-import { ResidentAgent, Presence, STUCK_SECONDS } from '../src/npc/residentAgent.js';
+import { ResidentAgent, Presence, STUCK_SECONDS, RETRY_SECONDS } from '../src/npc/residentAgent.js';
 import { Routine } from '../src/npc/schedule.js';
 import { pickResident } from '../src/npc/residentPicker.js';
 import { createFlatWorld } from './helpers.js';
@@ -169,4 +169,85 @@ test('o morador que empaca numa parede recalcula o desvio e chega sem ser teletr
   assert.equal(agent.walking, false);
   assert.equal(jumped, false, 'não houve teletransporte');
   assert.ok(Math.abs(agent.position.x - 9.5) < 0.5);
+});
+
+function navigated(blocks = []) {
+  const base = setup(blocks);
+  const grid = new WalkGrid({ getBlock: (x, y, z) => base.world.getBlock(x, y, z), isLoaded: (x, z) => x >= 0 && z >= 0 && x < 16 && z < 16 });
+  const npc = { id: 'n', species: Species.HUMAN, size: 'medium' };
+  return { ...base, navigator: new Navigator(grid), npc };
+}
+
+function watch(agent, collider, groundAt, seconds, onTick = () => {}) {
+  let jumps = 0;
+  let last = { ...agent.position };
+  for (let t = 0; t < seconds; t += 0.05) {
+    onTick(t);
+    agent.step(0.05, collider, groundAt);
+    if (Math.hypot(agent.position.x - last.x, agent.position.z - last.z) > 0.5) jumps += 1;
+    last = { ...agent.position };
+  }
+  return jumps;
+}
+
+const TRENCH_FLOOR = GROUND - 2;
+
+function digTrench(world) {
+  for (let x = 2; x <= 7; x += 1) for (let y = TRENCH_FLOOR; y < GROUND; y += 1) world.setBlock(x, y, 7, BlockType.AIR);
+}
+
+test('preso numa valeta sem saída, o morador espera e tenta de novo, sem teleporte', () => {
+  const { world, collider, navigator, npc } = navigated();
+  digTrench(world);
+  const agent = new ResidentAgent(npc, PLAN, { x: 3.5, y: TRENCH_FLOOR, z: 7.5 }, navigator);
+  const target = { x: 3.5, z: 11.5, y: null };
+  agent.assign(Routine.WORK, target, []);
+  agent.waitToRetry([target]);
+  const jumps = watch(agent, collider, () => TRENCH_FLOOR, RETRY_SECONDS * 3);
+  assert.equal(jumps, 0);
+  assert.equal(agent.walking, false);
+  assert.ok(agent.waiting, 'continua esperando');
+  assert.ok(Math.hypot(agent.position.x - 3.5, agent.position.z - 7.5) < 0.5, 'não saiu do lugar');
+});
+
+test('quando o jogador abre uma rampa, o morador que esperava sai andando da valeta', () => {
+  const { world, collider, navigator, npc } = navigated();
+  digTrench(world);
+  const agent = new ResidentAgent(npc, PLAN, { x: 3.5, y: TRENCH_FLOOR, z: 7.5 }, navigator);
+  const target = { x: 3.5, z: 11.5, y: null };
+  agent.assign(Routine.WORK, target, []);
+  agent.waitToRetry([target]);
+  watch(agent, collider, () => TRENCH_FLOOR, 1);
+  world.setBlock(8, GROUND - 1, 7, BlockType.AIR);
+  const groundAt = (x, z) => world.findSurfaceY(Math.floor(x), Math.floor(z)) + 1;
+  const jumps = watch(agent, collider, groundAt, RETRY_SECONDS + 15);
+  assert.equal(jumps, 0, 'saiu andando, sem teleporte');
+  assert.equal(agent.walking, false);
+  assert.ok(Math.hypot(agent.position.x - 3.5, agent.position.z - 11.5) < 0.6, `parou em ${agent.position.x},${agent.position.z}`);
+});
+
+test('um muro posto pelo jogador no meio do trajeto é contornado, sem teleporte', () => {
+  const { world, collider, groundAt, navigator, npc } = navigated();
+  const agent = new ResidentAgent(npc, PLAN, { x: 2.5, y: GROUND, z: 2.5 }, navigator);
+  agent.assign(Routine.WORK, { x: 12.5, z: 2.5 }, [{ x: 12.5, z: 2.5 }]);
+  const jumps = watch(agent, collider, groundAt, 25, (t) => {
+    if (Math.abs(t - 1) > 0.01) return;
+    for (let z = 0; z <= 9; z += 1) for (let y = GROUND; y < GROUND + 3; y += 1) world.setBlock(8, y, z, BlockType.STONE);
+  });
+  assert.equal(jumps, 0);
+  assert.equal(agent.walking, false);
+  assert.ok(Math.abs(agent.position.x - 12.5) < 0.5 && Math.abs(agent.position.z - 2.5) < 0.5);
+});
+
+test('um muro que fecha toda a passagem faz o morador esperar em vez de ser teletransportado', () => {
+  const { world, collider, groundAt, navigator, npc } = navigated();
+  const agent = new ResidentAgent(npc, PLAN, { x: 2.5, y: GROUND, z: 2.5 }, navigator);
+  agent.assign(Routine.WORK, { x: 12.5, z: 2.5 }, [{ x: 12.5, z: 2.5 }]);
+  const jumps = watch(agent, collider, groundAt, 20, (t) => {
+    if (Math.abs(t - 1) > 0.01) return;
+    for (let z = 0; z < 16; z += 1) for (let y = GROUND; y < GROUND + 3; y += 1) world.setBlock(8, y, z, BlockType.STONE);
+  });
+  assert.equal(jumps, 0);
+  assert.ok(agent.waiting);
+  assert.ok(agent.position.x < 8);
 });
