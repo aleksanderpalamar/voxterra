@@ -10,6 +10,7 @@ import { Place } from '../src/npc/schedule.js';
 import { chunkCoordinate } from '../src/world/chunkLayout.js';
 import { WalkGrid } from '../src/npc/navigation/walkGrid.js';
 import { Navigator } from '../src/npc/navigation/navigator.js';
+import { Passage } from '../src/npc/navigation/passage.js';
 
 const BOUNDS = Object.freeze({ minX: 0, minZ: 0, maxX: 20, maxZ: 20 });
 const HUB = Object.freeze({ x: 10.5, z: 10.5 });
@@ -148,7 +149,8 @@ test('em Boldddeep a ronda vai até os cantos e contorna as construções no cam
   const targets = plan.patrol.map(({ x, z }) => ({ x: x + 0.5, z: z + 0.5, y: null, building: null }));
   assert.ok(targets.some((target) => buildingCrossed(plan, from, [target]) !== null), 'em linha reta algum trecho atravessaria uma construção');
   targets.forEach((target) => {
-    const route = navigator.refine(from, [target]);
+    const { passage, route } = navigator.refine(from, [target]);
+    assert.equal(passage, Passage.OPEN);
     assert.equal(buildingCrossed(plan, from, route), null);
     assert.ok(Math.hypot(route.at(-1).x - target.x, route.at(-1).z - target.z) <= 2.5, 'chega ao canto');
   });

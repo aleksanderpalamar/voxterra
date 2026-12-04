@@ -1,5 +1,6 @@
 import { findPath } from './pathSearch.js';
 import { walkableLine } from './sightLine.js';
+import { Passage, outcome } from './passage.js';
 
 const cellCenter = ({ x, z }) => ({ x: x + 0.5, z: z + 0.5 });
 const NEARBY = Object.freeze([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]);
@@ -27,23 +28,31 @@ export class Navigator {
     return null;
   }
 
+  isLoadedAt(point) {
+    return this.grid.isLoaded(Math.floor(point.x), Math.floor(point.z));
+  }
+
   refine(from, route) {
+    if (![from, ...route].every((point) => this.isLoadedAt(point))) return outcome(Passage.UNCHECKED, route);
     let cell = this.cellAt({ x: from.x, z: from.z }, Math.floor(from.y));
+    if (cell === null) return outcome(Passage.UNCHECKED, route);
     let previous = from;
-    return route.flatMap((waypoint) => {
-      const spot = this.standingSpot(waypoint, cell?.y ?? Math.floor(from.y));
-      const target = spot?.point ?? waypoint;
-      const legs = cell === null || spot === null ? [target] : this.leg(previous, cell, target, spot.cell);
-      cell = spot?.cell ?? null;
-      previous = target;
-      return legs;
-    });
+    const refined = [];
+    for (const waypoint of route) {
+      const spot = this.standingSpot(waypoint, cell.y);
+      const legs = spot === null ? null : this.leg(previous, cell, spot.point, spot.cell);
+      if (legs === null) return outcome(Passage.BLOCKED, []);
+      refined.push(...legs);
+      cell = spot.cell;
+      previous = spot.point;
+    }
+    return outcome(Passage.OPEN, refined);
   }
 
   leg(from, start, waypoint, goal) {
     if (walkableLine(this.grid, from, waypoint, start.y) !== null) return [waypoint];
     const cells = findPath(start, goal, (cell) => this.grid.neighbours(cell));
-    if (cells === null) return [waypoint];
+    if (cells === null) return null;
     return [...this.corners(cells).slice(0, -1), waypoint];
   }
 
