@@ -7,7 +7,6 @@ import { isInWellHazard } from './plazaSafety.js';
 
 const PLAZA_RADII = Object.freeze([4, 8]);
 const PLAZA_SPREAD = 7;
-const PERIMETER_MARGIN = 2;
 const OUTDOOR_TRIES = 8;
 const BUILDING_MARGIN = 1;
 const SLOTS_PER_HOUR = 2;
@@ -115,16 +114,18 @@ function fieldPoint(plan, npc, hour) {
   return plazaPoint(plan, npc, hour);
 }
 
+function viaPatrolHub(plan, point) {
+  return Object.freeze({ ...point, via: plan.patrolHub });
+}
+
 function perimeterPoint(plan, npc, hour) {
-  const { minX, minZ, maxX, maxZ } = plan.bounds;
-  const corners = [[minX, minZ], [maxX, minZ], [maxX, maxZ], [minX, maxZ]]
-    .map(([x, z]) => [x + Math.sign(x - minX - 0.5) * PERIMETER_MARGIN, z + Math.sign(z - minZ - 0.5) * PERIMETER_MARGIN]);
+  const stops = plan.patrol;
   const post = guardPostOf(plan);
-  const stops = post === null ? corners.length : corners.length + 1;
-  const stop = (Math.floor(hour * SLOTS_PER_HOUR) + npc.index) % stops;
-  if (stop === corners.length) return indoorPoint(post, 0);
-  const [x, z] = corners[stop];
-  return outdoorPoint(x, z);
+  const count = post === null ? stops.length : stops.length + 1;
+  if (count === 0) return plazaPoint(plan, npc, hour);
+  const stop = (Math.floor(hour * SLOTS_PER_HOUR) + npc.index) % count;
+  if (stop === stops.length) return viaPatrolHub(plan, indoorPoint(post, 0));
+  return viaPatrolHub(plan, outdoorPoint(stops[stop].x, stops[stop].z));
 }
 
 function workplacePoint(plan, npc, hour) {

@@ -9,6 +9,8 @@ import { Side, buildingTop } from './buildingShape.js';
 import { doorstep, entranceCells, pathCells } from './settlementPaths.js';
 import { fallbackOffsets, isLotFree } from './fallbackLots.js';
 import { lampPosts } from './lamps.js';
+import { patrolHub, patrolStops } from './patrolRoute.js';
+import { isDryLand } from '../world/dryLand.js';
 
 export const LOT_SPACING = 10;
 export const MAX_RINGS = 3;
@@ -173,6 +175,9 @@ export function planSettlement(seed, settlement, inspector, worldHeight) {
   const columnAt = (x, z) => inspector.columnAt(x, z);
   const entrances = Object.freeze(buildings.flatMap((building) => entranceCells(building, columnAt, [...buildings, wellRect])));
   const paths = pathCells(settlement.position, buildings, wellRect);
+  const bounds = boundsOf(settlement, buildings);
+  const hub = patrolHub(well);
+  const patrol = patrolStops({ bounds, hub, buildings }, (x, z) => isDryLand(columnAt(x, z)));
   return Object.freeze({
     settlementId: settlement.id,
     style: ARCHITECTURE_STYLES[settlement.architecture],
@@ -181,6 +186,8 @@ export function planSettlement(seed, settlement, inspector, worldHeight) {
     entrances,
     paths,
     lamps: lampPosts({ center: settlement.position, buildings, wellRect, paths, entrances }, columnAt),
-    bounds: boundsOf(settlement, buildings),
+    bounds,
+    patrolHub: hub,
+    patrol: Object.freeze(patrol),
   });
 }
