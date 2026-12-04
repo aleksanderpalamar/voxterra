@@ -9,7 +9,7 @@ import { Side, buildingTop } from './buildingShape.js';
 import { doorstep, entranceCells, pathCells } from './settlementPaths.js';
 import { fallbackOffsets, isLotFree } from './fallbackLots.js';
 import { lampPosts } from './lamps.js';
-import { patrolHub, patrolPostRoute, patrolStops } from './patrolRoute.js';
+import { patrolHub, patrolStops } from './patrolRoute.js';
 import { isDryLand } from '../world/dryLand.js';
 
 export const LOT_SPACING = 10;
@@ -177,10 +177,7 @@ export function planSettlement(seed, settlement, inspector, worldHeight) {
   const paths = pathCells(settlement.position, buildings, wellRect);
   const bounds = boundsOf(settlement, buildings);
   const hub = patrolHub(well);
-  const isDry = (x, z) => isDryLand(columnAt(x, z));
-  const patrol = patrolStops({ bounds, hub, buildings }, isDry);
-  const post = buildings.find((building) => building.kind === BuildingKind.GUARD_POST) ?? null;
-  const patrolPost = patrolPostRoute({ hub, post, bounds, buildings, wellRect }, isDry);
+  const patrol = patrolStops({ bounds, hub, buildings }, (x, z) => isDryLand(columnAt(x, z)));
   return Object.freeze({
     settlementId: settlement.id,
     style: ARCHITECTURE_STYLES[settlement.architecture],
@@ -192,6 +189,5 @@ export function planSettlement(seed, settlement, inspector, worldHeight) {
     bounds,
     patrolHub: hub,
     patrol: Object.freeze(patrol),
-    patrolPost,
   });
 }

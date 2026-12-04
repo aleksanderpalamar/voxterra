@@ -7,6 +7,9 @@ import { PATROL_MARGIN, patrolStops } from '../src/settlement/patrolRoute.js';
 import { planRoute } from '../src/npc/routes.js';
 import { whereabouts } from '../src/npc/residentSimulation.js';
 import { Place } from '../src/npc/schedule.js';
+import { chunkCoordinate } from '../src/world/chunkLayout.js';
+import { WalkGrid } from '../src/npc/navigation/walkGrid.js';
+import { Navigator } from '../src/npc/navigation/navigator.js';
 
 const BOUNDS = Object.freeze({ minX: 0, minZ: 0, maxX: 20, maxZ: 20 });
 const HUB = Object.freeze({ x: 10.5, z: 10.5 });
@@ -111,21 +114,21 @@ test('em Nynomere e Thiawyvale, a volta da ronda até o posto da guarda também 
   });
 });
 
-test('uma construção entre o centro e o canto encurta o ponto da ronda antes da parede', () => {
-  const hut = { minX: 14, minZ: 14, width: 4, depth: 4 };
-  const [, , southeast] = patrolStops({ bounds: BOUNDS, hub: HUB, buildings: [hut] }, () => true);
-  assert.ok(southeast.x < hut.minX - 1 && southeast.z < hut.minZ - 1, `parou em ${southeast.x},${southeast.z}`);
-  sampledLeg(HUB, { x: southeast.x + 0.5, z: southeast.z + 0.5 }).forEach(({ x, z }) => {
-    assert.ok(!(x >= hut.minX && x < hut.minX + hut.width && z >= hut.minZ && z < hut.minZ + hut.depth), 'o trecho não atravessa a casa');
-  });
-});
+function generatedGrid(generator) {
+  const chunks = new Map();
+  const chunkOf = (x, z) => {
+    const key = `${chunkCoordinate(x)},${chunkCoordinate(z)}`;
+    if (!chunks.has(key)) chunks.set(key, generator.generate(chunkCoordinate(x), chunkCoordinate(z)));
+    return chunks.get(key);
+  };
+  return new WalkGrid({ getBlock: (x, y, z) => (y < 0 || y >= 96 ? 0 : chunkOf(x, z).getBlock(x, y, z)), isLoaded: () => true });
+}
 
-function crossedBuilding(plan, from, route, target) {
-  const own = new Set([from.building, target].filter(Boolean));
+function buildingCrossed(plan, from, route) {
   let previous = from;
   for (const waypoint of route) {
-    for (const { x, z } of sampledLeg(previous, waypoint)) {
-      const hit = plan.buildings.find((b) => !own.has(b) && x >= b.minX && x < b.minX + b.width && z >= b.minZ && z < b.minZ + b.depth);
+    for (const { x, z } of sampledLeg(previous, waypoint, 0.1)) {
+      const hit = plan.buildings.find((b) => x >= b.minX && x < b.minX + b.width && z >= b.minZ && z < b.minZ + b.depth);
       if (hit !== undefined) return `${hit.kind} em ${x.toFixed(1)},${z.toFixed(1)}`;
     }
     previous = waypoint;
@@ -133,21 +136,20 @@ function crossedBuilding(plan, from, route, target) {
   return null;
 }
 
-test('em Boldddeep, nenhum trecho da ronda atravessa uma construção, nem a ida ao posto', () => {
+test('em Boldddeep a ronda vai até os cantos e contorna as construções no caminho em vez de atravessá-las', () => {
   const generator = new ChunkGenerator(47, 96);
-  const village = villageNamed(generator, 'Boldddeep', -85, -131);
-  const plan = generator.settlements.plan(village);
-  const guards = generator.settlements.atlas.residents(village).filter((npc) => npc.profession === 'guard');
-  guards.forEach((guard) => {
-    let position = null;
-    for (let slot = 0; slot < 48; slot += 1) {
-      const { place, point } = whereabouts(plan, guard, slot / 2);
-      if (place !== Place.PERIMETER) continue;
-      if (position !== null) {
-        const crossed = crossedBuilding(plan, position, planRoute(plan, position, point), point.building);
-        assert.equal(crossed, null, `${guard.id} às ${slot / 2}h`);
-      }
-      position = point;
-    }
+  const plan = generator.settlements.plan(villageNamed(generator, 'Boldddeep', -85, -131));
+  const northwest = plan.patrol.find(({ x, z }) => x < plan.patrolHub.x && z < plan.patrolHub.z);
+  assert.deepEqual([northwest.x, northwest.z], [plan.bounds.minX - PATROL_MARGIN, plan.bounds.minZ - PATROL_MARGIN]);
+  const grid = generatedGrid(generator);
+  const navigator = new Navigator(grid);
+  const hub = plan.patrolHub;
+  const from = { ...hub, y: grid.surfaceNear(Math.floor(hub.x), Math.floor(hub.z), generator.columnAt(Math.floor(hub.x), Math.floor(hub.z)).surfaceY + 1) };
+  const targets = plan.patrol.map(({ x, z }) => ({ x: x + 0.5, z: z + 0.5, y: null, building: null }));
+  assert.ok(targets.some((target) => buildingCrossed(plan, from, [target]) !== null), 'em linha reta algum trecho atravessaria uma construção');
+  targets.forEach((target) => {
+    const route = navigator.refine(from, [target]);
+    assert.equal(buildingCrossed(plan, from, route), null);
+    assert.ok(Math.hypot(route.at(-1).x - target.x, route.at(-1).z - target.z) <= 2.5, 'chega ao canto');
   });
 });

@@ -12,6 +12,7 @@ const PROGRESS_EPSILON = 0.05;
 const AHEAD_DISTANCE = 0.6;
 const JUMP_INTENT = Object.freeze({ jump: true });
 const STAY_INTENT = Object.freeze({ jump: false });
+const STRAIGHT_ROUTES = Object.freeze({ refine: (from, route) => route });
 
 export const Engagement = Object.freeze({
   FREE: 'free',
@@ -24,8 +25,10 @@ export const Presence = Object.freeze({
 });
 
 export class ResidentAgent {
-  constructor(npc, plan, spawn) {
+  constructor(npc, plan, spawn, navigator = STRAIGHT_ROUTES) {
     this.npc = npc;
+    this.navigator = navigator;
+    this.detoured = false;
     this.id = npc.id;
     this.plan = plan;
     this.settlementId = plan.settlementId;
@@ -59,6 +62,7 @@ export class ResidentAgent {
     this.goal = goal;
     this.route = route;
     this.bedToLieIn = bed;
+    this.detoured = false;
     this.resetProgress();
   }
 
@@ -77,6 +81,16 @@ export class ResidentAgent {
     if (this.bed === null) return;
     this.bed = null;
     this.placeAt(this.bedside, groundAt);
+  }
+
+  detour() {
+    if (this.detoured) return false;
+    this.detoured = true;
+    const route = this.navigator.refine(this.position, this.route);
+    this.resetProgress();
+    if (route.length === this.route.length && route[0] === this.route[0]) return false;
+    this.route = route;
+    return true;
   }
 
   resetProgress() {
@@ -126,13 +140,16 @@ export class ResidentAgent {
     const distance = Math.hypot(dx, dz);
     if (distance < ARRIVAL_DISTANCE) {
       this.route.shift();
+      this.detoured = false;
       this.resetProgress();
       return;
     }
     this.yaw = Math.atan2(-dx, -dz);
-    const heading = avoidanceDirection(this, { x: dx / distance, z: dz / distance }, neighbours);
+    const direct = { x: dx / distance, z: dz / distance };
+    const heading = avoidanceDirection(this, direct, neighbours) ?? (this.stuckFor >= STUCK_SECONDS ? direct : null);
     if (heading === null) {
       this.velocity.x = this.velocity.z = 0;
+      this.stuckFor += dt;
       return;
     }
     this.trackProgress(dt, distance, waypoint, groundAt);
@@ -148,6 +165,7 @@ export class ResidentAgent {
     }
     this.stuckFor += dt;
     if (this.stuckFor < STUCK_SECONDS) return;
+    if (this.detour()) return;
     this.placeAt(waypoint, groundAt);
     this.route.shift();
     this.resetProgress();
