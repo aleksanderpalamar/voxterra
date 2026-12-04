@@ -21,14 +21,15 @@ function deedFor(approach, result) {
 }
 
 export class SocialEncounters {
-  constructor({ roll, ledger, lockouts }) {
+  constructor({ roll, ledger, lockouts, bias = () => 0 }) {
     this.roll = roll;
+    this.bias = bias;
     this.ledger = ledger;
     this.lockouts = lockouts;
   }
 
   attitude(subject, target) {
-    return attitudeOf(this.ledger.standing(subject, target.affiliation));
+    return attitudeOf(this.ledger.standing(subject, target.affiliation) + this.bias(subject, target));
   }
 
   influence({ subject, stats }, target, request, now) {

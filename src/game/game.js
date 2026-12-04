@@ -199,7 +199,7 @@ export class Game {
   }
 
   residentContext() {
-    return { inWorld: this.isInWorld(), playing: this.state === GameState.PLAYING, player: this.player, hour: this.clock.hour, blockTarget: this.targeting.current };
+    return { inWorld: this.isInWorld(), playing: this.state === GameState.PLAYING, player: this.player, hour: this.clock.hour, blockTarget: this.targeting.current, species: this.characterSession.character?.species ?? null };
   }
 
   reportFps(elapsed) {

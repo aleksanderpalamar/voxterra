@@ -1,3 +1,5 @@
+import { personalSpace } from './regard.js';
+
 export const LOOK_AHEAD = 1.2;
 const CLEARANCE = 0.1;
 const SIDESTEP_ANGLES = Object.freeze([Math.PI / 3, -Math.PI / 3]);
@@ -12,8 +14,8 @@ function blocks(mover, direction, other) {
   const rz = other.position.z - mover.position.z;
   const along = rx * direction.x + rz * direction.z;
   const reach = (mover.body.width + other.body.width) / 2;
-  if (along <= 0 || along > LOOK_AHEAD + reach) return false;
-  return Math.abs(rx * direction.z - rz * direction.x) < reach + CLEARANCE;
+  if (along <= 0 || along > LOOK_AHEAD + reach + personalSpace(mover, other)) return false;
+  return Math.abs(rx * direction.z - rz * direction.x) < reach + CLEARANCE + personalSpace(mover, other);
 }
 
 function rotated({ x, z }, angle) {

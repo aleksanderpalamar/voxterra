@@ -129,3 +129,10 @@ test('uma cama posta fora dos povoados libera o descanso longo', () => {
   assert.equal(shelters({ x: farX, y: 30, z: settlement.position.z }), true);
   assert.equal(shelters({ x: farX + 20, y: 30, z: settlement.position.z }), false);
 });
+
+test('ao abrir a conversa o morador cumprimenta conforme a espécie de quem chega', () => {
+  const { town, agent, view } = setup(Profession.MERCHANT);
+  town.conversationWith(agent).open(() => {});
+  assert.equal(view.models.at(-1).log.length, 1);
+  assert.match(view.models.at(-1).log[0], /^—/);
+});
