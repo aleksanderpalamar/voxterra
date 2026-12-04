@@ -43,10 +43,24 @@ function arriving(target) {
   return target.building === null ? [target] : [...doorPoints(target.building).reverse(), target];
 }
 
+function postPath(plan, building) {
+  return building !== null && building === plan.patrolPost?.building ? plan.patrolPost.path : null;
+}
+
+function towardHub(plan, origin) {
+  return [...leaving(origin), ...[...(postPath(plan, origin) ?? [])].reverse()];
+}
+
+function fromHub(plan, target) {
+  if (target.building === null) return [target];
+  const arrival = arriving(target);
+  return [...(postPath(plan, target.building) ?? [{ x: target.via.x, z: arrival[0].z }]), ...arrival];
+}
+
 function directRoute(plan, from, target) {
   const origin = buildingAt(plan, from.x, from.z);
   if (origin !== null && origin === target.building) return [target];
-  if (target.via !== undefined) return [...leaving(origin), target.via, ...arriving(target)];
+  if (target.via !== undefined) return [...towardHub(plan, origin), target.via, ...fromHub(plan, target)];
   if (origin === null && target.building === null && Math.hypot(target.x - from.x, target.z - from.z) < DIRECT_DISTANCE) return [target];
   const hubX = plan.well.minX + 1 + HUB_OFFSET + 0.5;
   const waypoints = leaving(origin);

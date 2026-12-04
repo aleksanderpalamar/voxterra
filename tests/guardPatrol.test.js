@@ -110,3 +110,44 @@ test('em Nynomere e Thiawyvale, a volta da ronda até o posto da guarda também 
     });
   });
 });
+
+test('uma construção entre o centro e o canto encurta o ponto da ronda antes da parede', () => {
+  const hut = { minX: 14, minZ: 14, width: 4, depth: 4 };
+  const [, , southeast] = patrolStops({ bounds: BOUNDS, hub: HUB, buildings: [hut] }, () => true);
+  assert.ok(southeast.x < hut.minX - 1 && southeast.z < hut.minZ - 1, `parou em ${southeast.x},${southeast.z}`);
+  sampledLeg(HUB, { x: southeast.x + 0.5, z: southeast.z + 0.5 }).forEach(({ x, z }) => {
+    assert.ok(!(x >= hut.minX && x < hut.minX + hut.width && z >= hut.minZ && z < hut.minZ + hut.depth), 'o trecho não atravessa a casa');
+  });
+});
+
+function crossedBuilding(plan, from, route, target) {
+  const own = new Set([from.building, target].filter(Boolean));
+  let previous = from;
+  for (const waypoint of route) {
+    for (const { x, z } of sampledLeg(previous, waypoint)) {
+      const hit = plan.buildings.find((b) => !own.has(b) && x >= b.minX && x < b.minX + b.width && z >= b.minZ && z < b.minZ + b.depth);
+      if (hit !== undefined) return `${hit.kind} em ${x.toFixed(1)},${z.toFixed(1)}`;
+    }
+    previous = waypoint;
+  }
+  return null;
+}
+
+test('em Boldddeep, nenhum trecho da ronda atravessa uma construção, nem a ida ao posto', () => {
+  const generator = new ChunkGenerator(47, 96);
+  const village = villageNamed(generator, 'Boldddeep', -85, -131);
+  const plan = generator.settlements.plan(village);
+  const guards = generator.settlements.atlas.residents(village).filter((npc) => npc.profession === 'guard');
+  guards.forEach((guard) => {
+    let position = null;
+    for (let slot = 0; slot < 48; slot += 1) {
+      const { place, point } = whereabouts(plan, guard, slot / 2);
+      if (place !== Place.PERIMETER) continue;
+      if (position !== null) {
+        const crossed = crossedBuilding(plan, position, planRoute(plan, position, point), point.building);
+        assert.equal(crossed, null, `${guard.id} às ${slot / 2}h`);
+      }
+      position = point;
+    }
+  });
+});

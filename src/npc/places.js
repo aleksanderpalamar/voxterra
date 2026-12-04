@@ -50,10 +50,6 @@ function workplaceBuildingOf(plan, npc) {
   return plan.buildings.find((building) => building.activity === activity) ?? null;
 }
 
-function guardPostOf(plan) {
-  return plan.buildings.find((building) => building.kind === BuildingKind.GUARD_POST) ?? null;
-}
-
 function insideAnyBuilding(plan, x, z) {
   return plan.buildings.some((b) => x >= b.minX - BUILDING_MARGIN && z >= b.minZ - BUILDING_MARGIN
     && x < b.minX + b.width + BUILDING_MARGIN && z < b.minZ + b.depth + BUILDING_MARGIN);
@@ -120,7 +116,7 @@ function viaPatrolHub(plan, point) {
 
 function perimeterPoint(plan, npc, hour) {
   const stops = plan.patrol;
-  const post = guardPostOf(plan);
+  const post = plan.patrolPost?.building ?? null;
   const count = post === null ? stops.length : stops.length + 1;
   if (count === 0) return plazaPoint(plan, npc, hour);
   const stop = (Math.floor(hour * SLOTS_PER_HOUR) + npc.index) % count;
