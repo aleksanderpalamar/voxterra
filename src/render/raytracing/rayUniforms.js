@@ -14,6 +14,8 @@ export function createRayUniforms() {
     rtAmbient: { value: new THREE.Vector3() },
     rtSkyZenith: { value: new THREE.Vector3() },
     rtSkyHorizon: { value: new THREE.Vector3() },
+    rtReflectZenith: { value: new THREE.Vector3() },
+    rtReflectHorizon: { value: new THREE.Vector3() },
     rtCasterCount: { value: 0 },
     rtCasterMin: { value: vectors() },
     rtCasterMax: { value: vectors() },

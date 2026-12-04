@@ -1,8 +1,10 @@
 import { RAY_CASTERS, RAY_CONSTANTS, RAY_PROBE_ATLAS, RAY_PROBE_SAMPLING, RAY_VOXELS } from './rayShaderChunks.js';
+import { RAY_REFLECTION, TERRAIN_REFLECTION_TERM, WATER_REFLECTION_TERM } from './rayReflection.js';
 
 export const RayVariant = Object.freeze({
   SURFACE: 'surface',
   TERRAIN: 'terrain',
+  WATER: 'water',
 });
 
 const VERTEX_DECLARATIONS = 'varying vec3 vRtWorldPosition;\nvarying vec3 vRtWorldNormal;';
@@ -31,7 +33,24 @@ reflectedLight.indirectDiffuse += rtIndirect( vRtWorldPosition, rtNormal ) * mat
 const VARIANT_DEFINES = Object.freeze({
   [RayVariant.SURFACE]: '',
   [RayVariant.TERRAIN]: '#define RT_CASTERS\n',
+  [RayVariant.WATER]: '#define RT_CASTERS\n',
 });
+
+const VARIANT_CHUNKS = Object.freeze({
+  [RayVariant.SURFACE]: '',
+  [RayVariant.TERRAIN]: RAY_REFLECTION,
+  [RayVariant.WATER]: RAY_REFLECTION,
+});
+
+const REFLECTION_TERMS = Object.freeze({
+  [RayVariant.TERRAIN]: TERRAIN_REFLECTION_TERM,
+  [RayVariant.WATER]: WATER_REFLECTION_TERM,
+});
+
+function finishFragment(fragment, variant) {
+  const term = REFLECTION_TERMS[variant];
+  return term === undefined ? fragment : replaceInclude(fragment, 'opaque_fragment', term);
+}
 
 const patched = new WeakSet();
 
@@ -45,10 +64,11 @@ function patchShader(shader, uniforms, variant) {
   Object.assign(shader.uniforms, uniforms);
   const vertex = replaceInclude(shader.vertexShader, 'common', `#include <common>\n${VERTEX_DECLARATIONS}`);
   shader.vertexShader = replaceInclude(vertex, 'project_vertex', `#include <project_vertex>\n${VERTEX_ASSIGNMENT}`);
-  const declarations = `#include <common>\n${VARIANT_DEFINES[variant]}${RAY_CONSTANTS}${VERTEX_DECLARATIONS}${RAY_VOXELS}${RAY_CASTERS}${RAY_PROBE_ATLAS}${RAY_PROBE_SAMPLING}`;
+  const declarations = `#include <common>\n${VARIANT_DEFINES[variant]}${RAY_CONSTANTS}${VERTEX_DECLARATIONS}${RAY_VOXELS}${RAY_CASTERS}${RAY_PROBE_ATLAS}${RAY_PROBE_SAMPLING}${VARIANT_CHUNKS[variant]}`;
   const fragment = replaceInclude(shader.fragmentShader, 'common', declarations);
   const shaded = replaceInclude(fragment, 'lights_fragment_begin', SHADING);
-  shader.fragmentShader = replaceInclude(replaceInclude(shaded, 'lights_fragment_maps', ''), 'lights_fragment_end', '');
+  const lit = replaceInclude(replaceInclude(shaded, 'lights_fragment_maps', ''), 'lights_fragment_end', '');
+  shader.fragmentShader = finishFragment(lit, variant);
 }
 
 export function applyRayLighting(material, uniforms, variant) {

@@ -3,6 +3,7 @@ import { LightClass } from '../../lighting/lightClass.js';
 import { WINDOW_CHUNKS } from '../../lighting/voxelWindow.js';
 import { PROBE_ATLAS_COLUMNS, PROBE_SIZE } from '../../lighting/probeWindow.js';
 import { MAX_SHADOW_CASTERS } from '../../lighting/shadowCasters.js';
+import { GLOSS_SHIFT, Gloss } from '../../lighting/surfaceGloss.js';
 
 export const RAY_TUNING = Object.freeze({
   shadowSteps: 128,
@@ -28,6 +29,10 @@ export const RAY_CONSTANTS = `
 #define RT_FOLIAGE ${LightClass.FOLIAGE}
 #define RT_WATER ${LightClass.WATER}
 #define RT_EMISSIVE ${LightClass.EMISSIVE}
+#define RT_GLOSS_SHIFT ${GLOSS_SHIFT}
+#define RT_GLOSS_MATTE ${Gloss.MATTE}
+#define RT_GLOSS_SNOW ${Gloss.SNOW}
+#define RT_GLOSS_ICE ${Gloss.ICE}
 #define RT_FOLIAGE_PASS ${float(RAY_TUNING.foliagePass)}
 #define RT_WATER_PASS ${float(RAY_TUNING.waterPass)}
 #define RT_MIN_LIGHT ${float(RAY_TUNING.minimumLight)}
@@ -59,8 +64,16 @@ vec4 rtFetch( ivec3 cell ) {
   return texelFetch( rtVoxels, ivec3( cell.x & ( RT_WINDOW - 1 ), cell.y, cell.z & ( RT_WINDOW - 1 ) ), 0 );
 }
 
-int rtClassOf( vec4 voxel ) {
+int rtTagOf( vec4 voxel ) {
   return int( voxel.a * 255.0 + 0.5 );
+}
+
+int rtClassOf( vec4 voxel ) {
+  return rtTagOf( voxel ) & ( ( 1 << RT_GLOSS_SHIFT ) - 1 );
+}
+
+int rtGlossOf( vec4 voxel ) {
+  return rtTagOf( voxel ) >> RT_GLOSS_SHIFT;
 }
 
 float rtTransmittance( int kind ) {

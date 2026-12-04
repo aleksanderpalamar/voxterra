@@ -22,3 +22,7 @@ export function skyLight({ zenith, horizon, ambient, hemisphere }) {
     ambient: top.map((value, channel) => ((value + side[channel]) / 2) * FALLBACK_SHARE),
   });
 }
+
+export function skyReflection({ zenith, horizon }) {
+  return Object.freeze({ zenith: linearColor(zenith), horizon: linearColor(horizon) });
+}
