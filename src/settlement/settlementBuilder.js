@@ -1,6 +1,8 @@
 import { SocietyAtlas } from '../society/societyAtlas.js';
 import { regionOf } from '../society/regions.js';
 import { planSettlement } from './settlementLayout.js';
+import { plazaCompanions } from '../society/companions.js';
+import { bondBetween } from '../society/npcBonds.js';
 import { SettlementStamper } from './settlementStamper.js';
 
 export const FLORA_CLEARANCE = 4;
@@ -25,9 +27,14 @@ export class SettlementBuilder {
 
   plan(settlement) {
     if (!this.plans.has(settlement.id)) {
-      this.plans.set(settlement.id, planSettlement(this.seed, settlement, this.inspector, this.worldHeight));
+      const layout = planSettlement(this.seed, settlement, this.inspector, this.worldHeight);
+      this.plans.set(settlement.id, Object.freeze({ ...layout, companions: this.companionsOf(settlement) }));
     }
     return this.plans.get(settlement.id);
+  }
+
+  companionsOf(settlement) {
+    return plazaCompanions(this.atlas.residents(settlement), (first, second) => bondBetween(this.seed, settlement, first, second));
   }
 
   plansAround(x, z) {

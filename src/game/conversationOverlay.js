@@ -43,7 +43,7 @@ export class ConversationOverlay {
       intrigue: () => this.intervene(Intervention.INTRIGUE),
       leave: () => this.exit(ScreenExit.TO_GAME),
     });
-    this.log = [greetingFor(this.npc, this.settlement.name, this.town.kinship(this.npc))];
+    this.log = [greetingFor(this.npc, this.settlement.name, this.town.terms(this.npc))];
     this.render();
   }
 

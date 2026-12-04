@@ -1,28 +1,34 @@
 import { Kinship } from '../society/kinship.js';
-import { hashText } from '../society/seeding.js';
+import { Trust } from '../social/localTrust.js';
 
 export const KINSHIP_TEXT = Object.freeze({
   [Kinship.KIN]: 'Mesmo povo',
   [Kinship.FAMILIAR]: null,
-  [Kinship.STRANGER]: 'Forasteiro',
+  [Kinship.UNCOMMON]: null,
 });
 
-const GREETINGS = Object.freeze({
-  [Kinship.KIN]: Object.freeze([
-    (place) => `— Que alegria ver alguém do meu próprio povo em ${place}!`,
-    () => '— Ah, um rosto da minha gente! Boas-vindas de verdade.',
-  ]),
-  [Kinship.FAMILIAR]: Object.freeze([
-    (place) => `— Boas-vindas a ${place}. Em que posso ajudar?`,
-    (place) => `— Gente como você é sempre bem recebida em ${place}.`,
-  ]),
-  [Kinship.STRANGER]: Object.freeze([
-    (place) => `— Não é todo dia que alguém como você aparece em ${place}...`,
-    () => '— Pois não? Você não é daqui, é?',
-  ]),
+export const TRUST_TEXT = Object.freeze({
+  [Trust.TRUSTED]: 'De confiança',
+  [Trust.UNKNOWN]: 'Desconhecido',
+  [Trust.DISTRUSTED]: 'Malvisto',
 });
 
-export function greetingFor(npc, settlementName, kinship) {
-  const options = GREETINGS[kinship];
-  return options[hashText(npc.id) % options.length](settlementName);
+const UNKNOWN_GREETINGS = Object.freeze({
+  [Kinship.KIN]: (place) => `— Alguém do meu povo... mas não conheço você. O que traz você a ${place}?`,
+  [Kinship.FAMILIAR]: (place) => `— Boas-vindas a ${place}. Não conheço você; em que posso ajudar?`,
+  [Kinship.UNCOMMON]: (place) => `— Não é todo dia que alguém como você aparece em ${place}. Em que posso ajudar?`,
+});
+
+const TRUSTED_GREETINGS = Object.freeze({
+  [Kinship.KIN]: () => '— Que bom ver você de novo, gente do meu povo!',
+  [Kinship.FAMILIAR]: (place) => `— Que bom ver você de novo em ${place}!`,
+  [Kinship.UNCOMMON]: (place) => `— Que bom ver você de novo em ${place}!`,
+});
+
+const DISTRUSTED_GREETING = () => '— Hm. Diga o que quer e fique onde eu possa ver você.';
+
+export function greetingFor(npc, settlementName, { kinship, trust }) {
+  if (trust === Trust.DISTRUSTED) return DISTRUSTED_GREETING();
+  const greetings = trust === Trust.TRUSTED ? TRUSTED_GREETINGS : UNKNOWN_GREETINGS;
+  return greetings[kinship](settlementName);
 }

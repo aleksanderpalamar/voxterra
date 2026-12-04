@@ -9,7 +9,7 @@ import { servicesOf } from '../trade/services.js';
 import { formatCoins } from '../hud/coinText.js';
 import { isCoin } from '../trade/coins.js';
 import { ATTITUDE_TEXT } from './conversationTexts.js';
-import { KINSHIP_TEXT } from './greetingTexts.js';
+import { KINSHIP_TEXT, TRUST_TEXT } from './greetingTexts.js';
 import { Kinship } from '../society/kinship.js';
 
 export function tradeBatch(item) {
@@ -43,8 +43,13 @@ function servicesFor(npc, terms, purse) {
 
 const THIEF_MARK = 'Ladrão';
 
-function attitudeText({ attitude, kinship = Kinship.FAMILIAR }, thief) {
-  return [ATTITUDE_TEXT[attitude], KINSHIP_TEXT[kinship], thief ? THIEF_MARK : null].filter((part) => part !== null).join(' · ');
+function trustText(trust, thief) {
+  if (thief) return THIEF_MARK;
+  return trust === null ? null : TRUST_TEXT[trust];
+}
+
+function attitudeText({ attitude, kinship = Kinship.FAMILIAR, trust = null }, thief) {
+  return [ATTITUDE_TEXT[attitude], KINSHIP_TEXT[kinship], trustText(trust, thief)].filter((part) => part !== null).join(' · ');
 }
 
 export function describeConversation({ npc, settlement, terms, purse, carried, log, statecraft = null, thief = false }) {
