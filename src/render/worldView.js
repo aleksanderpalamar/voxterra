@@ -74,6 +74,7 @@ export class WorldView {
     this.atmosphere.apply(mediumAt(this.source.getBlock, eye.x, eye.y, eye.z));
     this.meshes.update(chunkCoordinate(position.x), chunkCoordinate(position.z));
     this.lighting.update(position);
+    this.lighting.animateWater(dt);
     this.sky.follow(camera.position);
     this.clouds.update(dt, camera.position);
     this.updateHighlight(target);

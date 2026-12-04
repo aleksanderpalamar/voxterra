@@ -1,5 +1,6 @@
 import { RAY_CASTERS, RAY_CONSTANTS, RAY_PROBE_ATLAS, RAY_PROBE_SAMPLING, RAY_VOXELS } from './rayShaderChunks.js';
 import { RAY_REFLECTION, TERRAIN_REFLECTION_TERM, WATER_REFLECTION_TERM } from './rayReflection.js';
+import { RAY_WATER, WATER_SHIMMER, WATER_SWELL } from './rayWater.js';
 
 export const RayVariant = Object.freeze({
   SURFACE: 'surface',
@@ -39,8 +40,24 @@ const VARIANT_DEFINES = Object.freeze({
 const VARIANT_CHUNKS = Object.freeze({
   [RayVariant.SURFACE]: '',
   [RayVariant.TERRAIN]: RAY_REFLECTION,
-  [RayVariant.WATER]: RAY_REFLECTION,
+  [RayVariant.WATER]: `${RAY_WATER}${RAY_REFLECTION}`,
 });
+
+const VARIANT_PATCHES = Object.freeze({
+  [RayVariant.SURFACE]: [],
+  [RayVariant.TERRAIN]: [],
+  [RayVariant.WATER]: [
+    { stage: 'vertexShader', chunk: 'common', code: `#include <common>\n${RAY_WATER}` },
+    { stage: 'vertexShader', chunk: 'begin_vertex', code: WATER_SWELL },
+    { stage: 'fragmentShader', chunk: 'map_fragment', code: WATER_SHIMMER },
+  ],
+});
+
+function applyVariantPatches(shader, variant) {
+  VARIANT_PATCHES[variant].forEach(({ stage, chunk, code }) => {
+    shader[stage] = replaceInclude(shader[stage], chunk, code);
+  });
+}
 
 const REFLECTION_TERMS = Object.freeze({
   [RayVariant.TERRAIN]: TERRAIN_REFLECTION_TERM,
@@ -69,6 +86,7 @@ function patchShader(shader, uniforms, variant) {
   const shaded = replaceInclude(fragment, 'lights_fragment_begin', SHADING);
   const lit = replaceInclude(replaceInclude(shaded, 'lights_fragment_maps', ''), 'lights_fragment_end', '');
   shader.fragmentShader = finishFragment(lit, variant);
+  applyVariantPatches(shader, variant);
 }
 
 export function applyRayLighting(material, uniforms, variant) {

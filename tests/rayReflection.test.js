@@ -11,6 +11,7 @@ const NIGHT = Object.freeze({ zenith: 0x0b1020, horizon: 0x1c2440, ambient: 0.2,
 const FRAGMENT = [
   '#include <common>',
   'void main() {',
+  '#include <map_fragment>',
   '#include <lights_fragment_begin>',
   '#include <lights_fragment_maps>',
   '#include <lights_fragment_end>',
@@ -18,7 +19,7 @@ const FRAGMENT = [
   '#include <opaque_fragment>',
   '}',
 ].join('\n');
-const VERTEX = '#include <common>\nvoid main() {\n#include <project_vertex>\n}';
+const VERTEX = '#include <common>\nvoid main() {\n#include <begin_vertex>\n#include <project_vertex>\n}';
 
 function lambert() {
   return {
@@ -64,7 +65,7 @@ test('a água ganha reflexo traçado nos voxels, misturado por Fresnel antes da 
   assert.match(fragmentShader, new RegExp(`#define RT_REFLECT_STEPS ${REFLECTION_TUNING.steps}\\b`));
   assert.match(fragmentShader, /vec3 rtTraceReflection\(/);
   assert.match(fragmentShader, /fresnel/);
-  assert.ok(beforeOutput(fragmentShader, 'rtReflect( rtOrigin, rtNormal, rtLit, RT_WATER_GLOSS )'), 'o raio parte da água, antes de escrever a cor');
+  assert.ok(beforeOutput(fragmentShader, 'rtReflect( rtOrigin, rtWaterNormal, rtLit, RT_WATER_GLOSS )'), 'o raio parte da água ondulada, antes de escrever a cor');
   assert.match(fragmentShader, /diffuseColor\.a = mix\(/, 'de lado, a água fica menos transparente');
   assert.match(material.customProgramCacheKey(), /ray-water/);
 });
@@ -101,4 +102,19 @@ test('o raio refletido também acerta jogador e moradores, parte por parte, ante
   assert.match(trace, /figure\.t < rtCellExit\( walker \)/, 'a figura só vence se estiver antes do bloco atingido');
   const { shader } = compile(RayVariant.WATER);
   assert.match(shader.fragmentShader, /RtFigureHit rtTraceFigures\(/);
+});
+
+test('a superfície da água balança no vértice e ondula no reflexo; o gelo fica parado', () => {
+  const { material, shader } = compile(RayVariant.WATER);
+  const vertex = shader.vertexShader;
+  assert.match(vertex, /uniform float rtWaterPhase;/);
+  const wave = vertex.indexOf('transformed.y += rtSwellHeight(');
+  assert.ok(wave > vertex.indexOf('#include <begin_vertex>') && wave < vertex.indexOf('#include <project_vertex>'), 'onda antes de projetar');
+  assert.match(vertex, /#define RT_WATER_SURFACE 0\.875/, 'só os vértices da superfície se movem');
+  const fragment = shader.fragmentShader;
+  assert.match(fragment, /vec3 rtWaterNormal = /);
+  assert.ok(fragment.indexOf('diffuseColor.rgb *= 1.0 + rtWaterShimmer(') > fragment.indexOf('#include <map_fragment>'), 'brilho corre sobre a textura');
+  assert.match(material.customProgramCacheKey(), /ray-water/);
+  const terrain = compile(RayVariant.TERRAIN).shader;
+  assert.doesNotMatch(terrain.vertexShader + terrain.fragmentShader, /rtWaterPhase|rtSwellHeight/);
 });
