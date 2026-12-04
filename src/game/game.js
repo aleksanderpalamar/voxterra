@@ -191,6 +191,7 @@ export class Game {
     this.animals.update(dt, this.residentContext());
     this.signBoards.update(dt, this.player.position);
     this.view.castShadows(shadowCasters(this.player, this.residents.visibleAgents()));
+    this.view.reflectFigures([this.characterView.avatar, ...this.residents.visibleAvatars()], this.player.position);
     this.view.update(dt, this.cameraRig.viewpoint(this.player), this.player.position, this.targeting.current);
     this.view.render();
     this.debugOverlay.update(this.player.position);

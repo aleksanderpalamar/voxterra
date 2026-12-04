@@ -60,7 +60,6 @@ export class PlayerAvatar {
 
   update(player, visible, pose) {
     this.body.visible = visible;
-    if (!visible) return;
     const { x, y, z } = player.position;
     this.body.position.set(x, y, z);
     this.body.rotation.set(player.lying ? LYING_TILT : STANDING_TILT, player.yaw, 0, 'YXZ');

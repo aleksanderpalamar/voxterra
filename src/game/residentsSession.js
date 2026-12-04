@@ -37,6 +37,10 @@ export class ResidentsSession {
     return this.simulation.active.filter((agent) => agent.presence === Presence.VISIBLE);
   }
 
+  visibleAvatars() {
+    return this.view.visibleAvatars();
+  }
+
   lookedAtNow() {
     return this.focused;
   }
