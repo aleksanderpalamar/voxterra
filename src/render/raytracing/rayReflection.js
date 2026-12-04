@@ -1,4 +1,5 @@
 import { PROBE_TUNING } from './probeShader.js';
+import { RAY_FIGURES } from './rayFigures.js';
 
 function surface(f0, strength, traced, glintPower, glintStrength) {
   return Object.freeze({ f0, strength, traced, glintPower, glintStrength });
@@ -17,7 +18,7 @@ function glossDefine(name, { f0, strength, traced, glintPower, glintStrength }) 
   return `#define ${name} ${float(f0)}, ${float(strength)}, ${traced}, ${float(glintPower)}, ${float(glintStrength)}`;
 }
 
-export const RAY_REFLECTION = `
+export const RAY_REFLECTION = `${RAY_FIGURES}
 #define RT_REFLECTIONS
 #define RT_REFLECT_STEPS ${REFLECTION_TUNING.steps}
 ${glossDefine('RT_WATER_GLOSS', REFLECTION_TUNING.water)}
@@ -54,19 +55,37 @@ vec3 rtShadeReflected( vec4 voxel, ivec3 before, vec3 normal ) {
   return color;
 }
 
+vec3 rtShadeFigure( RtFigureHit figure, vec3 origin, vec3 direction ) {
+  vec3 point = origin + direction * figure.t + figure.normal * 0.05;
+  float lambert = max( dot( figure.normal, rtSunDirection ), 0.0 );
+  vec4 light = rtReflectLight( ivec3( floor( point ) ) );
+  vec3 lit = rtSunColor * ( lambert * light.a * RECIPROCAL_PI ) + light.rgb;
+  return figure.albedo * ( lit + vec3( figure.glow ) );
+}
+
+float rtCellExit( RtWalker walker ) {
+  return min( walker.side.x, min( walker.side.y, walker.side.z ) );
+}
+
+vec3 rtReflectOpen( RtFigureHit figure, vec3 origin, vec3 direction ) {
+  return figure.t < RT_FIGURE_MISS ? rtShadeFigure( figure, origin, direction ) : rtReflectSky( direction );
+}
+
 vec3 rtTraceReflection( vec3 origin, vec3 direction ) {
+  RtFigureHit figure = rtTraceFigures( origin, direction );
   RtWalker walker = rtStart( origin, direction );
   for ( int i = 0; i < RT_REFLECT_STEPS; i ++ ) {
+    if ( figure.t < rtCellExit( walker ) ) return rtShadeFigure( figure, origin, direction );
     ivec3 before = walker.cell;
     int axis = rtAdvance( walker );
     if ( walker.cell.y < 0 ) return vec3( 0.0 );
-    if ( ! rtInside( walker.cell ) ) return rtReflectSky( direction );
+    if ( ! rtInside( walker.cell ) ) return rtReflectOpen( figure, origin, direction );
     vec4 voxel = rtFetch( walker.cell );
     int kind = rtClassOf( voxel );
     if ( kind == RT_EMPTY || kind == RT_WATER ) continue;
     return rtShadeReflected( voxel, before, rtReflectFaceNormal( axis, walker.stepDir ) );
   }
-  return rtReflectSky( direction );
+  return rtReflectOpen( figure, origin, direction );
 }
 
 vec4 rtReflect( vec3 origin, vec3 normal, float sunLit, float f0, float strength, bool traced, float glintPower, float glintStrength ) {

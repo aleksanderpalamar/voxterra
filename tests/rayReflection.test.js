@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { skyLight, skyReflection } from '../src/lighting/skyLight.js';
 import { RayVariant, applyRayLighting } from '../src/render/raytracing/rayMaterials.js';
-import { REFLECTION_TUNING } from '../src/render/raytracing/rayReflection.js';
+import { RAY_REFLECTION, REFLECTION_TUNING } from '../src/render/raytracing/rayReflection.js';
+import { MAX_REFLECTED_FIGURES } from '../src/lighting/reflectedFigures.js';
 
 const DAY = Object.freeze({ zenith: 0x3d7bd9, horizon: 0xa9d3f5, ambient: 0.75, hemisphere: 0.85 });
 const NIGHT = Object.freeze({ zenith: 0x0b1020, horizon: 0x1c2440, ambient: 0.2, hemisphere: 0.28 });
@@ -90,4 +91,14 @@ test('cada superfície tem seu brilho: água e gelo espelham, a neve só um pouc
   assert.ok(ice.traced && water.traced && !snow.traced);
   assert.ok(snow.strength < 0.5 && ice.strength === 1);
   assert.ok(snow.glintPower < ice.glintPower / 5, 'o brilho do sol na neve é espalhado');
+});
+
+test('o raio refletido também acerta jogador e moradores, parte por parte, antes do primeiro voxel no caminho', () => {
+  assert.match(RAY_REFLECTION, new RegExp(`#define RT_MAX_FIGURES ${MAX_REFLECTED_FIGURES}\\b`));
+  assert.match(RAY_REFLECTION, /uniform highp sampler2D rtFigureTable;/);
+  const trace = RAY_REFLECTION.slice(RAY_REFLECTION.indexOf('vec3 rtTraceReflection('));
+  assert.match(trace, /rtTraceFigures\( origin, direction \)/);
+  assert.match(trace, /figure\.t < rtCellExit\( walker \)/, 'a figura só vence se estiver antes do bloco atingido');
+  const { shader } = compile(RayVariant.WATER);
+  assert.match(shader.fragmentShader, /RtFigureHit rtTraceFigures\(/);
 });

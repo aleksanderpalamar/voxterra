@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { MAX_SHADOW_CASTERS } from '../../lighting/shadowCasters.js';
+import { MAX_REFLECTED_FIGURES } from '../../lighting/reflectedFigures.js';
 
-const vectors = () => Array.from({ length: MAX_SHADOW_CASTERS }, () => new THREE.Vector3());
+const vectors = (length = MAX_SHADOW_CASTERS) => Array.from({ length }, () => new THREE.Vector3());
+const integers = () => new Array(MAX_REFLECTED_FIGURES).fill(0);
 
 export function createRayUniforms() {
   return {
@@ -19,6 +21,12 @@ export function createRayUniforms() {
     rtCasterCount: { value: 0 },
     rtCasterMin: { value: vectors() },
     rtCasterMax: { value: vectors() },
+    rtFigureTable: { value: null },
+    rtFigureCount: { value: 0 },
+    rtFigureMin: { value: vectors(MAX_REFLECTED_FIGURES) },
+    rtFigureMax: { value: vectors(MAX_REFLECTED_FIGURES) },
+    rtFigureStart: { value: integers() },
+    rtFigureParts: { value: integers() },
   };
 }
 
@@ -30,4 +38,14 @@ export function writeCasters(uniforms, boxes) {
     uniforms.rtCasterMax.value[index].set(box.maxX, box.maxY, box.maxZ);
   }
   uniforms.rtCasterCount.value = count;
+}
+
+export function writeFigures(uniforms, ranges) {
+  ranges.forEach(({ start, count, min, max }, index) => {
+    uniforms.rtFigureMin.value[index].fromArray(min);
+    uniforms.rtFigureMax.value[index].fromArray(max);
+    uniforms.rtFigureStart.value[index] = start;
+    uniforms.rtFigureParts.value[index] = count;
+  });
+  uniforms.rtFigureCount.value = ranges.length;
 }

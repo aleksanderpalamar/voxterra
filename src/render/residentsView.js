@@ -29,6 +29,10 @@ export class ResidentsView {
     this.figures.delete(agent.id);
   }
 
+  visibleAvatars() {
+    return [...this.figures.values()].map(({ avatar }) => avatar).filter((avatar) => avatar.body.visible);
+  }
+
   update(dt, agents) {
     agents.forEach((agent) => {
       const figure = this.figures.get(agent.id);

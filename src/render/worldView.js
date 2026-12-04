@@ -58,6 +58,10 @@ export class WorldView {
     this.lighting.setCasters(boxes);
   }
 
+  reflectFigures(avatars, origin) {
+    this.lighting.setFigures(avatars, origin);
+  }
+
   setTime(hour) {
     this.dayNight.apply(hour);
   }
